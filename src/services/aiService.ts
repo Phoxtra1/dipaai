@@ -45,8 +45,15 @@ export async function sendMessage({
   });
 
   if (!resp.ok) {
-    const errorData = await resp.json().catch(() => ({}));
-    throw new Error(errorData.error || `Request failed (${resp.status})`);
+    let errorMsg = `Request failed (${resp.status})`;
+    try {
+      const errorData = await resp.json();
+      if (errorData.error) errorMsg = errorData.error;
+    } catch {
+      const text = await resp.text().catch(() => "");
+      if (text) errorMsg = text;
+    }
+    throw new Error(errorMsg);
   }
 
   if (!resp.body) {
