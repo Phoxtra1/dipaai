@@ -107,7 +107,7 @@ export default function ChatPage() {
             <h1 className="text-base font-bold text-foreground leading-tight">
               Odeneho
             </h1>
-            <p className="text-xs text-muted-foreground">AI Coding Assistant</p>
+            <p className="text-xs text-muted-foreground">AI Assistant</p>
           </div>
         </div>
 
