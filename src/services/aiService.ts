@@ -1,5 +1,3 @@
-import { supabase } from "@/integrations/supabase/client";
-
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -9,7 +7,6 @@ export interface ChatMessage {
 
 const STORAGE_KEY = "odeneho_chat_history";
 
-// Load chat history from localStorage
 export function loadChatHistory(): ChatMessage[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -19,17 +16,16 @@ export function loadChatHistory(): ChatMessage[] {
   }
 }
 
-// Save chat history to localStorage
 export function saveChatHistory(messages: ChatMessage[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
 }
 
-// Clear chat history
 export function clearChatHistory(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-// Send message to AI and stream response
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+
 export async function sendMessage({
   messages,
   onDelta,
@@ -39,68 +35,82 @@ export async function sendMessage({
   onDelta: (text: string) => void;
   onDone: () => void;
 }): Promise<void> {
-  const resp = await supabase.functions.invoke("chat", {
-    body: { messages },
+  const resp = await fetch(CHAT_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ messages }),
   });
 
-  if (resp.error) {
-    throw new Error(resp.error.message || "Failed to get AI response");
+  if (!resp.ok) {
+    let errorMsg = `Request failed (${resp.status})`;
+    try {
+      const errorData = await resp.json();
+      if (errorData.error) errorMsg = errorData.error;
+    } catch {
+      const text = await resp.text().catch(() => "");
+      if (text) errorMsg = text;
+    }
+    throw new Error(errorMsg);
   }
 
-  // Handle streaming response
-  if (resp.data instanceof ReadableStream) {
-    const reader = resp.data.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
+  if (!resp.body) {
+    throw new Error("No response body");
+  }
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let streamDone = false;
 
-      let newlineIndex: number;
-      while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
-        let line = buffer.slice(0, newlineIndex);
-        buffer = buffer.slice(newlineIndex + 1);
+  while (!streamDone) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
 
-        if (line.endsWith("\r")) line = line.slice(0, -1);
-        if (line.startsWith(":") || line.trim() === "") continue;
-        if (!line.startsWith("data: ")) continue;
+    let newlineIndex: number;
+    while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
+      let line = buffer.slice(0, newlineIndex);
+      buffer = buffer.slice(newlineIndex + 1);
 
-        const jsonStr = line.slice(6).trim();
-        if (jsonStr === "[DONE]") {
-          onDone();
-          return;
-        }
+      if (line.endsWith("\r")) line = line.slice(0, -1);
+      if (line.startsWith(":") || line.trim() === "") continue;
+      if (!line.startsWith("data: ")) continue;
 
-        try {
-          const parsed = JSON.parse(jsonStr);
-          const content = parsed.choices?.[0]?.delta?.content;
-          if (content) onDelta(content);
-        } catch {
-          buffer = line + "\n" + buffer;
-          break;
-        }
+      const jsonStr = line.slice(6).trim();
+      if (jsonStr === "[DONE]") {
+        streamDone = true;
+        break;
+      }
+
+      try {
+        const parsed = JSON.parse(jsonStr);
+        const content = parsed.choices?.[0]?.delta?.content;
+        if (content) onDelta(content);
+      } catch {
+        buffer = line + "\n" + buffer;
+        break;
       }
     }
-  } else if (typeof resp.data === "string") {
-    // Try parsing as SSE text
-    const lines = resp.data.split("\n");
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-      if (!line.startsWith("data: ")) continue;
-      const jsonStr = line.slice(6).trim();
+  }
+
+  // Flush remaining buffer
+  if (buffer.trim()) {
+    for (let raw of buffer.split("\n")) {
+      if (!raw) continue;
+      if (raw.endsWith("\r")) raw = raw.slice(0, -1);
+      if (raw.startsWith(":") || raw.trim() === "") continue;
+      if (!raw.startsWith("data: ")) continue;
+      const jsonStr = raw.slice(6).trim();
       if (jsonStr === "[DONE]") continue;
       try {
         const parsed = JSON.parse(jsonStr);
         const content = parsed.choices?.[0]?.delta?.content;
         if (content) onDelta(content);
-      } catch { /* skip */ }
+      } catch { /* ignore */ }
     }
-  } else if (resp.data?.choices) {
-    // Non-streaming JSON response
-    const content = resp.data.choices[0]?.message?.content;
-    if (content) onDelta(content);
   }
 
   onDone();
