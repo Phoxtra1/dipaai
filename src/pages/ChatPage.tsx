@@ -218,8 +218,8 @@ export default function ChatPage() {
             <Button
               size="icon"
               variant="ghost"
-              onClick={handleNewChat}
-              title="New conversation"
+              onClick={handleGoHome}
+              title="Home"
               className="rounded-xl"
             >
               <Home className="w-4 h-4" />
