@@ -30,7 +30,7 @@ export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
             Hello! I'm Odeneho
           </h2>
           <p className="text-sm text-muted-foreground max-w-sm">
-            Your AI coding assistant. Ask me anything about code, debugging, architecture, or tech concepts.
+            Your AI assistant. Ask me anything — from general knowledge and creative writing to code, debugging, and tech concepts.
           </p>
         </div>
       )}
