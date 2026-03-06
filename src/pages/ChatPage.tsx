@@ -73,6 +73,12 @@ export default function ChatPage() {
     setSidebarOpen(false);
   };
 
+  const handleGoHome = () => {
+    // Go back to welcome screen with current session (clear messages)
+    setMessages([]);
+    setSidebarOpen(false);
+  };
+
   const handleSelectSession = (id: string) => {
     setActiveId(id);
     setActiveSessionId(id);
@@ -212,8 +218,8 @@ export default function ChatPage() {
             <Button
               size="icon"
               variant="ghost"
-              onClick={handleNewChat}
-              title="New conversation"
+              onClick={handleGoHome}
+              title="Home"
               className="rounded-xl"
             >
               <Home className="w-4 h-4" />
