@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Languages, Menu } from "lucide-react";
+import { Moon, Sun, Menu, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
