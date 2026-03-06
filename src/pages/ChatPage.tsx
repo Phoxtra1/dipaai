@@ -161,7 +161,7 @@ export default function ChatPage() {
       {/* Sidebar — desktop always, mobile overlay */}
       <div
         className={`
-          fixed inset-y-0 left-0 z-40 w-72 transform transition-transform duration-200 ease-in-out
+          fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 ease-in-out
           md:relative md:translate-x-0 md:z-auto
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
         `}

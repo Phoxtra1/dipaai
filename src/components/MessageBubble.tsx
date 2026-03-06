@@ -1,6 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import { Volume2 } from "lucide-react";
 import { speakText } from "@/services/speechService";
+import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
 
 interface MessageBubbleProps {
@@ -24,7 +25,22 @@ export function MessageBubble({ message, ttsLang }: MessageBubbleProps) {
           <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
         ) : (
           <div className="prose-chat text-sm leading-relaxed">
-            <ReactMarkdown>{message.content}</ReactMarkdown>
+            <ReactMarkdown
+              components={{
+                code({ className, children, ...props }) {
+                  const isBlock = className?.includes("language-") || String(children).includes("\n");
+                  if (isBlock) {
+                    return <CodeBlock className={className}>{String(children).replace(/\n$/, "")}</CodeBlock>;
+                  }
+                  return <code className={className} {...props}>{children}</code>;
+                },
+                pre({ children }) {
+                  return <>{children}</>;
+                },
+              }}
+            >
+              {message.content}
+            </ReactMarkdown>
           </div>
         )}
 
