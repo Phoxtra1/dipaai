@@ -1,30 +1,62 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Trash2, Plus, Languages } from "lucide-react";
+import { Moon, Sun, Languages, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
+import { ChatSidebar } from "@/components/ChatSidebar";
 import {
   type ChatMessage,
-  loadChatHistory,
-  saveChatHistory,
-  clearChatHistory,
   sendMessage,
 } from "@/services/aiService";
+import {
+  type ChatSession,
+  loadSessions,
+  createSession,
+  updateSession,
+  deleteSession,
+  deleteAllSessions,
+  getActiveSessionId,
+  setActiveSessionId,
+  getSession,
+} from "@/services/chatSessionService";
 import { toast } from "sonner";
 import odenehoLogo from "@/assets/odeneho.png";
 
 export default function ChatPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>(loadChatHistory);
+  // Sessions state
+  const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
+  const [activeId, setActiveId] = useState<string | null>(() => {
+    const stored = getActiveSessionId();
+    const allSessions = loadSessions();
+    if (stored && allSessions.some((s) => s.id === stored)) return stored;
+    if (allSessions.length > 0) return allSessions[0].id;
+    // Create initial session
+    const first = createSession();
+    return first.id;
+  });
+
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (!activeId) return [];
+    return getSession(activeId)?.messages ?? [];
+  });
+
   const [isLoading, setIsLoading] = useState(false);
   const [isDark, setIsDark] = useState(() =>
     document.documentElement.classList.contains("dark")
   );
   const [ttsLang, setTtsLang] = useState<"en-US" | "ak-GH">("en-US");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Persist messages
+  // Reload sessions list
+  const refreshSessions = () => setSessions(loadSessions());
+
+  // Persist messages when they change
   useEffect(() => {
-    saveChatHistory(messages);
-  }, [messages]);
+    if (activeId && messages.length > 0) {
+      updateSession(activeId, messages);
+      refreshSessions();
+    }
+  }, [messages, activeId]);
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -33,13 +65,40 @@ export default function ChatPage() {
   };
 
   const handleNewChat = () => {
-    clearChatHistory();
+    const session = createSession();
+    setActiveId(session.id);
+    setActiveSessionId(session.id);
     setMessages([]);
+    refreshSessions();
+    setSidebarOpen(false);
   };
 
-  const handleDeleteHistory = () => {
+  const handleSelectSession = (id: string) => {
+    setActiveId(id);
+    setActiveSessionId(id);
+    setMessages(getSession(id)?.messages ?? []);
+    setSidebarOpen(false);
+  };
+
+  const handleDeleteSession = (id: string) => {
+    deleteSession(id);
+    const remaining = loadSessions();
+    if (id === activeId) {
+      if (remaining.length > 0) {
+        handleSelectSession(remaining[0].id);
+      } else {
+        handleNewChat();
+      }
+    }
+    refreshSessions();
+    toast.success("Chat deleted");
+  };
+
+  const handleDeleteAll = () => {
+    deleteAllSessions();
+    refreshSessions();
     handleNewChat();
-    toast.success("Chat history cleared");
+    toast.success("All chats cleared");
   };
 
   const handleSend = useCallback(
@@ -98,69 +157,90 @@ export default function ChatPage() {
   );
 
   return (
-    <div className="flex flex-col h-dvh bg-background">
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
-        <div className="flex items-center gap-3">
-          <img src={odenehoLogo} alt="Odeneho" className="w-9 h-9 rounded-full" />
-          <div>
-            <h1 className="text-base font-bold text-foreground leading-tight">
-              Odeneho
-            </h1>
-            <p className="text-xs text-muted-foreground">AI Assistant</p>
+    <div className="flex h-dvh bg-background">
+      {/* Sidebar — desktop always, mobile overlay */}
+      <div
+        className={`
+          fixed inset-y-0 left-0 z-40 w-72 transform transition-transform duration-200 ease-in-out
+          md:relative md:translate-x-0 md:z-auto
+          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+        `}
+      >
+        <ChatSidebar
+          sessions={sessions}
+          activeId={activeId}
+          onSelect={handleSelectSession}
+          onNew={handleNewChat}
+          onDelete={handleDeleteSession}
+          onDeleteAll={handleDeleteAll}
+          onClose={() => setSidebarOpen(false)}
+        />
+      </div>
+
+      {/* Mobile overlay backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main chat area */}
+      <div className="flex flex-col flex-1 min-w-0">
+        {/* Header */}
+        <header className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
+          <div className="flex items-center gap-3">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="rounded-xl md:hidden"
+              title="Toggle sidebar"
+            >
+              <Menu className="w-5 h-5" />
+            </Button>
+            <img src={odenehoLogo} alt="Odeneho" className="w-9 h-9 rounded-full" />
+            <div>
+              <h1 className="text-base font-bold text-foreground leading-tight">
+                Odeneho
+              </h1>
+              <p className="text-xs text-muted-foreground">AI Assistant</p>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-1">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setTtsLang((l) => (l === "en-US" ? "ak-GH" : "en-US"))}
-            title={`TTS: ${ttsLang === "en-US" ? "English" : "Twi"}`}
-            className="rounded-xl"
-          >
-            <Languages className="w-4 h-4" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={handleNewChat}
-            title="New chat"
-            className="rounded-xl"
-          >
-            <Plus className="w-4 h-4" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={handleDeleteHistory}
-            title="Delete history"
-            className="rounded-xl"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={toggleTheme}
-            title="Toggle theme"
-            className="rounded-xl"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </Button>
-        </div>
-      </header>
+          <div className="flex items-center gap-1">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setTtsLang((l) => (l === "en-US" ? "ak-GH" : "en-US"))}
+              title={`TTS: ${ttsLang === "en-US" ? "English" : "Twi"}`}
+              className="rounded-xl"
+            >
+              <Languages className="w-4 h-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={toggleTheme}
+              title="Toggle theme"
+              className="rounded-xl"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </Button>
+          </div>
+        </header>
 
-      {/* Chat */}
-      <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} />
+        {/* Chat */}
+        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} />
 
-      {/* Input */}
-      <ChatInput onSend={handleSend} disabled={isLoading} />
+        {/* Input */}
+        <ChatInput onSend={handleSend} disabled={isLoading} />
 
-      {/* Footer */}
-      <footer className="text-center py-2 text-xs text-muted-foreground border-t border-border bg-card">
-        Powered by <span className="font-medium text-foreground">Amineva</span>
-      </footer>
+        {/* Footer */}
+        <footer className="text-center py-2 text-xs text-muted-foreground border-t border-border bg-card">
+          Powered by <span className="font-medium text-foreground">Amineva</span>
+        </footer>
+      </div>
     </div>
   );
 }
