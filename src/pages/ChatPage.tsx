@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Languages, Menu } from "lucide-react";
+import { Moon, Sun, Menu, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -212,11 +212,11 @@ export default function ChatPage() {
             <Button
               size="icon"
               variant="ghost"
-              onClick={() => setTtsLang((l) => (l === "en-US" ? "ak-GH" : "en-US"))}
-              title={`TTS: ${ttsLang === "en-US" ? "English" : "Twi"}`}
+              onClick={handleNewChat}
+              title="New conversation"
               className="rounded-xl"
             >
-              <Languages className="w-4 h-4" />
+              <Home className="w-4 h-4" />
             </Button>
             <Button
               size="icon"
