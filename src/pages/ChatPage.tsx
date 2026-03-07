@@ -231,7 +231,7 @@ export default function ChatPage() {
         <ChatInput onSend={handleSend} disabled={isLoading} />
 
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
-          Powered by <span className="font-semibold text-foreground">Amineva</span>
+          Odeneho AI . Powered by <span className="font-semibold text-foreground">Amineva</span>
         </footer>
       </div>
     </div>
