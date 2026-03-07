@@ -1,12 +1,20 @@
 import { useEffect, useRef } from "react";
 import { MessageBubble } from "@/components/MessageBubble";
 import type { ChatMessage } from "@/services/aiService";
+import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck } from "lucide-react";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
   isLoading: boolean;
   ttsLang: "en-US" | "ak-GH";
 }
+
+const capabilities = [
+  { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic" },
+  { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings" },
+  { icon: FileText, label: "Content Creation", desc: "Write publication-ready content" },
+  { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision" },
+];
 
 export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -19,19 +27,38 @@ export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
     <div className="flex-1 overflow-y-auto chat-scroll p-4">
       {messages.length === 0 && (
         <div className="flex flex-col items-center justify-center h-full text-center px-4">
-          <div className="w-20 h-20 mb-4 rounded-full bg-accent flex items-center justify-center">
+          <div className="w-24 h-24 mb-6 rounded-full bg-primary/10 flex items-center justify-center ring-2 ring-primary/20 shadow-lg">
             <img
               src="/odeneho-192.png"
               alt="Odeneho"
-              className="w-16 h-16 rounded-full"
+              className="w-20 h-20 rounded-full"
             />
           </div>
-          <h2 className="text-lg font-semibold text-foreground mb-1">
-            Hello! I'm Odeneho
-          </h2>
-          <p className="text-sm text-muted-foreground max-w-sm">
-            Your intelligent AI assistant — ready to help with research, writing, analysis, planning, coding, and more. How can I assist you today?
+
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles className="w-5 h-5 text-primary" />
+            <h2 className="text-2xl font-bold text-foreground tracking-tight">
+              Odeneho
+            </h2>
+          </div>
+
+          <p className="text-sm text-muted-foreground max-w-md mb-8 leading-relaxed">
+            Your intelligent companion for research, writing, data analysis,
+            planning, and everything in between. Ask me anything.
           </p>
+
+          <div className="grid grid-cols-2 gap-3 max-w-sm w-full">
+            {capabilities.map(({ icon: Icon, label, desc }) => (
+              <div
+                key={label}
+                className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card border border-border hover:border-primary/30 transition-colors"
+              >
+                <Icon className="w-5 h-5 text-primary" />
+                <span className="text-xs font-semibold text-foreground">{label}</span>
+                <span className="text-[10px] text-muted-foreground leading-tight">{desc}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

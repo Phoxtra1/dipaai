@@ -16,14 +16,23 @@ export function startSpeechRecognition(
   recognition.lang = lang;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
+  recognition.continuous = true; // Keep listening until user stops
 
   recognition.onresult = (event: any) => {
-    const text = event.results[0][0].transcript;
-    onResult(text);
+    // Get the latest result
+    const lastResult = event.results[event.results.length - 1];
+    if (lastResult.isFinal) {
+      const text = lastResult[0].transcript;
+      onResult(text);
+    }
   };
 
   recognition.onend = onEnd;
-  recognition.onerror = () => onEnd();
+  recognition.onerror = (e: any) => {
+    if (e.error !== "no-speech") {
+      onEnd();
+    }
+  };
 
   recognition.start();
   return { stop: () => recognition.stop() };
@@ -34,7 +43,6 @@ export function speakText(
   text: string,
   lang: "en-US" | "ak-GH" = "en-US"
 ): { cancel: () => void } {
-  // Strip markdown for cleaner speech
   const cleanText = text
     .replace(/```[\s\S]*?```/g, "code block")
     .replace(/`([^`]+)`/g, "$1")

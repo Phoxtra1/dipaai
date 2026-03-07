@@ -23,14 +23,12 @@ import { toast } from "sonner";
 import odenehoLogo from "@/assets/odeneho.png";
 
 export default function ChatPage() {
-  // Sessions state
   const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
   const [activeId, setActiveId] = useState<string | null>(() => {
     const stored = getActiveSessionId();
     const allSessions = loadSessions();
     if (stored && allSessions.some((s) => s.id === stored)) return stored;
     if (allSessions.length > 0) return allSessions[0].id;
-    // Create initial session
     const first = createSession();
     return first.id;
   });
@@ -44,13 +42,11 @@ export default function ChatPage() {
   const [isDark, setIsDark] = useState(() =>
     document.documentElement.classList.contains("dark")
   );
-  const [ttsLang, setTtsLang] = useState<"en-US" | "ak-GH">("en-US");
+  const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Reload sessions list
   const refreshSessions = () => setSessions(loadSessions());
 
-  // Persist messages when they change
   useEffect(() => {
     if (activeId && messages.length > 0) {
       updateSession(activeId, messages);
@@ -74,7 +70,6 @@ export default function ChatPage() {
   };
 
   const handleGoHome = () => {
-    // Go back to welcome screen with current session (clear messages)
     setMessages([]);
     setSidebarOpen(false);
   };
@@ -164,7 +159,7 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-dvh bg-background">
-      {/* Sidebar — desktop always, mobile overlay */}
+      {/* Sidebar */}
       <div
         className={`
           fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 ease-in-out
@@ -183,10 +178,9 @@ export default function ChatPage() {
         />
       </div>
 
-      {/* Mobile overlay backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -205,13 +199,10 @@ export default function ChatPage() {
             >
               <Menu className="w-5 h-5" />
             </Button>
-            <img src={odenehoLogo} alt="Odeneho" className="w-9 h-9 rounded-full" />
-            <div>
-              <h1 className="text-base font-bold text-foreground leading-tight">
-                Odeneho
-              </h1>
-              <p className="text-xs text-muted-foreground">AI Assistant</p>
-            </div>
+            <img src={odenehoLogo} alt="Odeneho" className="w-9 h-9 rounded-full ring-1 ring-primary/20" />
+            <h1 className="text-base font-bold text-foreground tracking-tight">
+              Odeneho
+            </h1>
           </div>
 
           <div className="flex items-center gap-1">
@@ -236,15 +227,11 @@ export default function ChatPage() {
           </div>
         </header>
 
-        {/* Chat */}
         <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} />
-
-        {/* Input */}
         <ChatInput onSend={handleSend} disabled={isLoading} />
 
-        {/* Footer */}
-        <footer className="text-center py-2 text-xs text-muted-foreground border-t border-border bg-card">
-          Powered by <span className="font-medium text-foreground">Amineva</span>
+        <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
+          Powered by <span className="font-semibold text-foreground">Amineva</span>
         </footer>
       </div>
     </div>
