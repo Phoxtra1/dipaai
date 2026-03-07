@@ -41,7 +41,7 @@ export function ChatSidebar({
 
   return (
     <aside className="flex h-full bg-sidebar-background text-sidebar-foreground border-r border-sidebar-border">
-      {/* Icon rail — always visible */}
+      {/* Icon rail */}
       <div className="flex flex-col items-center w-14 shrink-0 py-3 gap-1 border-r border-sidebar-border">
         <Button
           size="icon"
@@ -90,7 +90,7 @@ export function ChatSidebar({
 
       {/* Expandable panel */}
       {view !== "icons" && (
-        <div className="w-56 flex flex-col overflow-hidden animate-in slide-in-from-left-2 duration-200">
+        <div className="w-56 flex flex-col overflow-hidden bg-sidebar-background animate-in slide-in-from-left-2 duration-200">
           {view === "history" && (
             <>
               <div className="px-3 py-3 border-b border-sidebar-border">
@@ -130,16 +130,15 @@ export function ChatSidebar({
                           </button>
                         </button>
 
-                        {/* Dropdown menu */}
                         {menuOpenId === session.id && (
-                          <div className="absolute right-2 top-full z-50 mt-1 w-32 rounded-lg border border-border bg-popover shadow-lg py-1">
+                          <div className="absolute right-2 top-full z-50 mt-1 w-36 rounded-xl border border-border bg-card shadow-xl py-1.5">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onDelete(session.id);
                                 setMenuOpenId(null);
                               }}
-                              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-destructive hover:bg-muted transition-colors"
+                              className="w-full flex items-center gap-2 px-3 py-2 text-xs text-destructive hover:bg-muted rounded-lg mx-auto transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               Delete chat
@@ -175,14 +174,14 @@ export function ChatSidebar({
                 </h2>
               </div>
               <div className="flex-1 p-3 space-y-2">
-                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground">
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground">
                   <User className="w-4 h-4 opacity-60" />
                   <div className="text-left">
                     <div className="font-medium text-xs">Profile</div>
-                    <div className="text-xs text-muted-foreground">Account & preferences</div>
+                    <div className="text-[11px] text-muted-foreground">Account & preferences</div>
                   </div>
                 </button>
-                <div className="px-3 py-3 text-xs text-muted-foreground">
+                <div className="px-3 py-3 text-xs text-muted-foreground leading-relaxed">
                   Sign in to save chats across devices and customize your experience.
                 </div>
               </div>
