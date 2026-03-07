@@ -23,9 +23,9 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
       },
       manifest: {
-        name: "Odeneho - AI Coding Assistant",
-        short_name: "Odeneho",
-        description: "Professional AI coding assistant powered by Amineva",
+        name: "Odeneho",
+        short_name: "Ode",
+        description: "Professional AI Assistant Powered by Amineva",
         theme_color: "#0b93f6",
         background_color: "#f7f7f7",
         display: "standalone",
