@@ -199,7 +199,7 @@ export default function ChatPage() {
             >
               <Menu className="w-5 h-5" />
             </Button>
-            <img src={odenehoLogo} alt="Odeneho" className="w-9 h-9 rounded-full ring-1 ring-primary/20" />
+            <img src="/odeneho-icon.png" alt="Odeneho" className="w-8 h-8 rounded-full ring-1 ring-primary/20" />
             <h1 className="text-base font-bold text-foreground tracking-tight">
               Odeneho
             </h1>
