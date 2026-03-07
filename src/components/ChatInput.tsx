@@ -6,77 +6,33 @@ import {
   isSpeechRecognitionSupported,
 } from "@/services/speechService";
 import { toast } from "sonner";
-import { sendMessage } from "@/services/aiServices";
-import { ChatMessage, loadChatHistory, saveChatHistory } from "@/services/aiServices";
 
 interface ChatInputProps {
-  onNewMessage: (message: ChatMessage) => void;
+  onSend: (text: string) => void;
   disabled?: boolean;
 }
 
-const ACCEPTED_TYPES =
-  "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py";
+const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
 
-export function ChatInput({ onNewMessage, disabled }: ChatInputProps) {
+export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSend = async () => {
+  const handleSend = () => {
     const trimmed = input.trim();
     if (!trimmed || disabled) return;
 
-    let messageContent = trimmed;
     if (attachedFiles.length > 0) {
       const fileNames = attachedFiles.map((f) => f.name).join(", ");
-      messageContent += `\n\n[Attached: ${fileNames}]`;
+      onSend(`${trimmed}\n\n[Attached: ${fileNames}]`);
+    } else {
+      onSend(trimmed);
     }
-
-    // Save user's message to history
-    const userMessage: ChatMessage = {
-      id: Date.now().toString(),
-      role: "user",
-      content: messageContent,
-      timestamp: Date.now(),
-    };
-    const history = loadChatHistory();
-    saveChatHistory([...history, userMessage]);
-    onNewMessage(userMessage);
-
     setInput("");
     setAttachedFiles([]);
-
-    // Send message to AI and stream response
-    try {
-      await sendMessage({
-        messages: [...history, userMessage].map((m) => ({
-          role: m.role,
-          content: m.content,
-        })),
-        onDelta: (text) => {
-          // Update assistant's message in real-time
-          let last = loadChatHistory().findLast((m) => m.role === "assistant");
-          if (!last) {
-            last = {
-              id: Date.now().toString(),
-              role: "assistant",
-              content: "",
-              timestamp: Date.now(),
-            };
-          }
-          last.content += text;
-          saveChatHistory([...loadChatHistory().filter((m) => m.id !== last!.id), last]);
-          onNewMessage(last);
-        },
-        onDone: () => {
-          // Optionally handle completion
-        },
-      });
-    } catch (err: any) {
-      toast.error(`AI Error: ${err.message || err}`);
-    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -94,7 +50,9 @@ export function ChatInput({ onNewMessage, disabled }: ChatInputProps) {
     }
 
     const rec = startSpeechRecognition(
-      (text) => setInput((prev) => (prev ? prev + " " + text : text)),
+      (text) => {
+        setInput((prev) => (prev ? prev + " " + text : text));
+      },
       () => setIsListening(false)
     );
 
@@ -124,6 +82,7 @@ export function ChatInput({ onNewMessage, disabled }: ChatInputProps) {
 
   return (
     <div className="border-t border-border bg-card">
+      {/* Attached files preview */}
       {attachedFiles.length > 0 && (
         <div className="flex gap-2 px-3 pt-2 flex-wrap">
           {attachedFiles.map((file, i) => (
@@ -145,6 +104,7 @@ export function ChatInput({ onNewMessage, disabled }: ChatInputProps) {
       )}
 
       <div className="flex items-end gap-2 p-3">
+        {/* File attachment */}
         <input
           ref={fileInputRef}
           type="file"
@@ -172,6 +132,7 @@ export function ChatInput({ onNewMessage, disabled }: ChatInputProps) {
           rows={1}
           disabled={disabled}
           className="flex-1 resize-none bg-muted text-foreground rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground min-h-[44px] max-h-[120px]"
+          style={{ fieldSizing: "content" } as any}
         />
 
         {isSpeechRecognitionSupported() && (
