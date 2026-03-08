@@ -1,5 +1,5 @@
 import ReactMarkdown from "react-markdown";
-import { Volume2 } from "lucide-react";
+import { Volume2, Zap, Sparkles } from "lucide-react";
 import { speakText } from "@/services/speechService";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
