@@ -108,6 +108,8 @@ export default function ChatPage() {
 
   const handleSend = useCallback(
     async (text: string) => {
+      if (isLoading) return;
+
       const userMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: "user",
@@ -166,7 +168,7 @@ export default function ChatPage() {
         toast.error(err.message || "Failed to get response");
       }
     },
-    [messages]
+    [messages, isLoading]
   );
 
   if (showSettings) {
