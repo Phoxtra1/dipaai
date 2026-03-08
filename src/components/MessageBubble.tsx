@@ -45,13 +45,24 @@ export function MessageBubble({ message, ttsLang }: MessageBubbleProps) {
         )}
 
         {!isUser && message.content && (
-          <button
-            onClick={() => speakText(message.content, ttsLang)}
-            className="mt-1 inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity"
-            title={`Speak in ${ttsLang === "en-US" ? "English" : "Twi"}`}
-          >
-            <Volume2 className="w-3 h-3" />
-          </button>
+          <div className="mt-1 flex items-center gap-2">
+            <button
+              onClick={() => speakText(message.content, ttsLang)}
+              className="inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity"
+              title={`Speak in ${ttsLang === "en-US" ? "English" : "Twi"}`}
+            >
+              <Volume2 className="w-3 h-3" />
+            </button>
+            {message.provider && (
+              <span className="inline-flex items-center gap-0.5 text-[10px] opacity-40 select-none" title={message.provider === "pro" ? "OpenAI Pro" : "Fallback model"}>
+                {message.provider === "pro" ? (
+                  <><Zap className="w-2.5 h-2.5" /> Pro</>
+                ) : (
+                  <><Sparkles className="w-2.5 h-2.5" /> Lite</>
+                )}
+              </span>
+            )}
+          </div>
         )}
       </div>
     </div>

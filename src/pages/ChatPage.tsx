@@ -152,7 +152,14 @@ export default function ChatPage() {
           messages: allMessages,
           model: getSelectedModel(),
           onDelta: upsertAssistant,
-          onDone: () => setIsLoading(false),
+          onDone: (provider?: AIProvider) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, provider } : m
+              )
+            );
+            setIsLoading(false);
+          },
         });
       } catch (err: any) {
         setIsLoading(false);
