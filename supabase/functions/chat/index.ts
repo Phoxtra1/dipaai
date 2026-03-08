@@ -175,8 +175,9 @@ serve(async (req) => {
       });
     }
 
+    const usedProvider = (response.url.includes("lovable.dev") || (!OPENAI_API_KEY && LOVABLE_API_KEY)) ? "fallback" : "pro";
     return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+      headers: { ...corsHeaders, "Content-Type": "text/event-stream", "X-AI-Provider": usedProvider },
     });
   } catch (e) {
     console.error("chat error:", e);

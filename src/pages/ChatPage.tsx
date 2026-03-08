@@ -7,6 +7,7 @@ import { ChatSidebar } from "@/components/ChatSidebar";
 import { OdenehoIcon } from "@/components/OdenehoIcon";
 import {
   type ChatMessage,
+  type AIProvider,
   sendMessage,
 } from "@/services/aiService";
 import {
@@ -151,7 +152,14 @@ export default function ChatPage() {
           messages: allMessages,
           model: getSelectedModel(),
           onDelta: upsertAssistant,
-          onDone: () => setIsLoading(false),
+          onDone: (provider?: AIProvider) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, provider } : m
+              )
+            );
+            setIsLoading(false);
+          },
         });
       } catch (err: any) {
         setIsLoading(false);

@@ -1,8 +1,11 @@
+export type AIProvider = "pro" | "fallback" | undefined;
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: number;
+  provider?: AIProvider;
 }
 
 const STORAGE_KEY = "odeneho_chat_history";
@@ -48,7 +51,7 @@ export async function sendMessage({
   messages: { role: "user" | "assistant"; content: string }[];
   model?: string;
   onDelta: (text: string) => void;
-  onDone: () => void;
+  onDone: (provider?: AIProvider) => void;
 }): Promise<void> {
   const MAX_RETRIES = 4;
   let attempt = 0;
@@ -80,6 +83,7 @@ export async function sendMessage({
       throw new Error(msg);
     }
 
+    const provider = (resp.headers.get("X-AI-Provider") as AIProvider) || undefined;
     const reader = resp.body?.getReader();
     if (!reader) throw new Error("No response stream");
 
@@ -110,7 +114,7 @@ export async function sendMessage({
       }
     }
 
-    onDone();
+    onDone(provider);
     return;
   }
 }
