@@ -28,12 +28,8 @@ export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
     <div className="flex-1 overflow-y-auto chat-scroll p-4">
       {messages.length === 0 && (
         <div className="flex flex-col items-center justify-center h-full text-center px-4">
-          <div className="w-24 h-24 mb-6 rounded-full bg-primary/10 flex items-center justify-center ring-2 ring-primary/20 shadow-lg">
-            <img
-              src="/odeneho-192.png"
-              alt="Odeneho"
-              className="w-20 h-20 rounded-full"
-            />
+          <div className="w-24 h-24 mb-6 rounded-full bg-primary/10 flex items-center justify-center shadow-lg">
+            <OdenehoIcon src="/odeneho-192.png" size="md" />
           </div>
 
           <div className="flex items-center gap-2 mb-2">
