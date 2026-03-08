@@ -1,8 +1,11 @@
+export type AIProvider = "pro" | "fallback" | undefined;
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: number;
+  provider?: AIProvider;
 }
 
 const STORAGE_KEY = "odeneho_chat_history";
