@@ -65,7 +65,10 @@ serve(async (req) => {
     const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
-    const { messages } = await req.json();
+    const body = await req.json();
+    const { messages, model: requestedModel } = body;
+
+    const ALLOWED_MODELS = ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"];
 
     let apiUrl: string;
     let apiKey: string;
@@ -73,10 +76,9 @@ serve(async (req) => {
     let provider: string;
 
     if (OPENAI_API_KEY) {
-      // Use user's own OpenAI key directly
       apiUrl = "https://api.openai.com/v1/chat/completions";
       apiKey = OPENAI_API_KEY;
-      model = "gpt-4o";
+      model = ALLOWED_MODELS.includes(requestedModel) ? requestedModel : "gpt-4o";
       provider = "openai";
     } else if (LOVABLE_API_KEY) {
       // Fallback to Lovable AI gateway

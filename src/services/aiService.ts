@@ -41,10 +41,12 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 export async function sendMessage({
   messages,
+  model,
   onDelta,
   onDone,
 }: {
   messages: { role: "user" | "assistant"; content: string }[];
+  model?: string;
   onDelta: (text: string) => void;
   onDone: () => void;
 }): Promise<void> {
@@ -55,7 +57,7 @@ export async function sendMessage({
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       apikey: SUPABASE_ANON_KEY,
     },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, model }),
   });
 
   if (!resp.ok) {
