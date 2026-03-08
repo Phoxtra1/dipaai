@@ -6,30 +6,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
-  try {
-    const { messages } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
-
-    const response = await fetch(
-      "https://ai.gateway.lovable.dev/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
-          messages: [
-            {
-              role: "system",
-              content: `You are Odeneho, a distinguished AI assistant built by Amineva. You are knowledgeable, articulate, and exceptionally capable.
+const SYSTEM_PROMPT = `You are Odeneho, a distinguished AI assistant built by Amineva. You are knowledgeable, articulate, and exceptionally capable.
 
 Your core competencies include:
 
@@ -66,14 +43,67 @@ Response Guidelines:
 • Be thorough yet concise, professional yet approachable
 • When asked about daily planning or scheduling, always ask for the user's agenda first
 • Acknowledge limitations honestly when uncertain
-• Provide practical, actionable guidance at all times`,
-            },
-            ...messages,
-          ],
-          stream: true,
-        }),
-      }
+• Provide practical, actionable guidance at all times`;
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  // Health check endpoint
+  if (req.method === "GET") {
+    const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const provider = OPENAI_API_KEY ? "openai" : LOVABLE_API_KEY ? "lovable" : "none";
+    return new Response(
+      JSON.stringify({ status: provider !== "none" ? "ok" : "no_key", provider }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
+  }
+
+  try {
+    const { messages } = await req.json();
+    const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+
+    let apiUrl: string;
+    let apiKey: string;
+    let model: string;
+    let provider: string;
+
+    if (OPENAI_API_KEY) {
+      // Use user's own OpenAI key directly
+      apiUrl = "https://api.openai.com/v1/chat/completions";
+      apiKey = OPENAI_API_KEY;
+      model = "gpt-4o";
+      provider = "openai";
+    } else if (LOVABLE_API_KEY) {
+      // Fallback to Lovable AI gateway
+      apiUrl = "https://ai.gateway.lovable.dev/v1/chat/completions";
+      apiKey = LOVABLE_API_KEY;
+      model = "google/gemini-3-flash-preview";
+      provider = "lovable";
+    } else {
+      throw new Error("No API key configured. Please add your OpenAI API key.");
+    }
+
+    console.log(`Using provider: ${provider}, model: ${model}`);
+
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...messages,
+        ],
+        stream: true,
+      }),
+    });
 
     if (!response.ok) {
       if (response.status === 429) {
@@ -84,12 +114,18 @@ Response Guidelines:
       }
       if (response.status === 402) {
         return new Response(
-          JSON.stringify({ error: "Usage limit reached. Please add credits." }),
+          JSON.stringify({ error: "Usage limit reached. Please check your API key billing." }),
           { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
+      if (response.status === 401) {
+        return new Response(
+          JSON.stringify({ error: "Invalid API key. Please check your configuration." }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
       const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
+      console.error("AI error:", response.status, t);
       return new Response(JSON.stringify({ error: "AI service error" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
