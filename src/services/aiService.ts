@@ -51,7 +51,7 @@ export async function sendMessage({
   messages: { role: "user" | "assistant"; content: string }[];
   model?: string;
   onDelta: (text: string) => void;
-  onDone: () => void;
+  onDone: (provider?: AIProvider) => void;
 }): Promise<void> {
   const MAX_RETRIES = 4;
   let attempt = 0;
