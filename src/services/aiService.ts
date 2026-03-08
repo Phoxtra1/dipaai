@@ -32,10 +32,11 @@ export function clearChatHistory(): void {
    API Endpoint
 -------------------------------- */
 
-const CHAT_URL = "https://api.amineva.com/v1/chat";
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 /* -----------------------------
-   Send Message
+   Send Message (streaming via Edge Function)
 -------------------------------- */
 
 export async function sendMessage({
@@ -47,23 +48,51 @@ export async function sendMessage({
   onDelta: (text: string) => void;
   onDone: () => void;
 }): Promise<void> {
-
-  const resp = await fetch(CHAT_URL, {
+  const resp = await fetch(`${SUPABASE_URL}/functions/v1/chat`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: SUPABASE_ANON_KEY,
     },
     body: JSON.stringify({ messages }),
   });
 
   if (!resp.ok) {
-    throw new Error(`Request failed (${resp.status})`);
+    const errorData = await resp.json().catch(() => null);
+    throw new Error(errorData?.error || `Request failed (${resp.status})`);
   }
 
-  const data = await resp.json();
+  const reader = resp.body?.getReader();
+  if (!reader) {
+    throw new Error("No response stream");
+  }
 
-  if (data.reply) {
-    onDelta(data.reply);
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || !trimmed.startsWith("data: ")) continue;
+      const payload = trimmed.slice(6);
+      if (payload === "[DONE]") continue;
+
+      try {
+        const json = JSON.parse(payload);
+        const delta = json.choices?.[0]?.delta?.content;
+        if (delta) onDelta(delta);
+      } catch {
+        // skip malformed chunks
+      }
+    }
   }
 
   onDone();
