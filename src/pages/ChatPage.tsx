@@ -7,6 +7,7 @@ import { ChatSidebar } from "@/components/ChatSidebar";
 import { OdenehoIcon } from "@/components/OdenehoIcon";
 import {
   type ChatMessage,
+  type AIProvider,
   sendMessage,
 } from "@/services/aiService";
 import {
