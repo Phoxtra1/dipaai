@@ -65,117 +65,111 @@ serve(async (req) => {
     const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
+    if (!OPENAI_API_KEY && !LOVABLE_API_KEY) {
+      throw new Error("No API key configured.");
+    }
+
     const body = await req.json();
     const { messages, model: requestedModel } = body;
 
     const ALLOWED_MODELS = ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"];
 
-    let apiUrl: string;
-    let apiKey: string;
-    let model: string;
-    let provider: string;
+    // Build ordered provider list for failover
+    interface Provider {
+      name: string;
+      label: string;
+      url: string;
+      key: string;
+      model: string;
+    }
+
+    const providers: Provider[] = [];
 
     if (LOVABLE_API_KEY) {
-      // Primary: Lovable AI gateway (reliable, no rate limits)
-      apiUrl = "https://ai.gateway.lovable.dev/v1/chat/completions";
-      apiKey = LOVABLE_API_KEY;
-      model = "google/gemini-3-flash-preview";
-      provider = "lovable";
-    } else if (OPENAI_API_KEY) {
-      apiUrl = "https://api.openai.com/v1/chat/completions";
-      apiKey = OPENAI_API_KEY;
-      model = ALLOWED_MODELS.includes(requestedModel) ? requestedModel : "gpt-4o";
-      provider = "openai";
-    } else {
-      throw new Error("No API key configured.");
+      providers.push({
+        name: "lovable",
+        label: "fallback",
+        url: "https://ai.gateway.lovable.dev/v1/chat/completions",
+        key: LOVABLE_API_KEY,
+        model: "google/gemini-3-flash-preview",
+      });
+    }
+    if (OPENAI_API_KEY) {
+      providers.push({
+        name: "openai",
+        label: "pro",
+        url: "https://api.openai.com/v1/chat/completions",
+        key: OPENAI_API_KEY,
+        model: ALLOWED_MODELS.includes(requestedModel) ? requestedModel : "gpt-4o",
+      });
     }
 
-    console.log(`Using provider: ${provider}, model: ${model}`);
+    const FAILOVER_STATUSES = new Set([429, 402, 500, 502, 503]);
 
-    const requestBody = JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...messages,
-      ],
-      stream: true,
-    });
+    let response: Response | null = null;
+    let usedProvider = providers[0].label;
 
-    let response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: requestBody,
-    });
+    for (const prov of providers) {
+      console.log(`Trying provider: ${prov.name}, model: ${prov.model}`);
 
-    // Retry with exponential backoff on 429
-    if (response.status === 429) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const delay = Math.min(1000 * 2 ** attempt + Math.random() * 500, 15000);
-        console.log(`Rate limited, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/3)`);
-        await new Promise((r) => setTimeout(r, delay));
-        response = await fetch(apiUrl, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-          },
-          body: requestBody,
-        });
-        if (response.status !== 429) break;
-      }
-    }
+      const reqBody = JSON.stringify({
+        model: prov.model,
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+        stream: true,
+      });
 
-    // If still 429 after retries and we have Lovable fallback, try that
-    if (response.status === 429 && provider === "openai" && LOVABLE_API_KEY) {
-      console.log("OpenAI exhausted, falling back to Lovable AI gateway");
-      response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      response = await fetch(prov.url, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          Authorization: `Bearer ${prov.key}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...messages,
-          ],
-          stream: true,
-        }),
+        body: reqBody,
       });
-    }
 
-    if (!response.ok) {
+      // Retry once with backoff on 429 for this provider
       if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Please try again shortly." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        const delay = 1500 + Math.random() * 500;
+        console.log(`Rate limited on ${prov.name}, retrying in ${Math.round(delay)}ms`);
+        await new Promise((r) => setTimeout(r, delay));
+        response = await fetch(prov.url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${prov.key}`,
+            "Content-Type": "application/json",
+          },
+          body: reqBody,
+        });
       }
-      if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "Usage limit reached. Please check your API key billing." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+
+      if (response.ok) {
+        usedProvider = prov.label;
+        break;
       }
-      if (response.status === 401) {
-        return new Response(
-          JSON.stringify({ error: "Invalid API key. Please check your configuration." }),
-          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+
+      // If it's a failover-worthy error, try next provider
+      if (FAILOVER_STATUSES.has(response.status)) {
+        console.log(`${prov.name} returned ${response.status}, trying next provider...`);
+        continue;
       }
-      const t = await response.text();
-      console.error("AI error:", response.status, t);
-      return new Response(JSON.stringify({ error: "AI service error" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+
+      // Non-failover error (401 etc.) — stop and return it
+      break;
     }
 
-    const usedProvider = (response.url.includes("lovable.dev") || (!OPENAI_API_KEY && LOVABLE_API_KEY)) ? "fallback" : "pro";
+    if (!response || !response.ok) {
+      const status = response?.status ?? 500;
+      const errorMessages: Record<number, string> = {
+        429: "All providers rate limited. Please try again shortly.",
+        402: "Usage limits reached on all providers.",
+        401: "Invalid API key. Please check your configuration.",
+      };
+      return new Response(
+        JSON.stringify({ error: errorMessages[status] || "AI service temporarily unavailable. Please retry." }),
+        { status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream", "X-AI-Provider": usedProvider },
     });
