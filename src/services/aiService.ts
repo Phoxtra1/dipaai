@@ -114,7 +114,7 @@ export async function sendMessage({
       }
     }
 
-    onDone();
+    onDone(provider);
     return;
   }
 }
