@@ -83,6 +83,7 @@ export async function sendMessage({
       throw new Error(msg);
     }
 
+    const provider = (resp.headers.get("X-AI-Provider") as AIProvider) || undefined;
     const reader = resp.body?.getReader();
     if (!reader) throw new Error("No response stream");
 
