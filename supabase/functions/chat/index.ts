@@ -62,9 +62,10 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
     const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+
+    const { messages } = await req.json();
 
     let apiUrl: string;
     let apiKey: string;
