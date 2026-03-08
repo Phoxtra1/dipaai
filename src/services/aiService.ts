@@ -60,7 +60,11 @@ export async function sendMessage({
 
   if (!resp.ok) {
     const errorData = await resp.json().catch(() => null);
-    throw new Error(errorData?.error || `Request failed (${resp.status})`);
+    const msg = errorData?.error || `Request failed (${resp.status})`;
+    
+    if (resp.status === 429) throw new Error("Too many requests. Please wait a moment and try again.");
+    if (resp.status === 402) throw new Error("Service temporarily unavailable. Please try again later.");
+    throw new Error(msg);
   }
 
   const reader = resp.body?.getReader();
