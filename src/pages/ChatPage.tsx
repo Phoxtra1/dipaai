@@ -21,6 +21,7 @@ import {
 } from "@/services/chatSessionService";
 import { toast } from "sonner";
 import odenehoLogo from "@/assets/odeneho.png";
+import { StatusIndicator } from "@/components/StatusIndicator";
 
 export default function ChatPage() {
   const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
