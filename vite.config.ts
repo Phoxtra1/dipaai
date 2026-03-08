@@ -17,19 +17,40 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "odeneho-192.png"],
+      includeAssets: ["favicon.ico", "odeneho-192.png", "odeneho-icon.png"],
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fbmpissxqkgryyovofxo\.supabase\.co\/functions\/.*/i,
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "google-fonts-cache",
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
       manifest: {
-        name: "Odeneho",
-        short_name: "Ode",
+        name: "Think Smarter with Odeneho",
+        short_name: "Odeneho",
         description: "Professional AI Assistant Powered by Amineva",
         theme_color: "#0b93f6",
-        background_color: "#f7f7f7",
+        background_color: "#0a0a0a",
         display: "standalone",
+        orientation: "any",
         start_url: "/",
+        scope: "/",
+        categories: ["productivity", "utilities"],
         icons: [
           {
             src: "/odeneho-192.png",
@@ -40,6 +61,7 @@ export default defineConfig(({ mode }) => ({
             src: "/odeneho-192.png",
             sizes: "512x512",
             type: "image/png",
+            purpose: "any maskable",
           },
         ],
       },
