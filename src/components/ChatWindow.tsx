@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { MessageBubble } from "@/components/MessageBubble";
+import { OdenehoIcon } from "@/components/OdenehoIcon";
 import type { ChatMessage } from "@/services/aiService";
 import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck } from "lucide-react";
 
