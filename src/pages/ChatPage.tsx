@@ -204,6 +204,7 @@ export default function ChatPage() {
             <h1 className="text-base font-bold text-foreground tracking-tight">
               Odeneho
             </h1>
+            <StatusIndicator />
           </div>
 
           <div className="flex items-center gap-1">
