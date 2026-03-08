@@ -21,6 +21,7 @@ import {
 } from "@/services/chatSessionService";
 import { toast } from "sonner";
 import odenehoLogo from "@/assets/odeneho.png";
+import { StatusIndicator } from "@/components/StatusIndicator";
 
 export default function ChatPage() {
   const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
@@ -203,6 +204,7 @@ export default function ChatPage() {
             <h1 className="text-base font-bold text-foreground tracking-tight">
               Odeneho
             </h1>
+            <StatusIndicator />
           </div>
 
           <div className="flex items-center gap-1">
