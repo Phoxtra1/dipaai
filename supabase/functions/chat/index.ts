@@ -92,21 +92,61 @@ serve(async (req) => {
 
     console.log(`Using provider: ${provider}, model: ${model}`);
 
-    const response = await fetch(apiUrl, {
+    const requestBody = JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        ...messages,
+      ],
+      stream: true,
+    });
+
+    let response = await fetch(apiUrl, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...messages,
-        ],
-        stream: true,
-      }),
+      body: requestBody,
     });
+
+    // Retry with exponential backoff on 429
+    if (response.status === 429) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const delay = Math.min(1000 * 2 ** attempt + Math.random() * 500, 15000);
+        console.log(`Rate limited, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/3)`);
+        await new Promise((r) => setTimeout(r, delay));
+        response = await fetch(apiUrl, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: requestBody,
+        });
+        if (response.status !== 429) break;
+      }
+    }
+
+    // If still 429 after retries and we have Lovable fallback, try that
+    if (response.status === 429 && provider === "openai" && LOVABLE_API_KEY) {
+      console.log("OpenAI exhausted, falling back to Lovable AI gateway");
+      response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-3-flash-preview",
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            ...messages,
+          ],
+          stream: true,
+        }),
+      });
+    }
 
     if (!response.ok) {
       if (response.status === 429) {
