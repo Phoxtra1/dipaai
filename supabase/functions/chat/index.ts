@@ -62,9 +62,19 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
     const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+
+    // Health check endpoint (GET)
+    if (req.method === "GET") {
+      const provider = OPENAI_API_KEY ? "openai" : LOVABLE_API_KEY ? "lovable" : "none";
+      return new Response(
+        JSON.stringify({ status: provider !== "none" ? "ok" : "no_key", provider }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const { messages } = await req.json();
 
     let apiUrl: string;
     let apiKey: string;
