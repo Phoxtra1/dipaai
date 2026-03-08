@@ -1,9 +1,10 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home } from "lucide-react";
+import { Moon, Sun, Menu, Home, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
 import { ChatSidebar } from "@/components/ChatSidebar";
+import { OdenehoIcon } from "@/components/OdenehoIcon";
 import {
   type ChatMessage,
   sendMessage,
@@ -19,9 +20,9 @@ import {
   setActiveSessionId,
   getSession,
 } from "@/services/chatSessionService";
+import { getSelectedModel } from "@/services/settingsService";
 import { toast } from "sonner";
-import odenehoLogo from "@/assets/odeneho.png";
-import { StatusIndicator } from "@/components/StatusIndicator";
+import SettingsPage from "@/pages/SettingsPage";
 
 export default function ChatPage() {
   const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
@@ -45,6 +46,7 @@ export default function ChatPage() {
   );
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const refreshSessions = () => setSessions(loadSessions());
 
@@ -147,6 +149,7 @@ export default function ChatPage() {
 
         await sendMessage({
           messages: allMessages,
+          model: getSelectedModel(),
           onDelta: upsertAssistant,
           onDone: () => setIsLoading(false),
         });
@@ -157,6 +160,10 @@ export default function ChatPage() {
     },
     [messages]
   );
+
+  if (showSettings) {
+    return <SettingsPage onBack={() => setShowSettings(false)} />;
+  }
 
   return (
     <div className="flex h-dvh bg-background">
@@ -200,11 +207,10 @@ export default function ChatPage() {
             >
               <Menu className="w-5 h-5" />
             </Button>
-            <img src="/odeneho-icon.png" alt="Odeneho" className="w-8 h-8 rounded-full ring-1 ring-primary/20" />
+            <OdenehoIcon src="/odeneho-icon.png" size="sm" />
             <h1 className="text-base font-bold text-foreground tracking-tight">
               Odeneho
             </h1>
-            <StatusIndicator />
           </div>
 
           <div className="flex items-center gap-1">
@@ -216,6 +222,15 @@ export default function ChatPage() {
               className="rounded-xl"
             >
               <Home className="w-4 h-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setShowSettings(true)}
+              title="Settings"
+              className="rounded-xl"
+            >
+              <Settings className="w-4 h-4" />
             </Button>
             <Button
               size="icon"
@@ -233,7 +248,7 @@ export default function ChatPage() {
         <ChatInput onSend={handleSend} disabled={isLoading} />
 
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
-          Odeneho AI . Powered by <span className="font-semibold text-foreground">Amineva</span>
+          Odeneho AI · Powered by <span className="font-semibold text-foreground">Amineva</span>
         </footer>
       </div>
     </div>
