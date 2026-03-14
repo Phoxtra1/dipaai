@@ -46,7 +46,7 @@ export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
             planning, and everything in between. Ask me anything.
           </p>
 
-          <div className="grid grid-cols-2 gap-3 max-w-sm w-full">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-lg w-full">
             {capabilities.map(({ icon: Icon, label, desc }) => (
               <div
                 key={label}
