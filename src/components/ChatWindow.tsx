@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { MessageBubble } from "@/components/MessageBubble";
 import { OdenehoIcon } from "@/components/OdenehoIcon";
 import type { ChatMessage } from "@/services/aiService";
-import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck } from "lucide-react";
+import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck, Briefcase } from "lucide-react";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
@@ -15,6 +15,7 @@ const capabilities = [
   { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings" },
   { icon: FileText, label: "Content Creation", desc: "Write publication-ready content" },
   { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision" },
+  { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals" },
 ];
 
 export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {

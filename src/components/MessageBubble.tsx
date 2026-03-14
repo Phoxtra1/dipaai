@@ -1,8 +1,21 @@
 import ReactMarkdown from "react-markdown";
-import { Volume2, Zap, Sparkles } from "lucide-react";
+import { Volume2, Zap, Sparkles, Briefcase } from "lucide-react";
 import { speakText } from "@/services/speechService";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
+
+const BUSINESS_DOC_KEYWORDS = [
+  "business plan", "pitch deck", "company profile", "investment proposal",
+  "grant proposal", "project proposal", "market analysis report",
+  "startup documentation", "investor presentation", "executive summary",
+  "business overview", "funding requirements", "financial projections",
+];
+
+function detectBusinessDocMode(msg: ChatMessage): boolean {
+  if (msg.role !== "assistant") return false;
+  const content = msg.content.toLowerCase();
+  return BUSINESS_DOC_KEYWORDS.some((kw) => content.includes(kw));
+}
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -11,6 +24,7 @@ interface MessageBubbleProps {
 
 export function MessageBubble({ message, ttsLang }: MessageBubbleProps) {
   const isUser = message.role === "user";
+  const isBusinessDoc = detectBusinessDocMode(message);
 
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"} mb-3`}>
@@ -21,6 +35,13 @@ export function MessageBubble({ message, ttsLang }: MessageBubbleProps) {
             : "bg-chat-ai text-chat-ai-foreground rounded-bl-md"
         }`}
       >
+        {isBusinessDoc && (
+          <div className="flex items-center gap-1.5 mb-2 px-2 py-1 rounded-lg bg-primary/10 border border-primary/20 w-fit">
+            <Briefcase className="w-3.5 h-3.5 text-primary" />
+            <span className="text-[10px] font-semibold text-primary tracking-wide uppercase">Business Document Mode</span>
+          </div>
+        )}
+
         {isUser ? (
           <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
         ) : (
