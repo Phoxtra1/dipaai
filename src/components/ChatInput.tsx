@@ -23,6 +23,13 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (externalInput) {
+      setInput(externalInput);
+      onExternalInputConsumed?.();
+    }
+  }, [externalInput, onExternalInputConsumed]);
+
   const handleSend = () => {
     const trimmed = input.trim();
     if (!trimmed || disabled) return;
