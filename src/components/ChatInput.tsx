@@ -10,6 +10,8 @@ import { toast } from "sonner";
 interface ChatInputProps {
   onSend: (text: string) => void;
   disabled?: boolean;
+  externalInput?: string;
+  onExternalInputConsumed?: () => void;
 }
 
 const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
