@@ -8,6 +8,7 @@ interface ChatWindowProps {
   messages: ChatMessage[];
   isLoading: boolean;
   ttsLang: "en-US" | "ak-GH";
+  onCapabilityClick?: (prompt: string) => void;
 }
 
 const capabilities = [
