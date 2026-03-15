@@ -48,15 +48,21 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: 
           </p>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-lg w-full">
-            {capabilities.map(({ icon: Icon, label, desc }) => (
-              <div
+            {capabilities.map(({ icon: Icon, label, desc, prompt }) => (
+              <button
                 key={label}
-                className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card border border-border hover:border-primary/30 transition-colors"
+                type="button"
+                onClick={() => prompt && onCapabilityClick?.(prompt)}
+                className={`flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card border border-border transition-colors text-left ${
+                  prompt
+                    ? "hover:border-primary/30 hover:bg-primary/5 cursor-pointer"
+                    : "opacity-70 cursor-default"
+                }`}
               >
                 <Icon className="w-5 h-5 text-primary" />
                 <span className="text-xs font-semibold text-foreground">{label}</span>
                 <span className="text-[10px] text-muted-foreground leading-tight">{desc}</span>
-              </div>
+              </button>
             ))}
           </div>
         </div>
