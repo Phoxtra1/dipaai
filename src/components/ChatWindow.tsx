@@ -8,18 +8,19 @@ interface ChatWindowProps {
   messages: ChatMessage[];
   isLoading: boolean;
   ttsLang: "en-US" | "ak-GH";
+  onCapabilityClick?: (prompt: string) => void;
 }
 
 const capabilities = [
-  { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic" },
-  { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings" },
-  { icon: FileText, label: "Content Creation", desc: "Write publication-ready content" },
-  { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision" },
-  { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals" },
-  { icon: History, label: "Chat History", desc: "Access & manage past conversations" },
+  { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic", prompt: "Help me research and analyze the latest trends in artificial intelligence" },
+  { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings", prompt: "Analyze this data and provide key insights and recommendations" },
+  { icon: FileText, label: "Content Creation", desc: "Write publication-ready content", prompt: "Write a professional article about digital transformation in modern businesses" },
+  { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision", prompt: "Help me create a detailed weekly schedule for a product launch" },
+  { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals", prompt: "I need help creating a business plan for my startup" },
+  { icon: History, label: "Chat History", desc: "Access & manage past conversations", prompt: "" },
 ];
 
-export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
+export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,15 +48,21 @@ export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
           </p>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-lg w-full">
-            {capabilities.map(({ icon: Icon, label, desc }) => (
-              <div
+            {capabilities.map(({ icon: Icon, label, desc, prompt }) => (
+              <button
                 key={label}
-                className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card border border-border hover:border-primary/30 transition-colors"
+                type="button"
+                onClick={() => prompt && onCapabilityClick?.(prompt)}
+                className={`flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card border border-border transition-colors text-left ${
+                  prompt
+                    ? "hover:border-primary/30 hover:bg-primary/5 cursor-pointer"
+                    : "opacity-70 cursor-default"
+                }`}
               >
                 <Icon className="w-5 h-5 text-primary" />
                 <span className="text-xs font-semibold text-foreground">{label}</span>
                 <span className="text-[10px] text-muted-foreground leading-tight">{desc}</span>
-              </div>
+              </button>
             ))}
           </div>
         </div>

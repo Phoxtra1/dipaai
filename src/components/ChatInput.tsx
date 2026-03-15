@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Send, Mic, MicOff, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,16 +10,25 @@ import { toast } from "sonner";
 interface ChatInputProps {
   onSend: (text: string) => void;
   disabled?: boolean;
+  externalInput?: string;
+  onExternalInputConsumed?: () => void;
 }
 
 const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
 
-export function ChatInput({ onSend, disabled }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed }: ChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (externalInput) {
+      setInput(externalInput);
+      onExternalInputConsumed?.();
+    }
+  }, [externalInput, onExternalInputConsumed]);
 
   const handleSend = () => {
     const trimmed = input.trim();

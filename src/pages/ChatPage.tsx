@@ -48,6 +48,7 @@ export default function ChatPage() {
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [prefillInput, setPrefillInput] = useState("");
 
   const refreshSessions = () => setSessions(loadSessions());
 
@@ -254,8 +255,8 @@ export default function ChatPage() {
           </div>
         </header>
 
-        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} />
-        <ChatInput onSend={handleSend} disabled={isLoading} />
+        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} />
+        <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} />
 
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
           Odeneho AI · Powered by <span className="font-semibold text-foreground">Amineva</span>
