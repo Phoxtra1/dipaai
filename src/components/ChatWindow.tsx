@@ -20,7 +20,7 @@ const capabilities = [
   { icon: History, label: "Chat History", desc: "Access & manage past conversations", prompt: "" },
 ];
 
-export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
+export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
