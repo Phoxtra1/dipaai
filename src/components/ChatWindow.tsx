@@ -11,12 +11,12 @@ interface ChatWindowProps {
 }
 
 const capabilities = [
-  { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic" },
-  { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings" },
-  { icon: FileText, label: "Content Creation", desc: "Write publication-ready content" },
-  { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision" },
-  { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals" },
-  { icon: History, label: "Chat History", desc: "Access & manage past conversations" },
+  { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic", prompt: "Help me research and analyze the latest trends in artificial intelligence" },
+  { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings", prompt: "Analyze this data and provide key insights and recommendations" },
+  { icon: FileText, label: "Content Creation", desc: "Write publication-ready content", prompt: "Write a professional article about digital transformation in modern businesses" },
+  { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision", prompt: "Help me create a detailed weekly schedule for a product launch" },
+  { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals", prompt: "I need help creating a business plan for my startup" },
+  { icon: History, label: "Chat History", desc: "Access & manage past conversations", prompt: "" },
 ];
 
 export function ChatWindow({ messages, isLoading, ttsLang }: ChatWindowProps) {
