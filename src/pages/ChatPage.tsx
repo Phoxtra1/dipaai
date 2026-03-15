@@ -48,6 +48,7 @@ export default function ChatPage() {
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [prefillInput, setPrefillInput] = useState("");
 
   const refreshSessions = () => setSessions(loadSessions());
 
