@@ -17,7 +17,7 @@ const capabilities = [
   { icon: FileText, label: "Content Creation", desc: "Write publication-ready content", prompt: "Write a professional article about digital transformation in modern businesses" },
   { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision", prompt: "Help me create a detailed weekly schedule for a product launch" },
   { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals", prompt: "I need help creating a business plan for my startup" },
-  { icon: History, label: "Chat History", desc: "Access & manage past conversations", prompt: "" },
+  { icon: History, label: "History & Knowledge", desc: "Explore the history of mankind & civilizations", prompt: "Tell me about the most significant events in the history of mankind" },
 ];
 
 export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: ChatWindowProps) {
