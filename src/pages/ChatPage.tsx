@@ -172,12 +172,25 @@ export default function ChatPage() {
     [messages, isLoading]
   );
 
-  if (showSettings) {
-    return <SettingsPage onBack={() => setShowSettings(false)} />;
-  }
-
   return (
-    <div className="flex h-dvh bg-background">
+    <div className="relative h-dvh overflow-hidden">
+      {/* Settings overlay */}
+      <div
+        className={`absolute inset-0 z-50 transition-all duration-300 ease-in-out ${
+          showSettings
+            ? "opacity-100 translate-x-0"
+            : "opacity-0 translate-x-full pointer-events-none"
+        }`}
+      >
+        <SettingsPage onBack={() => setShowSettings(false)} />
+      </div>
+
+      {/* Chat view */}
+      <div
+        className={`h-full flex transition-all duration-300 ease-in-out ${
+          showSettings ? "scale-95 opacity-50 blur-sm" : "scale-100 opacity-100 blur-0"
+        }`}
+      >
       {/* Sidebar */}
       <div
         className={`
@@ -261,6 +274,7 @@ export default function ChatPage() {
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
           Odeneho AI · Powered by <span className="font-semibold text-foreground">Amineva</span>
         </footer>
+      </div>
       </div>
     </div>
   );
