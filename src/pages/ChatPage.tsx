@@ -276,6 +276,8 @@ export default function ChatPage() {
           Odeneho AI · Powered by <span className="font-semibold text-foreground">Amineva</span>
         </footer>
       </div>
+      </div>
+      </div>
     </div>
   );
 }
