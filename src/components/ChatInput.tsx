@@ -23,10 +23,20 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
   useEffect(() => {
     if (externalInput) {
       setInput(externalInput);
       onExternalInputConsumed?.();
+      // Animate the textarea with a brief glow
+      if (textareaRef.current) {
+        textareaRef.current.classList.add("ring-2", "ring-primary/50");
+        textareaRef.current.focus();
+        setTimeout(() => {
+          textareaRef.current?.classList.remove("ring-2", "ring-primary/50");
+        }, 600);
+      }
     }
   }, [externalInput, onExternalInputConsumed]);
 
@@ -134,13 +144,14 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
         </Button>
 
         <textarea
+          ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ask Odeneho anything..."
           rows={1}
           disabled={disabled}
-          className="flex-1 resize-none bg-muted text-foreground rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground min-h-[44px] max-h-[120px]"
+          className="flex-1 resize-none bg-muted text-foreground rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground min-h-[44px] max-h-[120px] transition-all duration-300"
           style={{ fieldSizing: "content" } as any}
         />
 

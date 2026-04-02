@@ -17,7 +17,7 @@ const capabilities = [
   { icon: FileText, label: "Content Creation", desc: "Write publication-ready content", prompt: "Write a professional article about digital transformation in modern businesses" },
   { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision", prompt: "Help me create a detailed weekly schedule for a product launch" },
   { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals", prompt: "I need help creating a business plan for my startup" },
-  { icon: History, label: "Chat History", desc: "Access & manage past conversations", prompt: "" },
+  { icon: History, label: "History & Knowledge", desc: "Explore the history of mankind & civilizations", prompt: "Tell me about the most significant events in the history of mankind" },
 ];
 
 export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: ChatWindowProps) {
@@ -53,13 +53,9 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: 
                 key={label}
                 type="button"
                 onClick={() => prompt && onCapabilityClick?.(prompt)}
-                className={`flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card border border-border transition-colors text-left ${
-                  prompt
-                    ? "hover:border-primary/30 hover:bg-primary/5 cursor-pointer"
-                    : "opacity-70 cursor-default"
-                }`}
+                className="group flex flex-col items-center gap-1.5 p-3 rounded-xl bg-card border border-border text-left transition-all duration-300 ease-out hover:border-primary/30 hover:bg-primary/5 hover:shadow-md hover:-translate-y-0.5 active:scale-95 active:transition-all active:duration-100 cursor-pointer"
               >
-                <Icon className="w-5 h-5 text-primary" />
+                <Icon className="w-5 h-5 text-primary transition-transform duration-300 group-hover:scale-110" />
                 <span className="text-xs font-semibold text-foreground">{label}</span>
                 <span className="text-[10px] text-muted-foreground leading-tight">{desc}</span>
               </button>
