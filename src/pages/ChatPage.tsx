@@ -191,9 +191,7 @@ export default function ChatPage() {
           showSettings ? "scale-95 opacity-50 blur-sm" : "scale-100 opacity-100 blur-0"
         }`}
       >
-
-  return (
-    <div className="flex h-dvh bg-background">
+      <div className="flex h-dvh bg-background">
       {/* Sidebar */}
       <div
         className={`
