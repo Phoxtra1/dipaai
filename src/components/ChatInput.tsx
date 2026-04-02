@@ -18,14 +18,26 @@ interface ChatInputProps {
 const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
 
 const SUGGESTED_PROMPTS = [
-  "Summarize the latest trends in AI",
-  "Write a professional email",
-  "Create a weekly study plan",
-  "Explain quantum computing simply",
-  "Draft a project proposal",
+  // Business
+  "Draft a business plan outline",
+  "Write an investor pitch summary",
+  "Create a SWOT analysis template",
+  "Help me write a grant proposal",
+  // Tech
+  "Explain microservices architecture",
   "Help me debug my code",
-  "Analyze pros and cons of remote work",
-  "Write a cover letter for a tech role",
+  "Compare React vs Vue for my project",
+  "Write a REST API design guide",
+  // Writing
+  "Write a professional email",
+  "Draft a cover letter for a tech role",
+  "Create a blog post outline",
+  "Proofread and improve my essay",
+  // Planning
+  "Create a weekly study plan",
+  "Build a product launch timeline",
+  "Organize a team meeting agenda",
+  "Plan a 30-day fitness routine",
 ];
 
 export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false }: ChatInputProps) {
