@@ -256,7 +256,7 @@ export default function ChatPage() {
         </header>
 
         <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} />
-        <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} />
+        <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
 
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
           Odeneho AI · Powered by <span className="font-semibold text-foreground">Amineva</span>
