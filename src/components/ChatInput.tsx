@@ -23,10 +23,20 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
   useEffect(() => {
     if (externalInput) {
       setInput(externalInput);
       onExternalInputConsumed?.();
+      // Animate the textarea with a brief glow
+      if (textareaRef.current) {
+        textareaRef.current.classList.add("ring-2", "ring-primary/50");
+        textareaRef.current.focus();
+        setTimeout(() => {
+          textareaRef.current?.classList.remove("ring-2", "ring-primary/50");
+        }, 600);
+      }
     }
   }, [externalInput, onExternalInputConsumed]);
 
