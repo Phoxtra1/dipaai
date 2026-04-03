@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home, Settings } from "lucide-react";
+import { Moon, Sun, Menu, Home, Settings, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -9,6 +9,7 @@ import {
   type ChatMessage,
   type AIProvider,
   sendMessage,
+  generateImage,
 } from "@/services/aiService";
 import {
   type ChatSession,
@@ -20,10 +21,37 @@ import {
   getActiveSessionId,
   setActiveSessionId,
   getSession,
+  renameSession,
 } from "@/services/chatSessionService";
 import { getSelectedModel } from "@/services/settingsService";
 import { toast } from "sonner";
 import SettingsPage from "@/pages/SettingsPage";
+
+const THEME_KEY = "odeneho_theme";
+
+const IMAGE_KEYWORDS = [
+  "generate an image",
+  "create an image",
+  "draw ",
+  "generate a picture",
+  "create a picture",
+  "make an image",
+  "generate image",
+  "create image",
+  "text to image",
+  "imagine ",
+  "generate art",
+  "create artwork",
+  "illustrate ",
+  "paint ",
+  "design an image",
+  "visualize ",
+];
+
+function isImageRequest(text: string): boolean {
+  const lower = text.toLowerCase();
+  return IMAGE_KEYWORDS.some((kw) => lower.includes(kw));
+}
 
 export default function ChatPage() {
   const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
@@ -42,13 +70,20 @@ export default function ChatPage() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [isDark, setIsDark] = useState(() =>
-    document.documentElement.classList.contains("dark")
-  );
+  const [isDark, setIsDark] = useState(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved !== null) return saved === "dark";
+    return document.documentElement.classList.contains("dark");
+  });
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [prefillInput, setPrefillInput] = useState("");
+
+  // Apply persisted theme on mount
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+  }, []);
 
   const refreshSessions = () => setSessions(loadSessions());
 
@@ -63,6 +98,7 @@ export default function ChatPage() {
     const next = !isDark;
     setIsDark(next);
     document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem(THEME_KEY, next ? "dark" : "light");
   };
 
   const handleNewChat = () => {
@@ -107,6 +143,11 @@ export default function ChatPage() {
     toast.success("All chats cleared");
   };
 
+  const handleRename = (id: string, newTitle: string) => {
+    renameSession(id, newTitle);
+    refreshSessions();
+  };
+
   const handleSend = useCallback(
     async (text: string) => {
       if (isLoading) return;
@@ -120,6 +161,26 @@ export default function ChatPage() {
 
       setMessages((prev) => [...prev, userMsg]);
       setIsLoading(true);
+
+      // Check if this is an image generation request
+      if (isImageRequest(text)) {
+        try {
+          const imageUrl = await generateImage(text);
+          const assistantMsg: ChatMessage = {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: "Here is the generated image based on your description.",
+            timestamp: Date.now(),
+            imageUrl,
+          };
+          setMessages((prev) => [...prev, assistantMsg]);
+        } catch (err: any) {
+          toast.error(err.message || "Failed to generate image");
+        } finally {
+          setIsLoading(false);
+        }
+        return;
+      }
 
       let assistantContent = "";
       const assistantId = crypto.randomUUID();
@@ -206,6 +267,7 @@ export default function ChatPage() {
           onNew={handleNewChat}
           onDelete={handleDeleteSession}
           onDeleteAll={handleDeleteAll}
+          onRename={handleRename}
           onClose={() => setSidebarOpen(false)}
         />
       </div>
@@ -272,7 +334,7 @@ export default function ChatPage() {
         <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
 
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
-          Odeneho AI · Powered by <span className="font-semibold text-foreground">Amineva</span>
+          Powered by <span className="font-semibold text-foreground">Amineva</span>
         </footer>
       </div>
       </div>

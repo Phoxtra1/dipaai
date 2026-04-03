@@ -9,6 +9,7 @@ import type { ChatMessage } from "@/services/aiService";
 export interface ChatSession {
   id: string;
   title: string;
+  customTitle?: boolean;
   createdAt: number;
   updatedAt: number;
   messages: ChatMessage[];
@@ -67,12 +68,24 @@ export function updateSession(id: string, messages: ChatMessage[]): void {
   sessions[idx].messages = messages;
   sessions[idx].updatedAt = Date.now();
 
-  // Auto-title from first user message
-  const firstUser = messages.find((m) => m.role === "user");
-  if (firstUser) {
-    sessions[idx].title = firstUser.content.slice(0, 40) + (firstUser.content.length > 40 ? "…" : "");
+  // Auto-title from first user message (only if title hasn't been manually edited)
+  if (!sessions[idx].customTitle) {
+    const firstUser = messages.find((m) => m.role === "user");
+    if (firstUser) {
+      sessions[idx].title = firstUser.content.slice(0, 40) + (firstUser.content.length > 40 ? "…" : "");
+    }
   }
 
+  saveSessions(sessions);
+}
+
+/** Rename a session title (marks as custom) */
+export function renameSession(id: string, newTitle: string): void {
+  const sessions = loadSessions();
+  const idx = sessions.findIndex((s) => s.id === id);
+  if (idx === -1) return;
+  sessions[idx].title = newTitle;
+  (sessions[idx] as any).customTitle = true;
   saveSessions(sessions);
 }
 

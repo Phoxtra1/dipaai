@@ -6,6 +6,7 @@ export interface ChatMessage {
   content: string;
   timestamp: number;
   provider?: AIProvider;
+  imageUrl?: string;
 }
 
 const STORAGE_KEY = "odeneho_chat_history";
@@ -115,4 +116,28 @@ export async function sendMessage({
   }
 
   onDone(provider);
+}
+
+/* -----------------------------
+   Generate Image (via Edge Function)
+-------------------------------- */
+
+export async function generateImage(prompt: string): Promise<string> {
+  const resp = await fetch(`${SUPABASE_URL}/functions/v1/generate-image`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: SUPABASE_ANON_KEY,
+    },
+    body: JSON.stringify({ prompt }),
+  });
+
+  if (!resp.ok) {
+    const errorData = await resp.json().catch(() => null);
+    throw new Error(errorData?.error || `Image generation failed (${resp.status})`);
+  }
+
+  const data = await resp.json();
+  return data.imageUrl;
 }
