@@ -17,27 +17,35 @@ interface ChatInputProps {
 
 const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
 
-const SUGGESTED_PROMPTS = [
-  // Business
-  "Draft a business plan outline",
-  "Write an investor pitch summary",
-  "Create a SWOT analysis template",
-  "Help me write a grant proposal",
-  // Tech
-  "Explain microservices architecture",
-  "Help me debug my code",
-  "Compare React vs Vue for my project",
-  "Write a REST API design guide",
-  // Writing
-  "Write a professional email",
-  "Draft a cover letter for a tech role",
-  "Create a blog post outline",
-  "Proofread and improve my essay",
-  // Planning
-  "Create a weekly study plan",
-  "Build a product launch timeline",
-  "Organize a team meeting agenda",
-  "Plan a 30-day fitness routine",
+interface PromptItem {
+  label: string;
+  category: "business" | "tech" | "writing" | "planning";
+}
+
+const CATEGORY_STYLES: Record<string, { bg: string; text: string; border: string; dot: string }> = {
+  business: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400", border: "border-amber-500/25", dot: "bg-amber-500" },
+  tech: { bg: "bg-sky-500/10", text: "text-sky-600 dark:text-sky-400", border: "border-sky-500/25", dot: "bg-sky-500" },
+  writing: { bg: "bg-violet-500/10", text: "text-violet-600 dark:text-violet-400", border: "border-violet-500/25", dot: "bg-violet-500" },
+  planning: { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500/25", dot: "bg-emerald-500" },
+};
+
+const SUGGESTED_PROMPTS: PromptItem[] = [
+  { label: "Draft a business plan outline", category: "business" },
+  { label: "Write an investor pitch summary", category: "business" },
+  { label: "Create a SWOT analysis template", category: "business" },
+  { label: "Help me write a grant proposal", category: "business" },
+  { label: "Explain microservices architecture", category: "tech" },
+  { label: "Help me debug my code", category: "tech" },
+  { label: "Compare React vs Vue for my project", category: "tech" },
+  { label: "Write a REST API design guide", category: "tech" },
+  { label: "Write a professional email", category: "writing" },
+  { label: "Draft a cover letter for a tech role", category: "writing" },
+  { label: "Create a blog post outline", category: "writing" },
+  { label: "Proofread and improve my essay", category: "writing" },
+  { label: "Create a weekly study plan", category: "planning" },
+  { label: "Build a product launch timeline", category: "planning" },
+  { label: "Organize a team meeting agenda", category: "planning" },
+  { label: "Plan a 30-day fitness routine", category: "planning" },
 ];
 
 export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false }: ChatInputProps) {
@@ -149,19 +157,23 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
             className="flex gap-2 overflow-x-auto scrollbar-hide px-8 py-1"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {SUGGESTED_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                onClick={() => {
-                  setInput(prompt);
-                  textareaRef.current?.focus();
-                }}
-                className="shrink-0 px-3 py-1.5 rounded-full border border-border bg-muted/50 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 hover:bg-primary/5 transition-all duration-200 active:scale-95"
-              >
-                {prompt}
-              </button>
-            ))}
+            {SUGGESTED_PROMPTS.map(({ label, category }) => {
+              const style = CATEGORY_STYLES[category];
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    setInput(label);
+                    textareaRef.current?.focus();
+                  }}
+                  className={`shrink-0 px-3 py-1.5 rounded-full border ${style.border} ${style.bg} text-xs ${style.text} hover:brightness-110 hover:shadow-sm transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${style.dot} shrink-0`} />
+                  {label}
+                </button>
+              );
+            })}
           </div>
           <Button
             size="icon"
@@ -196,7 +208,6 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
       )}
 
       <div className="flex items-end gap-2 p-3">
-        {/* File attachment */}
         <input
           ref={fileInputRef}
           type="file"
