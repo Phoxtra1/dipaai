@@ -9,6 +9,7 @@ interface ChatWindowProps {
   isLoading: boolean;
   ttsLang: "en-US" | "ak-GH";
   onCapabilityClick?: (prompt: string) => void;
+  onRetry?: (content: string) => void;
 }
 
 const capabilities = [
@@ -20,7 +21,7 @@ const capabilities = [
   { icon: History, label: "History & Knowledge", desc: "Explore the history of mankind & civilizations", prompt: "Tell me about the most significant events in the history of mankind" },
 ];
 
-export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: ChatWindowProps) {
+export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, onRetry }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: 
       )}
 
       {messages.map((msg) => (
-        <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} />
+        <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} onRetry={onRetry} />
       ))}
 
       {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
