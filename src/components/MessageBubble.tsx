@@ -103,9 +103,9 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
 
         {/* Generated image badge */}
         {hasGeneratedImage && (
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-fuchsia-500/10 border border-fuchsia-500/20 w-fit mb-2">
-            <ImageIcon className="w-3.5 h-3.5 text-fuchsia-500" />
-            <span className="text-[10px] font-semibold text-fuchsia-500 tracking-wide uppercase">Generated Image</span>
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-secondary border border-border w-fit mb-2">
+            <ImageIcon className="w-3.5 h-3.5 text-primary" />
+            <span className="text-[10px] font-semibold text-primary tracking-wide uppercase">Generated Image</span>
           </div>
         )}
 
