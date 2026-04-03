@@ -9,6 +9,7 @@ import type { ChatMessage } from "@/services/aiService";
 export interface ChatSession {
   id: string;
   title: string;
+  customTitle?: boolean;
   createdAt: number;
   updatedAt: number;
   messages: ChatMessage[];
