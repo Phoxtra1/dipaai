@@ -1,5 +1,5 @@
 import ReactMarkdown from "react-markdown";
-import { Volume2, Zap, Sparkles, Briefcase, Download, FileText, FileSpreadsheet, FileType, Copy, RefreshCw, Code2 } from "lucide-react";
+import { Volume2, Zap, Sparkles, Briefcase, Download, FileText, FileSpreadsheet, FileType, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
 import { speakText } from "@/services/speechService";
 import { CodeBlock } from "@/components/CodeBlock";
 import { exportToPDF, exportToDocx, exportToCSV, exportToXLSX } from "@/services/documentExportService";
@@ -71,8 +71,11 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
     }
   };
 
+  // Check if message contains a generated image
+  const hasGeneratedImage = message.imageUrl != null;
+
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"} mb-3`}>
+    <div className={`flex ${isUser ? "justify-end" : "justify-start"} mb-3 animate-fade-in`}>
       <div
         className={`relative max-w-[85%] md:max-w-[70%] px-4 py-3 rounded-2xl ${
           isUser
@@ -95,6 +98,14 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
                 <span className="text-[10px] font-semibold text-sky-500 tracking-wide uppercase">Coding Mode</span>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Generated image badge */}
+        {hasGeneratedImage && (
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-fuchsia-500/10 border border-fuchsia-500/20 w-fit mb-2">
+            <ImageIcon className="w-3.5 h-3.5 text-fuchsia-500" />
+            <span className="text-[10px] font-semibold text-fuchsia-500 tracking-wide uppercase">Generated Image</span>
           </div>
         )}
 
@@ -121,9 +132,27 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
           </div>
         )}
 
+        {/* Generated image display */}
+        {hasGeneratedImage && (
+          <div className="mt-3">
+            <img
+              src={message.imageUrl}
+              alt="Generated image"
+              className="rounded-xl max-w-full max-h-[400px] object-contain border border-border shadow-sm"
+            />
+            <a
+              href={message.imageUrl}
+              download="generated-image.png"
+              className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
+            >
+              <Download className="w-3 h-3" />
+              Download Image
+            </a>
+          </div>
+        )}
+
         {/* Action buttons */}
         <div className="mt-1 flex items-center gap-2 flex-wrap">
-          {/* Copy button - available on all messages */}
           <button
             onClick={handleCopy}
             className="inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity"
@@ -132,7 +161,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             <Copy className="w-3 h-3" />
           </button>
 
-          {/* Retry - only on user messages */}
           {isUser && onRetry && (
             <button
               onClick={() => onRetry(message.content)}
@@ -143,7 +171,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             </button>
           )}
 
-          {/* TTS - assistant only */}
           {!isUser && message.content && (
             <button
               onClick={() => speakText(message.content, ttsLang)}
@@ -154,7 +181,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             </button>
           )}
 
-          {/* Export - business docs */}
           {!isUser && isBusinessDoc && (
             <div className="relative">
               <button
@@ -183,7 +209,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             </div>
           )}
 
-          {/* Provider badge */}
           {!isUser && message.provider && (
             <span className="inline-flex items-center gap-0.5 text-[10px] opacity-40 select-none" title={message.provider === "pro" ? "OpenAI Pro" : "Fallback model"}>
               {message.provider === "pro" ? (
