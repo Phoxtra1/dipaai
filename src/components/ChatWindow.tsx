@@ -21,7 +21,7 @@ const capabilities = [
   { icon: History, label: "History & Knowledge", desc: "Explore the history of mankind & civilizations", prompt: "Tell me about the most significant events in the history of mankind" },
 ];
 
-export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick }: ChatWindowProps) {
+export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, onRetry }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
