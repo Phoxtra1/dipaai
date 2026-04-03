@@ -66,7 +66,7 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, on
       )}
 
       {messages.map((msg) => (
-        <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} />
+        <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} onRetry={onRetry} />
       ))}
 
       {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
