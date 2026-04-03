@@ -70,12 +70,18 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, on
       ))}
 
       {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
-        <div className="flex justify-start mb-3">
+        <div className="flex justify-start mb-3 items-end gap-2 animate-fade-in">
+          <div className="shrink-0">
+            <OdenehoIcon src="/odeneho-icon.png" size="sm" className="animate-[bounce_1.4s_ease-in-out_infinite]" />
+          </div>
           <div className="bg-chat-ai text-chat-ai-foreground px-4 py-3 rounded-2xl rounded-bl-md">
-            <div className="flex gap-1">
-              <span className="w-2 h-2 rounded-full bg-muted-foreground animate-pulse-dot" />
-              <span className="w-2 h-2 rounded-full bg-muted-foreground animate-pulse-dot [animation-delay:0.2s]" />
-              <span className="w-2 h-2 rounded-full bg-muted-foreground animate-pulse-dot [animation-delay:0.4s]" />
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1">
+                <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite]" />
+                <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.2s]" />
+                <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.4s]" />
+              </div>
+              <span className="text-xs text-muted-foreground italic">Odeneho is thinking…</span>
             </div>
           </div>
         </div>
