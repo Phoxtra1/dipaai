@@ -242,6 +242,10 @@ export default function ChatPage() {
             );
             setIsLoading(false);
           },
+          appVersion: APP_VERSION,
+          userPlan: "free",
+          platform: window.matchMedia?.("(display-mode: standalone)")?.matches ? "pwa" : "web",
+          userId: localStorage.getItem("odeneho_user_id") ?? undefined,
         });
       } catch (err: any) {
         setIsLoading(false);
