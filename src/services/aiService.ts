@@ -48,11 +48,19 @@ export async function sendMessage({
   model,
   onDelta,
   onDone,
+  appVersion,
+  userPlan,
+  platform,
+  userId,
 }: {
   messages: { role: "user" | "assistant"; content: string }[];
   model?: string;
   onDelta: (text: string) => void;
   onDone: (provider?: AIProvider) => void;
+  appVersion?: string;
+  userPlan?: string;
+  platform?: string;
+  userId?: string;
 }): Promise<void> {
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/chat`, {
     method: "POST",
@@ -61,7 +69,7 @@ export async function sendMessage({
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       apikey: SUPABASE_ANON_KEY,
     },
-    body: JSON.stringify({ messages, model }),
+    body: JSON.stringify({ messages, appVersion, userPlan, platform, userId }),
   });
 
   if (!resp.ok) {
