@@ -80,6 +80,23 @@ export default function ChatPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [prefillInput, setPrefillInput] = useState("");
+  const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
+
+  // Fetch bootstrap config at startup
+  useEffect(() => {
+    fetchBootstrapConfig("free").then((config) => {
+      setBootstrapConfig(config);
+      if (!config.systemStatus.operational) {
+        toast.error(config.systemStatus.message);
+      }
+      if (config.version.updateType === "recommended") {
+        toast.info("A new version is available. Please update for the best experience.");
+      }
+      if (config.version.updateType === "required") {
+        toast.error("Your app version is no longer supported. Please update to continue.");
+      }
+    });
+  }, []);
 
   // Apply persisted theme on mount
   useEffect(() => {
