@@ -24,6 +24,7 @@ import {
   renameSession,
 } from "@/services/chatSessionService";
 import { getSelectedModel } from "@/services/settingsService";
+import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import SettingsPage from "@/pages/SettingsPage";
 
@@ -79,6 +80,23 @@ export default function ChatPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [prefillInput, setPrefillInput] = useState("");
+  const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
+
+  // Fetch bootstrap config at startup
+  useEffect(() => {
+    fetchBootstrapConfig("free").then((config) => {
+      setBootstrapConfig(config);
+      if (!config.systemStatus.operational) {
+        toast.error(config.systemStatus.message);
+      }
+      if (config.version.updateType === "recommended") {
+        toast.info("A new version is available. Please update for the best experience.");
+      }
+      if (config.version.updateType === "required") {
+        toast.error("Your app version is no longer supported. Please update to continue.");
+      }
+    });
+  }, []);
 
   // Apply persisted theme on mount
   useEffect(() => {
@@ -224,6 +242,10 @@ export default function ChatPage() {
             );
             setIsLoading(false);
           },
+          appVersion: APP_VERSION,
+          userPlan: "free",
+          platform: window.matchMedia?.("(display-mode: standalone)")?.matches ? "pwa" : "web",
+          userId: localStorage.getItem("odeneho_user_id") ?? undefined,
         });
       } catch (err: any) {
         setIsLoading(false);

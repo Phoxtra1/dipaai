@@ -1,4 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { validateVersion } from "../_shared/versionControl.ts";
+import { getModelForUser, type ModelSelection } from "../_shared/modelRouter.ts";
+import { getFeatureFlags } from "../_shared/featureManager.ts";
+import { KILL_SWITCH, APP_VERSION, MODEL_PROVIDER_MAP } from "../_shared/systemConfig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -100,6 +104,45 @@ serve(async (req) => {
   }
 
   try {
+    // ─── CONTROL LAYER: runs before any AI request ───
+
+    const body = await req.json();
+    const {
+      messages,
+      appVersion = APP_VERSION,
+      userPlan = "free",
+      platform = "web",
+      userId,
+    } = body;
+
+    // 1. Kill switch — overrides everything
+    if (KILL_SWITCH.aiSystemDisabled) {
+      return new Response(
+        JSON.stringify({ error: "AI services are temporarily unavailable for maintenance. Please try again later." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // 2. Version validation
+    const versionResult = validateVersion(appVersion, platform);
+    if (versionResult.blockAI) {
+      return new Response(
+        JSON.stringify({
+          error: "Your app version is no longer supported. Please update to continue using AI features.",
+          version: versionResult,
+        }),
+        { status: 426, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // 3. Model routing (server decides model, not client)
+    const modelSelection: ModelSelection = getModelForUser(userPlan, userId);
+
+    // 4. Feature flags
+    const _featureFlags = getFeatureFlags(userPlan);
+
+    // ─── AI EXECUTION (existing pipeline) ───
+
     const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
@@ -107,12 +150,7 @@ serve(async (req) => {
       throw new Error("No API key configured.");
     }
 
-    const body = await req.json();
-    const { messages, model: requestedModel } = body;
-
-    const ALLOWED_MODELS = ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"];
-
-    // Build ordered provider list for failover
+    // Build provider list based on server-determined model
     interface Provider {
       name: string;
       label: string;
@@ -123,7 +161,29 @@ serve(async (req) => {
 
     const providers: Provider[] = [];
 
-    if (LOVABLE_API_KEY) {
+    // Primary: use the model selected by the control layer
+    if (modelSelection.provider === "lovable" && LOVABLE_API_KEY) {
+      providers.push({
+        name: "lovable",
+        label: modelSelection.internalModel,
+        url: "https://ai.gateway.lovable.dev/v1/chat/completions",
+        key: LOVABLE_API_KEY,
+        model: modelSelection.providerModel,
+      });
+    }
+
+    if (modelSelection.provider === "openai" && OPENAI_API_KEY) {
+      providers.push({
+        name: "openai",
+        label: modelSelection.internalModel,
+        url: "https://api.openai.com/v1/chat/completions",
+        key: OPENAI_API_KEY,
+        model: modelSelection.providerModel,
+      });
+    }
+
+    // Failover: add the other provider as backup
+    if (LOVABLE_API_KEY && !providers.some((p) => p.name === "lovable")) {
       providers.push({
         name: "lovable",
         label: "fallback",
@@ -132,14 +192,18 @@ serve(async (req) => {
         model: "google/gemini-3-flash-preview",
       });
     }
-    if (OPENAI_API_KEY) {
+    if (OPENAI_API_KEY && !providers.some((p) => p.name === "openai")) {
       providers.push({
         name: "openai",
-        label: "pro",
+        label: "fallback",
         url: "https://api.openai.com/v1/chat/completions",
         key: OPENAI_API_KEY,
-        model: ALLOWED_MODELS.includes(requestedModel) ? requestedModel : "gpt-4o",
+        model: "gpt-4o",
       });
+    }
+
+    if (providers.length === 0) {
+      throw new Error("No AI provider available for your plan.");
     }
 
     const FAILOVER_STATUSES = new Set([429, 402, 500, 502, 503]);
@@ -148,7 +212,7 @@ serve(async (req) => {
     let usedProvider = providers[0].label;
 
     for (const prov of providers) {
-      console.log(`Trying provider: ${prov.name}, model: ${prov.model}`);
+      console.log(`[control] Plan=${userPlan} Model=${modelSelection.internalModel} Provider=${prov.name} ProviderModel=${prov.model}`);
 
       const reqBody = JSON.stringify({
         model: prov.model,
@@ -165,7 +229,7 @@ serve(async (req) => {
         body: reqBody,
       });
 
-      // Retry once with backoff on 429 for this provider
+      // Retry once with backoff on 429
       if (response.status === 429) {
         const delay = 1500 + Math.random() * 500;
         console.log(`Rate limited on ${prov.name}, retrying in ${Math.round(delay)}ms`);
@@ -185,13 +249,11 @@ serve(async (req) => {
         break;
       }
 
-      // If it's a failover-worthy error, try next provider
       if (FAILOVER_STATUSES.has(response.status)) {
         console.log(`${prov.name} returned ${response.status}, trying next provider...`);
         continue;
       }
 
-      // Non-failover error (401 etc.) — stop and return it
       break;
     }
 
@@ -209,7 +271,14 @@ serve(async (req) => {
     }
 
     return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream", "X-AI-Provider": usedProvider },
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "text/event-stream",
+        "X-AI-Provider": usedProvider,
+        "X-AI-Model": modelSelection.internalModel,
+        ...(modelSelection.experiment ? { "X-Experiment": modelSelection.experiment } : {}),
+        ...(modelSelection.variant ? { "X-Variant": modelSelection.variant } : {}),
+      },
     });
   } catch (e) {
     console.error("chat error:", e);
