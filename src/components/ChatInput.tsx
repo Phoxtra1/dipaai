@@ -19,7 +19,7 @@ const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.
 
 interface PromptItem {
   label: string;
-  category: "business" | "tech" | "writing" | "planning";
+  category: "business" | "tech" | "writing" | "planning" | "image";
 }
 
 const CATEGORY_STYLES: Record<string, { bg: string; text: string; border: string; dot: string }> = {
@@ -27,6 +27,7 @@ const CATEGORY_STYLES: Record<string, { bg: string; text: string; border: string
   tech: { bg: "bg-sky-500/10", text: "text-sky-600 dark:text-sky-400", border: "border-sky-500/25", dot: "bg-sky-500" },
   writing: { bg: "bg-violet-500/10", text: "text-violet-600 dark:text-violet-400", border: "border-violet-500/25", dot: "bg-violet-500" },
   planning: { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500/25", dot: "bg-emerald-500" },
+  image: { bg: "bg-rose-500/10", text: "text-rose-600 dark:text-rose-400", border: "border-rose-500/25", dot: "bg-rose-500" },
 };
 
 const SUGGESTED_PROMPTS: PromptItem[] = [
@@ -46,6 +47,10 @@ const SUGGESTED_PROMPTS: PromptItem[] = [
   { label: "Build a product launch timeline", category: "planning" },
   { label: "Organize a team meeting agenda", category: "planning" },
   { label: "Plan a 30-day fitness routine", category: "planning" },
+  { label: "Generate an image of a tropical beach at sunset", category: "image" },
+  { label: "Generate an image of a futuristic city skyline", category: "image" },
+  { label: "Generate an image of a cozy mountain cabin in winter", category: "image" },
+  { label: "Generate an image of an enchanted forest with glowing fireflies", category: "image" },
 ];
 
 export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false }: ChatInputProps) {
