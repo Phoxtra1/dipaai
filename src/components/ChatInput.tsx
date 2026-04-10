@@ -19,7 +19,7 @@ const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.
 
 interface PromptItem {
   label: string;
-  category: "business" | "tech" | "writing" | "planning";
+  category: "business" | "tech" | "writing" | "planning" | "image";
 }
 
 const CATEGORY_STYLES: Record<string, { bg: string; text: string; border: string; dot: string }> = {
