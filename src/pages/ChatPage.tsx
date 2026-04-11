@@ -329,12 +329,17 @@ export default function ChatPage() {
             <Button
               size="icon"
               variant="ghost"
-              onClick={handleGoHome}
+              onClick={() => { setActiveView("chat"); handleGoHome(); }}
               title="Home"
               className="rounded-xl"
             >
               <Home className="w-4 h-4" />
             </Button>
+            <ExploreDropdown
+              onNavigate={(dest) => {
+                if (dest === "library") setActiveView("library");
+              }}
+            />
             <Button
               size="icon"
               variant="ghost"
@@ -358,12 +363,17 @@ export default function ChatPage() {
 
         <SystemStatusBanner config={bootstrapConfig} />
 
-        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
-        <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
-
-        <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
-          Powered by <span className="font-semibold text-foreground">Amineva</span>
-        </footer>
+        {activeView === "library" ? (
+          <LibraryPage onBack={() => setActiveView("chat")} />
+        ) : (
+          <>
+            <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
+            <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
+            <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
+              Powered by <span className="font-semibold text-foreground">Amineva</span>
+            </footer>
+          </>
+        )}
       </div>
       </div>
     </div>
