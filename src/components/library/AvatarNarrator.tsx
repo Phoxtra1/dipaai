@@ -5,7 +5,7 @@ import { OdenehoIcon } from "@/components/OdenehoIcon";
 import { sendMessage, type ChatMessage } from "@/services/aiService";
 import { getSelectedModel } from "@/services/settingsService";
 import { APP_VERSION } from "@/services/bootstrapService";
-import { speakText, stopSpeaking } from "@/services/speechService";
+import { speakText } from "@/services/speechService";
 import { toast } from "sonner";
 
 type NarratorMode = "narration" | "explanation" | "conversation";
@@ -87,12 +87,19 @@ ${contentText.slice(0, 3000)}`;
 
   const handleNarrate = () => {
     if (isSpeaking) {
-      stopSpeaking();
+      speechSynthesis.cancel();
       setIsSpeaking(false);
       return;
     }
     setIsSpeaking(true);
-    speakText(contentText.slice(0, 2000), "en-US", () => setIsSpeaking(false));
+    const tts = speakText(contentText.slice(0, 2000), "en-US");
+    // Listen for end
+    const checkDone = setInterval(() => {
+      if (!speechSynthesis.speaking) {
+        setIsSpeaking(false);
+        clearInterval(checkDone);
+      }
+    }, 500);
   };
 
   const modes: { id: NarratorMode; label: string; icon: typeof BookOpen }[] = [
