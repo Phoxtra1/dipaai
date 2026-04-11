@@ -25,6 +25,7 @@ export interface BootstrapConfig {
     operational: boolean;
     message: string;
     disabledFeatures: string[];
+    estimatedRecovery?: string;
   };
 }
 

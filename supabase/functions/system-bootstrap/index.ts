@@ -40,6 +40,7 @@ serve(async (req) => {
         ? "AI services are temporarily unavailable for maintenance."
         : "All systems operational.",
       disabledFeatures: KILL_SWITCH.disabledFeatures,
+      estimatedRecovery: KILL_SWITCH.estimatedRecovery,
     };
 
     return new Response(

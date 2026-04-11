@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home, Settings, Image as ImageIcon } from "lucide-react";
+import { Moon, Sun, Menu, Home, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -27,7 +27,9 @@ import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import SettingsPage from "@/pages/SettingsPage";
+import LibraryPage from "@/pages/LibraryPage";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
+import { ExploreDropdown } from "@/components/ExploreDropdown";
 
 const THEME_KEY = "odeneho_theme";
 
@@ -82,6 +84,7 @@ export default function ChatPage() {
   const [showSettings, setShowSettings] = useState(false);
   const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
+  const [activeView, setActiveView] = useState<"chat" | "library">("chat");
 
   // Fetch bootstrap config at startup
   useEffect(() => {
@@ -326,12 +329,17 @@ export default function ChatPage() {
             <Button
               size="icon"
               variant="ghost"
-              onClick={handleGoHome}
+              onClick={() => { setActiveView("chat"); handleGoHome(); }}
               title="Home"
               className="rounded-xl"
             >
               <Home className="w-4 h-4" />
             </Button>
+            <ExploreDropdown
+              onNavigate={(dest) => {
+                if (dest === "library") setActiveView("library");
+              }}
+            />
             <Button
               size="icon"
               variant="ghost"
@@ -355,12 +363,17 @@ export default function ChatPage() {
 
         <SystemStatusBanner config={bootstrapConfig} />
 
-        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
-        <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
-
-        <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
-          Powered by <span className="font-semibold text-foreground">Amineva</span>
-        </footer>
+        {activeView === "library" ? (
+          <LibraryPage onBack={() => setActiveView("chat")} />
+        ) : (
+          <>
+            <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
+            <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
+            <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
+              Powered by <span className="font-semibold text-foreground">Amineva</span>
+            </footer>
+          </>
+        )}
       </div>
       </div>
     </div>
