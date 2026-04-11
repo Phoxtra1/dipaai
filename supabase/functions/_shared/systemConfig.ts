@@ -75,6 +75,7 @@ export const KILL_SWITCH = {
   aiSystemDisabled: false,
   disabledModels: [] as string[],
   disabledFeatures: [] as string[],
+  estimatedRecovery: null as string | null, // ISO 8601 timestamp e.g. "2026-04-11T18:00:00Z"
 };
 
 export const MODEL_ROLLOUT: Record<string, { rolloutPercentage: number; fallback: string }> = {
