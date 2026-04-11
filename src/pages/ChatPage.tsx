@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home, Settings, Image as ImageIcon } from "lucide-react";
+import { Moon, Sun, Menu, Home, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -27,7 +27,9 @@ import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import SettingsPage from "@/pages/SettingsPage";
+import LibraryPage from "@/pages/LibraryPage";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
+import { ExploreDropdown } from "@/components/ExploreDropdown";
 
 const THEME_KEY = "odeneho_theme";
 
@@ -82,6 +84,7 @@ export default function ChatPage() {
   const [showSettings, setShowSettings] = useState(false);
   const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
+  const [activeView, setActiveView] = useState<"chat" | "library">("chat");
 
   // Fetch bootstrap config at startup
   useEffect(() => {
