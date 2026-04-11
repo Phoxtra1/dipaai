@@ -353,6 +353,8 @@ export default function ChatPage() {
           </div>
         </header>
 
+        <SystemStatusBanner config={bootstrapConfig} />
+
         <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
         <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
 
