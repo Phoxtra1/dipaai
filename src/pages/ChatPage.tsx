@@ -27,6 +27,7 @@ import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import SettingsPage from "@/pages/SettingsPage";
+import { SystemStatusBanner } from "@/components/SystemStatusBanner";
 
 const THEME_KEY = "odeneho_theme";
 
