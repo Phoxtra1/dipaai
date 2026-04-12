@@ -28,6 +28,9 @@ import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/servi
 import { toast } from "sonner";
 import SettingsPage from "@/pages/SettingsPage";
 import LibraryPage from "@/pages/LibraryPage";
+import StorytellingPage from "@/pages/StorytellingPage";
+import LivePage from "@/pages/LivePage";
+import NewsPage from "@/pages/NewsPage";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
 import { ExploreDropdown } from "@/components/ExploreDropdown";
 
@@ -84,7 +87,7 @@ export default function ChatPage() {
   const [showSettings, setShowSettings] = useState(false);
   const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
-  const [activeView, setActiveView] = useState<"chat" | "library">("chat");
+  const [activeView, setActiveView] = useState<"chat" | "library" | "storytelling" | "live" | "news">("chat");
 
   // Fetch bootstrap config at startup
   useEffect(() => {
@@ -337,7 +340,9 @@ export default function ChatPage() {
             </Button>
             <ExploreDropdown
               onNavigate={(dest) => {
-                if (dest === "library") setActiveView("library");
+                if (dest === "library" || dest === "storytelling" || dest === "live" || dest === "news") {
+                  setActiveView(dest);
+                }
               }}
             />
             <Button
@@ -365,6 +370,12 @@ export default function ChatPage() {
 
         {activeView === "library" ? (
           <LibraryPage onBack={() => setActiveView("chat")} />
+        ) : activeView === "storytelling" ? (
+          <StorytellingPage onBack={() => setActiveView("chat")} />
+        ) : activeView === "live" ? (
+          <LivePage onBack={() => setActiveView("chat")} />
+        ) : activeView === "news" ? (
+          <NewsPage onBack={() => setActiveView("chat")} />
         ) : (
           <>
             <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />

@@ -8,9 +8,9 @@ interface ExploreDropdownProps {
 
 const EXPLORE_ITEMS = [
   { id: "library", label: "Library", icon: BookOpen, description: "Books, poetry & creative works", available: true },
-  { id: "storytelling", label: "Storytelling", icon: Mic, description: "Coming soon", available: false },
-  { id: "live", label: "Live", icon: Radio, description: "Coming soon", available: false },
-  { id: "news", label: "News", icon: Newspaper, description: "Coming soon", available: false },
+  { id: "storytelling", label: "Storytelling", icon: Mic, description: "Curated video narratives", available: true },
+  { id: "live", label: "Live", icon: Radio, description: "Live storytelling & discussions", available: true },
+  { id: "news", label: "News", icon: Newspaper, description: "Latest reports & insights", available: true },
 ];
 
 export function ExploreDropdown({ onNavigate }: ExploreDropdownProps) {
