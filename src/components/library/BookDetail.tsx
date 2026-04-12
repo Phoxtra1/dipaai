@@ -83,30 +83,15 @@ export function BookDetail({ item, onBack }: BookDetailProps) {
               {item.chapters.map((chapter) => (
                 <button
                   key={chapter.id}
-                  onClick={() => {
-                    if (chapter.isFree) {
-                      setActiveChapter(chapter);
-                    } else {
-                      // Show unlock prompt
-                      setActiveChapter(chapter);
-                    }
-                  }}
+                  onClick={() => setActiveChapter(chapter)}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-border bg-card hover:bg-accent/50 hover:border-primary/20 transition-all text-left group"
                 >
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    chapter.isFree ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                  }`}>
-                    {chapter.isFree ? (
-                      <BookOpen className="w-3.5 h-3.5" />
-                    ) : (
-                      <Lock className="w-3.5 h-3.5" />
-                    )}
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-primary/10 text-primary">
+                    <BookOpen className="w-3.5 h-3.5" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">{chapter.title}</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {chapter.isFree ? "Free preview" : "Premium · Unlock to read"}
-                    </p>
+                    <p className="text-[10px] text-muted-foreground">Available to read</p>
                   </div>
                 </button>
               ))}
@@ -125,29 +110,15 @@ export function BookDetail({ item, onBack }: BookDetailProps) {
 
             <h2 className="text-base font-bold text-foreground mb-1">{activeChapter.title}</h2>
 
-            {activeChapter.isFree ? (
-              <div className="prose-chat text-sm text-foreground leading-relaxed">
-                <ReactMarkdown>{activeChapter.content}</ReactMarkdown>
-              </div>
-            ) : (
-              <div className="mt-4 text-center py-8">
-                <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
-                <h3 className="text-sm font-semibold text-foreground mb-1">Premium Content</h3>
-                <p className="text-xs text-muted-foreground max-w-sm mx-auto mb-4">
-                  This chapter is available to premium subscribers. Upgrade to unlock the full reading experience with narration and deep explanations.
-                </p>
-                <Button size="sm" className="rounded-xl text-xs gap-1" disabled>
-                  <Lock className="w-3 h-3" />
-                  Unlock Coming Soon
-                </Button>
-              </div>
-            )}
+            <div className="prose-chat text-sm text-foreground leading-relaxed">
+              <ReactMarkdown>{activeChapter.content}</ReactMarkdown>
+            </div>
           </div>
         )}
       </div>
 
       {/* AI Narrator Panel */}
-      {showNarrator && activeChapter && activeChapter.isFree && (
+      {showNarrator && activeChapter && (
         <AvatarNarrator
           contentTitle={activeChapter.title}
           contentText={activeChapter.content}
