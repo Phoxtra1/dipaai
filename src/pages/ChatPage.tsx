@@ -136,6 +136,7 @@ export default function ChatPage() {
   };
 
   const handleGoHome = () => {
+    setActiveView("chat");
     setMessages([]);
     setSidebarOpen(false);
   };
