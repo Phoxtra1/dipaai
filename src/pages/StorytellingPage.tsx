@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowLeft, Play, Lock, Film, Clock } from "lucide-react";
+import { useState, useRef } from "react";
+import { ArrowLeft, Play, Pause, Lock, Film, Clock, Maximize, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { STORYTELLING_CONTENT, type StoryVideo } from "@/data/storytellingContent";
 
@@ -13,25 +13,29 @@ const CATEGORIES = [
   { id: "philosophy", label: "Philosophy" },
   { id: "fiction", label: "Fiction" },
   { id: "narratives", label: "Narratives" },
+  { id: "cartoons", label: "Cartoons" },
 ];
 
 function VideoCard({ video, onClick }: { video: StoryVideo; onClick: () => void }) {
   return (
     <button onClick={onClick} className="group text-left rounded-xl border border-border bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-primary/30 hover:-translate-y-0.5">
-      {/* Thumbnail */}
       <div className="relative aspect-video bg-muted overflow-hidden">
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-900/30 to-primary/20">
-          <Film className="w-10 h-10 text-primary/30" />
-        </div>
+        {video.thumbnail ? (
+          <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-900/30 to-primary/20">
+            <Film className="w-10 h-10 text-primary/30" />
+          </div>
+        )}
         {video.isPremium && (
           <div className="absolute inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center">
             <Lock className="w-6 h-6 text-muted-foreground" />
           </div>
         )}
         {!video.isPremium && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            <div className="w-10 h-10 rounded-full bg-primary/90 flex items-center justify-center shadow-lg">
-              <Play className="w-4 h-4 text-primary-foreground ml-0.5" />
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
+            <div className="w-12 h-12 rounded-full bg-primary/90 flex items-center justify-center shadow-lg">
+              <Play className="w-5 h-5 text-primary-foreground ml-0.5" />
             </div>
           </div>
         )}
@@ -44,7 +48,6 @@ function VideoCard({ video, onClick }: { video: StoryVideo; onClick: () => void 
           </span>
         )}
       </div>
-      {/* Info */}
       <div className="p-3">
         <span className="text-[10px] font-medium text-primary uppercase tracking-wider">{video.category}</span>
         <h3 className="text-sm font-semibold text-foreground mt-0.5 line-clamp-2 leading-tight">{video.title}</h3>
@@ -55,7 +58,16 @@ function VideoCard({ video, onClick }: { video: StoryVideo; onClick: () => void 
 }
 
 function VideoPlayer({ video, onBack }: { video: StoryVideo; onBack: () => void }) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const related = STORYTELLING_CONTENT.filter((v) => v.category === video.category && v.id !== video.id).slice(0, 3);
+
+  const handleFullscreen = () => {
+    const el = document.getElementById("odeneho-player");
+    if (el) {
+      if (el.requestFullscreen) el.requestFullscreen();
+    }
+  };
 
   return (
     <div className="flex-1 overflow-y-auto chat-scroll">
@@ -65,10 +77,38 @@ function VideoPlayer({ video, onBack }: { video: StoryVideo; onBack: () => void 
         </button>
       </div>
       {/* Player area */}
-      <div className="aspect-video bg-black flex items-center justify-center mx-4 rounded-xl overflow-hidden">
-        <div className="text-center">
-          <Play className="w-12 h-12 text-white/60 mx-auto mb-2" />
-          <p className="text-xs text-white/50">Video player — content coming soon</p>
+      <div id="odeneho-player" className="relative aspect-video bg-black mx-4 rounded-xl overflow-hidden group">
+        {video.thumbnail ? (
+          <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-black to-gray-900" />
+        )}
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+          <button
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl hover:bg-primary transition-colors"
+          >
+            {isPlaying ? (
+              <Pause className="w-7 h-7 text-primary-foreground" />
+            ) : (
+              <Play className="w-7 h-7 text-primary-foreground ml-1" />
+            )}
+          </button>
+        </div>
+        {/* Controls bar */}
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-4 py-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-2">
+            <button onClick={() => setIsPlaying(!isPlaying)} className="text-white hover:text-primary transition-colors">
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </button>
+            <button onClick={() => setIsMuted(!isMuted)} className="text-white hover:text-primary transition-colors">
+              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </button>
+            <span className="text-[10px] text-white/70 font-mono">{video.duration}</span>
+          </div>
+          <button onClick={handleFullscreen} className="text-white hover:text-primary transition-colors">
+            <Maximize className="w-4 h-4" />
+          </button>
         </div>
       </div>
       <div className="px-4 py-4">
@@ -79,6 +119,7 @@ function VideoPlayer({ video, onBack }: { video: StoryVideo; onBack: () => void 
           <span className="text-xs text-muted-foreground">{video.duration}</span>
         </div>
         <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{video.description}</p>
+        <p className="text-xs text-muted-foreground/60 mt-2 italic">Video content coming soon — curated narratives only</p>
       </div>
       {related.length > 0 && (
         <div className="px-4 pb-6">
@@ -104,6 +145,9 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps) {
   const filtered = activeCat === "all"
     ? STORYTELLING_CONTENT
     : STORYTELLING_CONTENT.filter((v) => v.category === activeCat);
+
+  // Featured video (first non-premium)
+  const featured = STORYTELLING_CONTENT.find((v) => !v.isPremium);
 
   if (selectedVideo && !selectedVideo.isPremium) {
     return (
@@ -132,6 +176,32 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps) {
       </header>
 
       <div className="flex-1 overflow-y-auto chat-scroll">
+        {/* Featured banner */}
+        {featured && !activeCat.match(/^(?!all)/) && activeCat === "all" && (
+          <button
+            onClick={() => !featured.isPremium && setSelectedVideo(featured)}
+            className="relative w-full aspect-[21/9] overflow-hidden group"
+          >
+            {featured.thumbnail ? (
+              <img src={featured.thumbnail} alt={featured.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-amber-900/40 to-primary/20" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            <div className="absolute bottom-0 left-0 p-4">
+              <span className="text-[10px] font-medium text-primary uppercase tracking-wider">{featured.category}</span>
+              <h2 className="text-lg font-bold text-white mt-0.5">{featured.title}</h2>
+              <p className="text-xs text-white/70 mt-1 line-clamp-1">{featured.description}</p>
+              <div className="flex items-center gap-3 mt-2">
+                <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-medium">
+                  <Play className="w-3 h-3" /> Watch Now
+                </span>
+                <span className="text-[10px] text-white/50 font-mono">{featured.duration}</span>
+              </div>
+            </div>
+          </button>
+        )}
+
         {/* Category tabs */}
         <div className="flex gap-1.5 px-4 py-3 overflow-x-auto scrollbar-hide">
           {CATEGORIES.map(({ id, label }) => (
@@ -162,6 +232,13 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps) {
             />
           ))}
         </div>
+
+        {filtered.length === 0 && (
+          <div className="py-16 text-center">
+            <Film className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
+            <p className="text-sm text-muted-foreground">No content in this category yet</p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -7,6 +7,8 @@ export interface LiveStream {
   scheduledAt?: string;
   host: string;
   viewers?: number;
+  platform?: string;
+  embedUrl?: string;
 }
 
 export const LIVE_CONTENT: LiveStream[] = [
@@ -18,6 +20,7 @@ export const LIVE_CONTENT: LiveStream[] = [
     status: "upcoming",
     scheduledAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
     host: "O. A. Phoxman",
+    platform: "YouTube Live",
   },
   {
     id: "ls-2",
@@ -27,6 +30,7 @@ export const LIVE_CONTENT: LiveStream[] = [
     status: "upcoming",
     scheduledAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
     host: "O. A. Phoxman",
+    platform: "Facebook Live",
   },
   {
     id: "ls-3",
@@ -36,6 +40,7 @@ export const LIVE_CONTENT: LiveStream[] = [
     status: "past",
     host: "O. A. Phoxman",
     viewers: 342,
+    platform: "YouTube",
   },
   {
     id: "ls-4",
@@ -45,5 +50,6 @@ export const LIVE_CONTENT: LiveStream[] = [
     status: "past",
     host: "O. A. Phoxman",
     viewers: 218,
+    platform: "Twitch",
   },
 ];

@@ -1,10 +1,41 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Radio, Clock, Play, Users, Calendar } from "lucide-react";
+import { ArrowLeft, Radio, Clock, Play, Users, Calendar, ExternalLink, MonitorPlay } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LIVE_CONTENT, type LiveStream } from "@/data/liveContent";
 
 interface LivePageProps {
   onBack: () => void;
+}
+
+const STREAM_PLATFORMS = [
+  { id: "youtube", label: "YouTube Live", icon: "📺" },
+  { id: "twitch", label: "Twitch", icon: "🎮" },
+  { id: "facebook", label: "Facebook Live", icon: "📘" },
+];
+
+function getEmbedUrl(stream: LiveStream): string | null {
+  if (!stream.embedUrl) return null;
+  const url = stream.embedUrl;
+  // YouTube
+  if (url.includes("youtube.com/watch")) {
+    const vid = new URL(url).searchParams.get("v");
+    return vid ? `https://www.youtube.com/embed/${vid}?autoplay=1` : null;
+  }
+  if (url.includes("youtu.be/")) {
+    const vid = url.split("youtu.be/")[1]?.split("?")[0];
+    return vid ? `https://www.youtube.com/embed/${vid}?autoplay=1` : null;
+  }
+  if (url.includes("youtube.com/embed")) return url;
+  // Twitch
+  if (url.includes("twitch.tv/")) {
+    const channel = url.split("twitch.tv/")[1]?.split("?")[0]?.split("/")[0];
+    return channel ? `https://player.twitch.tv/?channel=${channel}&parent=${window.location.hostname}` : null;
+  }
+  // Facebook 
+  if (url.includes("facebook.com")) {
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
+  }
+  return url;
 }
 
 function Countdown({ target }: { target: string }) {
@@ -49,6 +80,11 @@ function StreamCard({ stream, onJoin }: { stream: LiveStream; onJoin: () => void
             <Users className="w-3 h-3" /> {stream.viewers}
           </span>
         )}
+        {stream.platform && (
+          <span className="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] rounded bg-black/60 text-white">
+            {stream.platform}
+          </span>
+        )}
       </div>
       <div className="p-3">
         <h3 className="text-sm font-semibold text-foreground line-clamp-2">{stream.title}</h3>
@@ -79,10 +115,77 @@ function StreamCard({ stream, onJoin }: { stream: LiveStream; onJoin: () => void
   );
 }
 
+function StreamPlayer({ stream, onBack }: { stream: LiveStream; onBack: () => void }) {
+  const embedUrl = getEmbedUrl(stream);
+
+  return (
+    <div className="flex-1 overflow-y-auto chat-scroll">
+      <div className="px-4 py-3">
+        <button onClick={onBack} className="flex items-center gap-1 text-xs text-primary hover:underline mb-3">
+          <ArrowLeft className="w-3 h-3" /> Back to Live
+        </button>
+      </div>
+
+      <div className="aspect-video bg-black mx-4 rounded-xl overflow-hidden">
+        {embedUrl ? (
+          <iframe
+            src={embedUrl}
+            className="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            title={stream.title}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <div className="text-center">
+              <MonitorPlay className="w-12 h-12 text-white/40 mx-auto mb-2" />
+              <p className="text-xs text-white/50">Stream player — awaiting content</p>
+              {stream.embedUrl && (
+                <a href={stream.embedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-2 text-xs text-primary hover:underline">
+                  <ExternalLink className="w-3 h-3" /> Open in external player
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="px-4 py-4">
+        {stream.status === "live" && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-destructive text-destructive-foreground animate-pulse mb-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-white" /> LIVE
+          </span>
+        )}
+        <h2 className="text-lg font-bold text-foreground">{stream.title}</h2>
+        <p className="text-xs text-muted-foreground mt-1">Hosted by {stream.host}</p>
+        <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{stream.description}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function LivePage({ onBack }: LivePageProps) {
+  const [selectedStream, setSelectedStream] = useState<LiveStream | null>(null);
+
   const live = LIVE_CONTENT.filter((s) => s.status === "live");
   const upcoming = LIVE_CONTENT.filter((s) => s.status === "upcoming");
   const past = LIVE_CONTENT.filter((s) => s.status === "past");
+
+  if (selectedStream) {
+    return (
+      <div className="h-full flex flex-col bg-background">
+        <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card">
+          <Button size="icon" variant="ghost" onClick={() => setSelectedStream(null)} className="rounded-xl h-8 w-8">
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <h1 className="text-base font-bold text-foreground">
+            {selectedStream.status === "live" ? "🔴 Live Stream" : "📺 Recording"}
+          </h1>
+        </header>
+        <StreamPlayer stream={selectedStream} onBack={() => setSelectedStream(null)} />
+      </div>
+    );
+  }
 
   return (
     <div className="h-full flex flex-col bg-background">
@@ -98,17 +201,17 @@ export default function LivePage({ onBack }: LivePageProps) {
 
       <div className="flex-1 overflow-y-auto chat-scroll px-4 py-4 space-y-6">
         {/* Live Now */}
-        {live.length > 0 ? (
+        {live.length > 0 && (
           <section>
             <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
               Live Now
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {live.map((s) => <StreamCard key={s.id} stream={s} onJoin={() => {}} />)}
+              {live.map((s) => <StreamCard key={s.id} stream={s} onJoin={() => setSelectedStream(s)} />)}
             </div>
           </section>
-        ) : null}
+        )}
 
         {/* Upcoming */}
         {upcoming.length > 0 && (
@@ -118,7 +221,7 @@ export default function LivePage({ onBack }: LivePageProps) {
               Upcoming Sessions
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {upcoming.map((s) => <StreamCard key={s.id} stream={s} onJoin={() => {}} />)}
+              {upcoming.map((s) => <StreamCard key={s.id} stream={s} onJoin={() => setSelectedStream(s)} />)}
             </div>
           </section>
         )}
@@ -131,7 +234,7 @@ export default function LivePage({ onBack }: LivePageProps) {
               Past Streams
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {past.map((s) => <StreamCard key={s.id} stream={s} onJoin={() => {}} />)}
+              {past.map((s) => <StreamCard key={s.id} stream={s} onJoin={() => setSelectedStream(s)} />)}
             </div>
           </section>
         )}
