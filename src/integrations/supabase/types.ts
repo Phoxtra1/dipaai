@@ -14,16 +14,201 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      live_stream_requests: {
+        Row: {
+          ai_review_notes: string | null
+          category: string
+          cloudflare_live_input_id: string | null
+          created_at: string
+          description: string
+          ended_at: string | null
+          id: string
+          playback_hls_url: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rtmp_stream_key: string | null
+          rtmp_url: string | null
+          scheduled_at: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["stream_status"]
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          user_id: string
+          viewer_count: number
+        }
+        Insert: {
+          ai_review_notes?: string | null
+          category: string
+          cloudflare_live_input_id?: string | null
+          created_at?: string
+          description: string
+          ended_at?: string | null
+          id?: string
+          playback_hls_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rtmp_stream_key?: string | null
+          rtmp_url?: string | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["stream_status"]
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+          viewer_count?: number
+        }
+        Update: {
+          ai_review_notes?: string | null
+          category?: string
+          cloudflare_live_input_id?: string | null
+          created_at?: string
+          description?: string
+          ended_at?: string | null
+          id?: string
+          playback_hls_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rtmp_stream_key?: string | null
+          rtmp_url?: string | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["stream_status"]
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          viewer_count?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          plan: Database["public"]["Enums"]["user_plan"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          plan?: Database["public"]["Enums"]["user_plan"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          plan?: Database["public"]["Enums"]["user_plan"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      video_submissions: {
+        Row: {
+          ai_review_notes: string | null
+          ai_topic_match_score: number | null
+          category: string
+          created_at: string
+          description: string
+          duration_seconds: number | null
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["submission_status"]
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          user_id: string
+          video_url: string
+          view_count: number
+        }
+        Insert: {
+          ai_review_notes?: string | null
+          ai_topic_match_score?: number | null
+          category: string
+          created_at?: string
+          description: string
+          duration_seconds?: number | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["submission_status"]
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+          video_url: string
+          view_count?: number
+        }
+        Update: {
+          ai_review_notes?: string | null
+          ai_topic_match_score?: number | null
+          category?: string
+          created_at?: string
+          description?: string
+          duration_seconds?: number | null
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["submission_status"]
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          video_url?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
+      stream_status: "pending" | "approved" | "live" | "ended" | "rejected"
+      submission_status: "pending" | "approved" | "rejected"
+      user_plan: "free" | "basic" | "pro" | "enterprise"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +335,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      stream_status: ["pending", "approved", "live", "ended", "rejected"],
+      submission_status: ["pending", "approved", "rejected"],
+      user_plan: ["free", "basic", "pro", "enterprise"],
+    },
   },
 } as const
