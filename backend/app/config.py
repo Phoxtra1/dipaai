@@ -50,6 +50,28 @@ ALLOWED_ORIGINS = os.getenv(
 ).split(",")
 
 # -----------------------------------
+# ODE AI ENGINE
+# -----------------------------------
+ODE_ENGINE_NAME = os.getenv(
+    "ODE_ENGINE_NAME",
+    "Ode"
+)
+
+ENABLE_ODE_ENGINE = os.getenv(
+    "ENABLE_ODE_ENGINE",
+    "true"
+).lower() == "true"
+
+ODE_MODEL_PATH = os.getenv(
+    "ODE_MODEL_PATH",
+    "models/trained_models"
+)
+
+ODE_ENGINE_VERSION = os.getenv(
+    "ODE_ENGINE_VERSION",
+    "1.0.0"
+)
+# -----------------------------------
 # AI ROUTING SETTINGS
 # -----------------------------------
 ENABLE_OPENAI = os.getenv(
