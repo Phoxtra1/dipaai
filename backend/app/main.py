@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
+from router.ai_router import route_ai_request
 
 # -----------------------------------
 # CREATE FASTAPI APP
@@ -53,13 +54,13 @@ def health_check():
 # -----------------------------------
 # MAIN AI GATEWAY
 # -----------------------------------
+
 @app.post("/ai")
 def ai_gateway(request: AIRequest):
 
-    app_name = request.app_name
-    task = request.task
-    user_input = request.input
+    result = route_ai_request(request)
 
+    return result
     # -----------------------------------
     # AI ROUTING ENGINE (INITIAL VERSION)
     # -----------------------------------
