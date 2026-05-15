@@ -3,9 +3,11 @@ uvicorn
 pydantic
 python-multipart
 python-dotenv
+
 openai
+google-generativeai
+
 scikit-learn
 numpy
 pandas
 joblib
-google-generativeai
