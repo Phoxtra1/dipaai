@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from router.ai_router import router as ai_router
+
 
 # -----------------------------------
 # IMPORT CONFIG
@@ -15,6 +17,8 @@ from app.config import (
 # IMPORT ROUTER
 # -----------------------------------
 from router.ai_router import route_ai_request
+
+app.include_router(ai_router, prefix="/api")
 
 # -----------------------------------
 # CREATE FASTAPI APP
