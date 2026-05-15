@@ -1,4 +1,20 @@
-from datetime import datetime
+# -----------------------------------
+# IMPORT SERVICES
+# -----------------------------------
+from services.llm_service import (
+    generate_text_response
+)
+
+from services.ml_service import (
+    generate_prediction,
+    generate_forecast,
+    generate_analysis
+)
+
+from services.response_service import (
+    success_response,
+    error_response
+)
 
 # -----------------------------------
 # IMPORT CONFIG
@@ -6,83 +22,80 @@ from datetime import datetime
 from app.config import (
     ENABLE_OPENAI,
     ENABLE_GEMINI,
-    ENABLE_ODE_ENGINE,
-    ODE_ENGINE_NAME
+    ENABLE_ODE_ENGINE
 )
 
 # -----------------------------------
-# AI ROUTER ENGINE
+# AI ROUTER
 # -----------------------------------
 def route_ai_request(request):
 
     task = request.task.lower()
-    user_input = request.input
+
     app_name = request.app_name
 
-    # -----------------------------------
-    # DEFAULT RESPONSE TEMPLATE
-    # -----------------------------------
-    response = {
-        "success": True,
-        "app": app_name,
-        "task": task,
-        "engine": None,
-        "response": None,
-        "timestamp": datetime.utcnow()
-    }
+    user_input = request.input
 
     # -----------------------------------
-    # ODE PREDICTION ENGINE
+    # PREDICTION TASKS
     # -----------------------------------
     prediction_keywords = [
         "predict",
-        "forecast",
-        "estimate",
-        "projection"
+        "projection",
+        "estimate"
     ]
 
     if any(word in task for word in prediction_keywords):
 
         if ENABLE_ODE_ENGINE:
 
-            response["engine"] = ODE_ENGINE_NAME
-
-            response["response"] = (
-                f"{ODE_ENGINE_NAME} prediction engine "
-                f"processed request: {user_input}"
+            result = generate_prediction(
+                user_input
             )
 
-            return response
+            return success_response(
+                engine=result["engine"],
+                task=task,
+                app_name=app_name,
+                response=result["prediction"],
+                data={
+                    "confidence": result["confidence"]
+                }
+            )
 
     # -----------------------------------
-    # OPENAI WRITING / CHAT ENGINE
+    # FORECAST TASKS
     # -----------------------------------
-    writing_keywords = [
-        "write",
-        "chat",
-        "generate",
-        "summarize",
-        "explain"
+    forecast_keywords = [
+        "forecast",
+        "future",
+        "outlook"
     ]
 
-    if any(word in task for word in writing_keywords):
+    if any(word in task for word in forecast_keywords):
 
-        if ENABLE_OPENAI:
+        if ENABLE_ODE_ENGINE:
 
-            response["engine"] = "OpenAI"
-
-            response["response"] = (
-                "OpenAI engine selected for "
-                "language generation task"
+            result = generate_forecast(
+                user_input
             )
 
-            return response
+            return success_response(
+                engine=result["engine"],
+                task=task,
+                app_name=app_name,
+                response=result["forecast"],
+                data={
+                    "confidence": result["confidence"]
+                }
+            )
 
     # -----------------------------------
-    # GEMINI ANALYSIS ENGINE
+    # ANALYSIS TASKS
     # -----------------------------------
     analysis_keywords = [
         "analyze",
+        "analysis",
         "research",
         "evaluate",
         "compare"
@@ -90,25 +103,75 @@ def route_ai_request(request):
 
     if any(word in task for word in analysis_keywords):
 
-        if ENABLE_GEMINI:
+        if ENABLE_ODE_ENGINE:
 
-            response["engine"] = "Gemini"
-
-            response["response"] = (
-                "Gemini engine selected for "
-                "analysis task"
+            result = generate_analysis(
+                user_input
             )
 
-            return response
+            return success_response(
+                engine=result["engine"],
+                task=task,
+                app_name=app_name,
+                response=result["analysis"],
+                data={
+                    "confidence": result["confidence"]
+                }
+            )
 
     # -----------------------------------
-    # FALLBACK ENGINE
+    # TEXT / CHAT TASKS
     # -----------------------------------
-    response["engine"] = "Odeneho Core"
+    text_keywords = [
+        "write",
+        "chat",
+        "generate",
+        "summarize",
+        "explain"
+    ]
 
-    response["response"] = (
-        "No specialized engine matched. "
-        "Using Odeneho default processing."
+    if any(word in task for word in text_keywords):
+
+        # -----------------------------------
+        # OPENAI
+        # -----------------------------------
+        if ENABLE_OPENAI:
+
+            result = generate_text_response(
+                "OpenAI",
+                user_input
+            )
+
+            return success_response(
+                engine=result["engine"],
+                task=task,
+                app_name=app_name,
+                response=result["response"]
+            )
+
+        # -----------------------------------
+        # GEMINI FALLBACK
+        # -----------------------------------
+        elif ENABLE_GEMINI:
+
+            result = generate_text_response(
+                "Gemini",
+                user_input
+            )
+
+            return success_response(
+                engine=result["engine"],
+                task=task,
+                app_name=app_name,
+                response=result["response"]
+            )
+
+    # -----------------------------------
+    # FALLBACK RESPONSE
+    # -----------------------------------
+    return error_response(
+        engine="Odeneho Core",
+        task=task,
+        app_name=app_name,
+        error="No matching AI engine found."
     )
-
-    return response
