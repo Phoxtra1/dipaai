@@ -1,90 +1,88 @@
-# -----------------------------------
-# IMPORT MODEL MANAGER
-# -----------------------------------
-from models.model_manager import (
-    run_model_prediction
-)
+from models.model_manager import run_model_prediction
+
 
 # -----------------------------------
-# GENERATE PREDICTION
+# BASE EXECUTION WRAPPER
 # -----------------------------------
-def generate_prediction(user_input):
+def _run(model_key, user_input, label, confidence):
 
     result = run_model_prediction(
-        model_key="prediction_model",
-        input_data=[len(user_input)]
+        model_key=model_key,
+        input_data=[len(user_input)]  # TEMP placeholder (we improve later)
     )
 
     if result["success"]:
-
         return {
             "success": True,
             "engine": "Ode",
-            "prediction": (
-                f"Ode prediction completed."
-            ),
-            "confidence": 0.95,
+            label: f"Ode {label} completed.",
+            "confidence": confidence,
             "data": result["prediction"]
         }
 
     return {
         "success": False,
         "engine": "Ode",
-        "prediction": result["error"]
+        label: result["error"]
     }
 
+
 # -----------------------------------
-# GENERATE FORECAST
+# FORECAST ENGINE
 # -----------------------------------
 def generate_forecast(user_input):
-
-    result = run_model_prediction(
+    return _run(
         model_key="forecast_model",
-        input_data=[len(user_input)]
+        user_input=user_input,
+        label="forecast",
+        confidence=0.91
     )
 
-    if result["success"]:
-
-        return {
-            "success": True,
-            "engine": "Ode",
-            "forecast": (
-                f"Ode forecast completed."
-            ),
-            "confidence": 0.91,
-            "data": result["prediction"]
-        }
-
-    return {
-        "success": False,
-        "engine": "Ode",
-        "forecast": result["error"]
-    }
 
 # -----------------------------------
-# GENERATE ANALYSIS
+# INVENTORY ENGINE (NEW - ADD THIS)
 # -----------------------------------
-def generate_analysis(user_input):
-
-    result = run_model_prediction(
-        model_key="analysis_model",
-        input_data=[len(user_input)]
+def generate_inventory(user_input):
+    return _run(
+        model_key="inventory_model",
+        user_input=user_input,
+        label="inventory",
+        confidence=0.93
     )
 
-    if result["success"]:
 
-        return {
-            "success": True,
-            "engine": "Ode",
-            "analysis": (
-                f"Ode analysis completed."
-            ),
-            "confidence": 0.89,
-            "data": result["prediction"]
-        }
+# -----------------------------------
+# MARKET ENGINE
+# -----------------------------------
+def generate_market(user_input):
+    return _run(
+        model_key="market_model",
+        user_input=user_input,
+        label="market",
+        confidence=0.90
+    )
+
+
+# -----------------------------------
+# DEMAND ENGINE
+# -----------------------------------
+def generate_demand(user_input):
+    return _run(
+        model_key="demand_model",
+        user_input=user_input,
+        label="demand",
+        confidence=0.92
+    )
+
+
+# -----------------------------------
+# FULL INTELLIGENCE COMBINATION (NEXT STEP READY)
+# -----------------------------------
+def generate_full_ai_response(user_input):
 
     return {
-        "success": False,
-        "engine": "Ode",
-        "analysis": result["error"]
+        "forecast": generate_forecast(user_input),
+        "inventory": generate_inventory(user_input),
+        "market": generate_market(user_input),
+        "demand": generate_demand(user_input)
     }
