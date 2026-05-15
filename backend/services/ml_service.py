@@ -1,66 +1,90 @@
 # -----------------------------------
-# MACHINE LEARNING SERVICE (ODE)
+# IMPORT MODEL MANAGER
 # -----------------------------------
-
-from datetime import datetime
+from models.model_manager import (
+    run_model_prediction
+)
 
 # -----------------------------------
-# ODE PREDICTION ENGINE
+# GENERATE PREDICTION
 # -----------------------------------
 def generate_prediction(user_input):
 
-    """
-    Main prediction handler for Ode AI engine.
-    This will later connect to real trained models.
-    """
+    result = run_model_prediction(
+        model_key="prediction_model",
+        input_data=[len(user_input)]
+    )
+
+    if result["success"]:
+
+        return {
+            "success": True,
+            "engine": "Ode",
+            "prediction": (
+                f"Ode prediction completed."
+            ),
+            "confidence": 0.95,
+            "data": result["prediction"]
+        }
 
     return {
-        "success": True,
+        "success": False,
         "engine": "Ode",
-        "prediction": (
-            f"Ode prediction engine processed: {user_input}"
-        ),
-        "confidence": 0.95,
-        "timestamp": datetime.utcnow()
+        "prediction": result["error"]
     }
 
-
 # -----------------------------------
-# FORECAST ENGINE
+# GENERATE FORECAST
 # -----------------------------------
 def generate_forecast(user_input):
 
-    """
-    Forecast handler for climate,
-    finance, logistics, etc.
-    """
+    result = run_model_prediction(
+        model_key="forecast_model",
+        input_data=[len(user_input)]
+    )
+
+    if result["success"]:
+
+        return {
+            "success": True,
+            "engine": "Ode",
+            "forecast": (
+                f"Ode forecast completed."
+            ),
+            "confidence": 0.91,
+            "data": result["prediction"]
+        }
 
     return {
-        "success": True,
+        "success": False,
         "engine": "Ode",
-        "forecast": (
-            f"Ode forecast engine processed: {user_input}"
-        ),
-        "confidence": 0.91,
-        "timestamp": datetime.utcnow()
+        "forecast": result["error"]
     }
 
-
 # -----------------------------------
-# ANALYSIS ENGINE
+# GENERATE ANALYSIS
 # -----------------------------------
 def generate_analysis(user_input):
 
-    """
-    Structured data analysis handler.
-    """
+    result = run_model_prediction(
+        model_key="analysis_model",
+        input_data=[len(user_input)]
+    )
+
+    if result["success"]:
+
+        return {
+            "success": True,
+            "engine": "Ode",
+            "analysis": (
+                f"Ode analysis completed."
+            ),
+            "confidence": 0.89,
+            "data": result["prediction"]
+        }
 
     return {
-        "success": True,
+        "success": False,
         "engine": "Ode",
-        "analysis": (
-            f"Ode analysis engine processed: {user_input}"
-        ),
-        "confidence": 0.89,
-        "timestamp": datetime.utcnow()
+        "analysis": result["error"]
     }
