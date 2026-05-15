@@ -1,40 +1,47 @@
 # -----------------------------------
-# LLM SERVICE LAYER
+# IMPORT INTEGRATIONS
 # -----------------------------------
+from integrations.openai_client import (
+    generate_openai_response
+)
 
-def generate_text_response(engine, user_input):
+from integrations.gemini_client import (
+    generate_gemini_response
+)
+
+# -----------------------------------
+# GENERATE TEXT RESPONSE
+# -----------------------------------
+def generate_text_response(
+    engine,
+    user_input
+):
 
     # -----------------------------------
-    # OPENAI REQUEST
+    # OPENAI
     # -----------------------------------
     if engine == "OpenAI":
 
-        return {
-            "success": True,
-            "engine": "OpenAI",
-            "response": (
-                f"OpenAI service processed: {user_input}"
-            )
-        }
+        return generate_openai_response(
+            user_input
+        )
 
     # -----------------------------------
-    # GEMINI REQUEST
+    # GEMINI
     # -----------------------------------
     elif engine == "Gemini":
 
-        return {
-            "success": True,
-            "engine": "Gemini",
-            "response": (
-                f"Gemini service processed: {user_input}"
-            )
-        }
+        return generate_gemini_response(
+            user_input
+        )
 
     # -----------------------------------
-    # DEFAULT RESPONSE
+    # UNKNOWN ENGINE
     # -----------------------------------
     return {
         "success": False,
         "engine": engine,
-        "response": "No matching LLM engine found."
+        "response": (
+            "Unsupported language engine."
+        )
     }
