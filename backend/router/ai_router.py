@@ -3,6 +3,7 @@ from services.ml_service import generate_full_ai_response
 from services.response_service import success_response, error_response
 
 from app.config import ENABLE_OPENAI, ENABLE_GEMINI, ENABLE_ODE_ENGINE
+from services.fusion_service import generate_fused_response
 
 
 def route_ai_request(request):
@@ -40,7 +41,19 @@ def route_ai_request(request):
                 data=result
             )
 
+    if any(word in task for word in ml_keywords):
 
+    if ENABLE_ODE_ENGINE:
+
+        result = generate_fused_response(user_input)
+
+        return success_response(
+            engine="Ode Fusion Engine",
+            task=task,
+            app_name=app_name,
+            response="Fusion processing completed",
+            data=result
+        )
     # -----------------------------------
     # TEXT / CHAT (LLMs)
     # -----------------------------------
