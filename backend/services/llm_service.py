@@ -12,36 +12,31 @@ from integrations.gemini_client import (
 # -----------------------------------
 # GENERATE TEXT RESPONSE
 # -----------------------------------
-def generate_text_response(
-    engine,
-    user_input
-):
+def generate_text_response(engine, user_input):
 
-    # -----------------------------------
-    # OPENAI
-    # -----------------------------------
     if engine == "OpenAI":
 
-        return generate_openai_response(
-            user_input
-        )
+        result = generate_openai_response(user_input)
 
-    # -----------------------------------
-    # GEMINI
-    # -----------------------------------
     elif engine == "Gemini":
 
-        return generate_gemini_response(
-            user_input
-        )
+        result = generate_gemini_response(user_input)
+
+    else:
+
+        return {
+            "success": False,
+            "engine": engine,
+            "response": "Unsupported language engine.",
+            "confidence": 0.0
+        }
 
     # -----------------------------------
-    # UNKNOWN ENGINE
+    # NORMALIZATION LAYER (CRITICAL)
     # -----------------------------------
     return {
-        "success": False,
-        "engine": engine,
-        "response": (
-            "Unsupported language engine."
-        )
+        "success": True,
+        "engine": result.get("engine", engine),
+        "response": result.get("response", ""),
+        "confidence": result.get("confidence", 0.8)
     }
