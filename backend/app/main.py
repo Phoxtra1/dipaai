@@ -1,8 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
-from router.ai_router import router as ai_router
-
 
 # -----------------------------------
 # IMPORT CONFIG
@@ -14,11 +12,12 @@ from app.config import (
 )
 
 # -----------------------------------
-# IMPORT ROUTER
+# IMPORT AI ROUTER
 # -----------------------------------
-from router.ai_router import route_ai_request
-
-app.include_router(ai_router, prefix="/api")
+from router.ai_router import (
+    router as ai_router,
+    route_ai_request
+)
 
 # -----------------------------------
 # CREATE FASTAPI APP
@@ -26,6 +25,14 @@ app.include_router(ai_router, prefix="/api")
 app = FastAPI(
     title=APP_NAME,
     version=APP_VERSION
+)
+
+# -----------------------------------
+# REGISTER ROUTERS
+# -----------------------------------
+app.include_router(
+    ai_router,
+    prefix="/api"
 )
 
 # -----------------------------------
@@ -70,7 +77,7 @@ def health():
     }
 
 # -----------------------------------
-# MAIN AI ROUTE
+# MAIN AI GATEWAY
 # -----------------------------------
 @app.post("/ai")
 def ai_gateway(request: AIRequest):
