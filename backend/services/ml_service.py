@@ -1,4 +1,5 @@
 from models.model_manager import run_model_prediction
+from services.response_service import bi_response
 
 
 # -----------------------------------
@@ -20,24 +21,27 @@ def _run(model_key, user_input, label, confidence):
             "data": result["prediction"]
         }
 
-    return {
-        "success": False,
-        "engine": "Ode",
-        label: result["error"]
-    }
+    return bi_response(
+    task="forecast",
+    insight_type="forecast",
+    confidence=0.91,
+    result=result["prediction"],
+    source="ml"
+)
 
 
 # -----------------------------------
 # FORECAST ENGINE
 # -----------------------------------
 def generate_forecast(user_input):
-    return _run(
-        model_key="forecast_model",
-        user_input=user_input,
-        label="forecast",
-        confidence=0.91
-    )
-
+    
+    return bi_response(
+    task="forecast",
+    insight_type="forecast",
+    confidence=0.91,
+    result=result["prediction"],
+    source="ml"
+)
 
 # -----------------------------------
 # INVENTORY ENGINE (NEW - ADD THIS)
