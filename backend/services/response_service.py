@@ -44,7 +44,26 @@ def success_response(
         response=response,
         data=data
     )
+    
+# -----------------------------------
+# BUSINESS INTELLIGENCE RESPONSE
+# -----------------------------------
+def bi_response(
+    engine,
+    module,
+    prediction,
+    confidence,
+    data=None
+):
 
+    return {
+        "success": True,
+        "engine": engine,
+        "module": module,
+        "prediction": prediction,
+        "confidence": confidence,
+        "data": data
+    }
 
 # -----------------------------------
 # ERROR RESPONSE
