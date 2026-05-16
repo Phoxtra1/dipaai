@@ -13,7 +13,7 @@ client = OpenAI(
 )
 
 # -----------------------------------
-# OPENAI CHAT FUNCTION
+# OPENAI CHAT FUNCTION (REFINED)
 # -----------------------------------
 def generate_openai_response(user_input):
 
@@ -40,7 +40,8 @@ def generate_openai_response(user_input):
         return {
             "success": True,
             "engine": "OpenAI",
-            "response": response.choices[0].message.content
+            "response": response.choices[0].message.content,
+            "confidence": 0.85
         }
 
     except Exception as e:
@@ -48,5 +49,7 @@ def generate_openai_response(user_input):
         return {
             "success": False,
             "engine": "OpenAI",
-            "error": str(e)
+            "response": "",
+            "error": str(e),
+            "confidence": 0.0
         }
