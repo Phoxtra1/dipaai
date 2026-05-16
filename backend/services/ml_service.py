@@ -29,19 +29,32 @@ def _run(model_key, user_input, label, confidence):
     source="ml"
 )
 
-
 # -----------------------------------
-# FORECAST ENGINE
+# GENERATE FORECAST
 # -----------------------------------
 def generate_forecast(user_input):
-    
-    return bi_response(
-    task="forecast",
-    insight_type="forecast",
-    confidence=0.91,
-    result=result["prediction"],
-    source="ml"
-)
+
+    result = run_model_prediction(
+        model_key="forecast_model",
+        input_data=[len(user_input)]
+    )
+
+    if result["success"]:
+
+        return bi_response(
+            engine="Ode BI Engine",
+            module="Forecast Intelligence",
+            prediction="Forecast generated successfully",
+            confidence=0.91,
+            data=result["prediction"]
+        )
+
+    return error_response(
+        engine="Ode BI Engine",
+        task="forecast",
+        app_name="Odeneho",
+        error=result["error"]
+    )
 
 # -----------------------------------
 # INVENTORY ENGINE (NEW - ADD THIS)
