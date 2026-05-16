@@ -1,15 +1,35 @@
-from services.llm_service import generate_text_response
-from services.response_service import success_response, error_response
-from services.fusion_service import generate_fused_response
-from app.config import ENABLE_OPENAI, ENABLE_GEMINI, ENABLE_ODE_ENGINE
-
+# -----------------------------------
+# IMPORT SERVICES
+# -----------------------------------
 from fastapi import APIRouter
 
+from services.llm_service import (
+    generate_text_response
+)
+
+from services.fusion_service import (
+    generate_fused_response
+)
+
+from services.response_service import (
+    success_response,
+    error_response
+)
+
+from app.config import (
+    ENABLE_OPENAI,
+    ENABLE_GEMINI,
+    ENABLE_ODE_ENGINE
+)
+
+# -----------------------------------
+# ROUTER
+# -----------------------------------
 router = APIRouter()
 
 
 # -----------------------------------
-# CORE AI ROUTER (LOGIC ONLY)
+# CORE AI ROUTER
 # -----------------------------------
 def route_ai_request(request):
 
@@ -17,52 +37,65 @@ def route_ai_request(request):
     app_name = request.app_name
     user_input = request.input
 
-
     # -----------------------------------
-    # ML + FUSION INTELLIGENCE (SINGLE PATH)
+    # ML / BI / FUSION TASKS
     # -----------------------------------
     ml_keywords = [
         "predict",
         "forecast",
         "analysis",
+        "analyze",
         "evaluate",
         "compare",
         "future",
         "outlook",
-        "estimate"
+        "estimate",
+        "inventory",
+        "market",
+        "demand"
     ]
 
     if any(word in task for word in ml_keywords):
 
         if ENABLE_ODE_ENGINE:
 
-            result = generate_fused_response(user_input)
-
-            return success_response(
-                engine="Ode Fusion Engine",
-                task=task,
-                app_name=app_name,
-                response="Fusion AI processing completed",
-                data=result
+            return generate_fused_response(
+                user_input=user_input,
+                mode="auto"
             )
 
+        return error_response(
+            engine="Ode Engine",
+            task=task,
+            app_name=app_name,
+            error="Ode engine is disabled."
+        )
 
     # -----------------------------------
-    # TEXT / CHAT (LLM PATH)
+    # TEXT / CHAT TASKS
     # -----------------------------------
     text_keywords = [
         "write",
         "chat",
         "generate",
         "summarize",
-        "explain"
+        "explain",
+        "story",
+        "poem",
+        "news"
     ]
 
     if any(word in task for word in text_keywords):
 
+        # -----------------------------------
+        # OPENAI PRIMARY
+        # -----------------------------------
         if ENABLE_OPENAI:
 
-            result = generate_text_response("OpenAI", user_input)
+            result = generate_text_response(
+                "OpenAI",
+                user_input
+            )
 
             return success_response(
                 engine=result["engine"],
@@ -71,9 +104,15 @@ def route_ai_request(request):
                 response=result["response"]
             )
 
-        elif ENABLE_GEMINI:
+        # -----------------------------------
+        # GEMINI FALLBACK
+        # -----------------------------------
+        if ENABLE_GEMINI:
 
-            result = generate_text_response("Gemini", user_input)
+            result = generate_text_response(
+                "Gemini",
+                user_input
+            )
 
             return success_response(
                 engine=result["engine"],
@@ -82,51 +121,82 @@ def route_ai_request(request):
                 response=result["response"]
             )
 
+        return error_response(
+            engine="LLM Engine",
+            task=task,
+            app_name=app_name,
+            error="No LLM provider enabled."
+        )
 
     # -----------------------------------
-    # FALLBACK
+    # UNKNOWN TASK
     # -----------------------------------
     return error_response(
         engine="Odeneho Core",
         task=task,
         app_name=app_name,
-        error="No matching AI engine found."
+        error="No matching AI capability found."
     )
 
 
 # -----------------------------------
-# PRODUCTION API ENDPOINT
+# PRODUCTION AI ENDPOINT
 # -----------------------------------
-@router.post("/ai/predict")
-def ai_predict(payload: dict):
+@router.post("/ai")
+def ai_gateway(payload: dict):
 
     try:
-        user_input = payload.get("input", "")
-        task = payload.get("task", "general")
-        app_name = payload.get("app_name", "Odeneho")
 
+        user_input = payload.get(
+            "input",
+            ""
+        )
+
+        task = payload.get(
+            "task",
+            "general"
+        )
+
+        app_name = payload.get(
+            "app_name",
+            "Odeneho"
+        )
+
+        # -----------------------------------
+        # VALIDATION
+        # -----------------------------------
         if not user_input:
+
             return error_response(
                 engine="Ode API",
                 task=task,
                 app_name=app_name,
-                error="Input is required"
+                error="Input is required."
             )
 
-        request = type("Request", (), {
-            "task": task,
-            "app_name": app_name,
-            "input": user_input
-        })
+        # -----------------------------------
+        # REQUEST OBJECT
+        # -----------------------------------
+        request = type(
+            "Request",
+            (),
+            {
+                "task": task,
+                "app_name": app_name,
+                "input": user_input
+            }
+        )
 
-        result = route_ai_request(request)
-
-        return result
+        # -----------------------------------
+        # EXECUTE AI ROUTER
+        # -----------------------------------
+        return route_ai_request(request)
 
     except Exception as e:
+
         return error_response(
             engine="Ode API",
-            task="error",
+            task="system_error",
             app_name="Odeneho",
             error=str(e)
         )
