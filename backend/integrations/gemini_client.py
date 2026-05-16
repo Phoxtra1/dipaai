@@ -20,20 +20,19 @@ model = genai.GenerativeModel(
 )
 
 # -----------------------------------
-# GENERATE RESPONSE
+# GENERATE RESPONSE (REFINED)
 # -----------------------------------
 def generate_gemini_response(user_input):
 
     try:
 
-        response = model.generate_content(
-            user_input
-        )
+        response = model.generate_content(user_input)
 
         return {
             "success": True,
             "engine": "Gemini",
-            "response": response.text
+            "response": response.text,
+            "confidence": 0.80
         }
 
     except Exception as e:
@@ -41,5 +40,7 @@ def generate_gemini_response(user_input):
         return {
             "success": False,
             "engine": "Gemini",
-            "error": str(e)
+            "response": "",
+            "error": str(e),
+            "confidence": 0.0
         }
