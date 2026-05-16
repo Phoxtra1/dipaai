@@ -1,5 +1,6 @@
 from services.ml_service import generate_full_ai_response
 from services.llm_service import generate_text_response
+from services.response_service import bi_response
 
 
 # -----------------------------------
@@ -40,4 +41,14 @@ def generate_fused_response(user_input, mode="auto"):
         fused_response["final_decision"] = ml_result
         fused_response["confidence_score"] = ml_confidence
 
-    return fused_response
+    return bi_response(
+    task="fusion_analysis",
+    insight_type="fusion",
+    confidence=fused_response["confidence_score"],
+    result={
+        "ml": ml_result,
+        "llm": llm_result,
+        "decision": fused_response["final_decision"]
+    },
+    source="fusion"
+)
