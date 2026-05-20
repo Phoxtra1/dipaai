@@ -1,0 +1,125 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Loader2, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { login, register } from "@/services/authFrontendService";
+import { OdenehoIcon } from "@/components/OdenehoIcon";
+
+export default function AuthPage() {
+  const [isLogin, setIsLogin] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      if (isLogin) {
+        const res = await login(email, password);
+        if (res.error) throw new Error(res.error);
+        toast.success("Welcome back to Odeneho!");
+      } else {
+        const res = await register(name, email, password);
+        if (res.error) throw new Error(res.error);
+        toast.success("Account created successfully!");
+      }
+      navigate("/");
+    } catch (err: any) {
+      toast.error(err.message || "Authentication failed");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col justify-center items-center p-4 relative overflow-hidden">
+      {/* Background Gradients */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/20 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="w-full max-w-md z-10">
+        <div className="flex flex-col items-center mb-8">
+          <OdenehoIcon src="/odeneho-icon.png" size="lg" className="mb-4" />
+          <h1 className="text-3xl font-bold tracking-tight text-foreground text-center">
+            {isLogin ? "Welcome back" : "Create an account"}
+          </h1>
+          <p className="text-muted-foreground mt-2 text-center">
+            {isLogin
+              ? "Enter your credentials to access Odeneho."
+              : "Join the next-generation AI ecosystem."}
+          </p>
+        </div>
+
+        <div className="bg-card/50 backdrop-blur-xl border border-border/50 rounded-2xl p-8 shadow-2xl">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {!isLogin && (
+              <div className="space-y-2">
+                <Label htmlFor="name">Full Name</Label>
+                <Input
+                  id="name"
+                  placeholder="John Doe"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  className="bg-background/50 border-border/50 focus:border-primary"
+                />
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="bg-background/50 border-border/50 focus:border-primary"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="bg-background/50 border-border/50 focus:border-primary"
+              />
+            </div>
+
+            <Button type="submit" className="w-full mt-6 rounded-xl h-11 text-base group" disabled={isLoading}>
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  {isLogin ? "Sign In" : "Sign Up"}
+                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                </>
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center text-sm text-muted-foreground">
+            {isLogin ? "Don't have an account? " : "Already have an account? "}
+            <button
+              type="button"
+              onClick={() => setIsLogin(!isLogin)}
+              className="text-primary font-medium hover:underline focus:outline-none"
+            >
+              {isLogin ? "Sign up" : "Sign in"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

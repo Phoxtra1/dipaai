@@ -33,6 +33,7 @@ import LivePage from "@/pages/LivePage";
 import NewsPage from "@/pages/NewsPage";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
 import { ExploreDropdown } from "@/components/ExploreDropdown";
+import { useNavigate } from "react-router-dom";
 
 const THEME_KEY = "odeneho_theme";
 
@@ -135,10 +136,10 @@ export default function ChatPage() {
     setSidebarOpen(false);
   };
 
+  const navigate = useNavigate();
+
   const handleGoHome = () => {
-    setActiveView("chat");
-    setMessages([]);
-    setSidebarOpen(false);
+    navigate("/");
   };
 
   const handleSelectSession = (id: string) => {
@@ -279,7 +280,7 @@ export default function ChatPage() {
       {/* Chat view */}
       <div
         className={`h-full flex transition-all duration-300 ease-in-out ${
-          showSettings ? "scale-95 opacity-50 blur-sm" : "scale-100 opacity-100 blur-0"
+          showSettings ? "hidden" : "flex"
         }`}
       >
       {/* Sidebar */}
@@ -304,7 +305,7 @@ export default function ChatPage() {
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-30 bg-black/80 md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}

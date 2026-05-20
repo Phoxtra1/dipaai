@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowLeft, Check, Sparkles, Zap, Feather } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Check, Sparkles, Zap, Feather, Code } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AVAILABLE_MODELS,
@@ -27,6 +28,7 @@ const tierColors: Record<string, string> = {
 
 export default function SettingsPage({ onBack }: SettingsPageProps) {
   const [selected, setSelected] = useState(getSelectedModel);
+  const navigate = useNavigate();
 
   const handleSelect = (model: OdenehoModel) => {
     setSelected(model.id);
@@ -108,6 +110,32 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
               );
             })}
           </div>
+        </div>
+
+        {/* Developer & API */}
+        <div className="border-t border-border pt-4 mb-6">
+          <h2 className="text-sm font-semibold text-foreground mb-1">
+            Developer & API
+          </h2>
+          <p className="text-xs text-muted-foreground mb-4">
+            Manage your API keys to integrate OdeAI into your own applications.
+          </p>
+          <button
+            onClick={() => navigate("/developer")}
+            className="w-full flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/30 transition-all text-left group"
+          >
+            <div className="mt-0.5 p-1.5 rounded-lg bg-muted group-hover:bg-primary/10 transition-colors">
+              <Code className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+            </div>
+            <div className="flex-1">
+              <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                Developer Dashboard
+              </span>
+              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                Generate and revoke API keys
+              </p>
+            </div>
+          </button>
         </div>
 
         {/* About */}
