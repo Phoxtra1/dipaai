@@ -42,13 +42,12 @@ def generate_fused_response(user_input, mode="auto"):
         fused_response["confidence_score"] = ml_confidence
 
     return bi_response(
-    task="fusion_analysis",
-    insight_type="fusion",
-    confidence=fused_response["confidence_score"],
-    result={
-        "ml": ml_result,
-        "llm": llm_result,
-        "decision": fused_response["final_decision"]
-    },
-    source="fusion"
-)
+        engine="Fusion Engine",
+        module="fusion",
+        prediction=fused_response["final_decision"],
+        confidence=fused_response["confidence_score"],
+        data={
+            "ml": ml_result,
+            "llm": llm_result
+        }
+    )

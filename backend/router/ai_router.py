@@ -1,7 +1,8 @@
 # -----------------------------------
 # IMPORT SERVICES
 # -----------------------------------
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from app.dependencies import verify_api_key
 
 from services.llm_service import (
     generate_text_response
@@ -9,6 +10,10 @@ from services.llm_service import (
 
 from services.fusion_service import (
     generate_fused_response
+)
+
+from services.reasoning_service import (
+    orchestrate_reasoning
 )
 
 from services.response_service import (
@@ -69,6 +74,30 @@ def route_ai_request(request):
             task=task,
             app_name=app_name,
             error="Ode engine is disabled."
+        )
+
+    # -----------------------------------
+    # REASONING / AGENTIC TASKS
+    # -----------------------------------
+    reasoning_keywords = [
+        "plan",
+        "solve",
+        "think",
+        "research",
+        "orchestrate",
+        "complex",
+        "step-by-step",
+        "autonomous",
+        "investigate"
+    ]
+
+    if any(word in task for word in reasoning_keywords):
+        # We route to the new Autonomous Reasoning Engine
+        # We pass a default user_id for now. In a real scenario, this comes from the auth token.
+        return orchestrate_reasoning(
+            user_input=user_input,
+            user_id="default_user",
+            app_name=app_name
         )
 
     # -----------------------------------
@@ -142,7 +171,7 @@ def route_ai_request(request):
 # -----------------------------------
 # PRODUCTION AI ENDPOINT
 # -----------------------------------
-@router.post("/ai")
+@router.post("/ai", dependencies=[Depends(verify_api_key)])
 def ai_gateway(payload: dict):
 
     try:

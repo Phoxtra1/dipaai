@@ -8,7 +8,7 @@ from datetime import datetime
 # IMPORT MODEL SYSTEMS
 # -----------------------------------
 from models.model_registry import MODEL_REGISTRY
-from models.model_loader import get_model
+from models.model_loader import get_model, reload_model
 
 # -----------------------------------
 # GET MODEL INFORMATION
@@ -89,3 +89,19 @@ def check_model_status(model_key):
         "success": True,
         "status": MODEL_REGISTRY[model_key]["status"]
     }
+
+# -----------------------------------
+# RELOAD MODEL IN MEMORY
+# -----------------------------------
+def reload_model_engine(model_key):
+    try:
+        reload_model(model_key)
+        return {
+            "success": True,
+            "message": f"Model '{model_key}' reloaded successfully."
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e)
+        }

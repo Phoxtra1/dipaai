@@ -61,6 +61,17 @@ def load_model(model_key):
     return model
 
 # -----------------------------------
+# RELOAD SINGLE MODEL
+# -----------------------------------
+def reload_model(model_key):
+    """Forces a reload of a specific model from disk into the cache."""
+    # Remove from cache if exists
+    if model_key in LOADED_MODELS:
+        del LOADED_MODELS[model_key]
+        
+    return load_model(model_key)
+
+# -----------------------------------
 # GET LOADED MODEL
 # -----------------------------------
 def get_model(model_key):

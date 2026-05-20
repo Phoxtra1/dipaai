@@ -1,5 +1,5 @@
 from models.model_manager import run_model_prediction
-from services.response_service import bi_response
+from services.response_service import bi_response, error_response
 
 
 # -----------------------------------
@@ -21,13 +21,12 @@ def _run(model_key, user_input, label, confidence):
             "data": result["prediction"]
         }
 
-    return bi_response(
-    task="forecast",
-    insight_type="forecast",
-    confidence=0.91,
-    result=result["prediction"],
-    source="ml"
-)
+    return error_response(
+        engine="Ode BI Engine",
+        task=label,
+        app_name="Odeneho",
+        error=result.get("error", "Unknown error")
+    )
 
 # -----------------------------------
 # GENERATE FORECAST

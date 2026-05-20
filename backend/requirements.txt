@@ -26,3 +26,9 @@ joblib
 # OPTIONAL UTILITIES
 # -----------------------------------
 requests
+
+# -----------------------------------
+# VECTOR DB & MEMORY
+# -----------------------------------
+chromadb
+sentence-transformers

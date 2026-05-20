@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python and Backend Data
+__pycache__/
+*.pyc
+*.db
+*.pkl
+backend/data/
+backend/models/trained_models/
