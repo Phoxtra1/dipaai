@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { ArrowLeft, Lock, Volume2, Film, Clock, Radio, ExternalLink, RefreshCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 interface NewsPageProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 interface RSSArticle {
@@ -175,7 +176,8 @@ function WebRadio() {
   );
 }
 
-export default function NewsPage({ onBack }: NewsPageProps) {
+export default function NewsPage({ onBack }: NewsPageProps = {}) {
+  const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState("all");
   const [selectedArticle, setSelectedArticle] = useState<RSSArticle | null>(null);
   const [articles, setArticles] = useState<RSSArticle[]>([]);
@@ -273,7 +275,7 @@ export default function NewsPage({ onBack }: NewsPageProps) {
   return (
     <div className="h-full flex flex-col bg-background">
       <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card">
-        <Button size="icon" variant="ghost" onClick={onBack} className="rounded-xl h-8 w-8">
+        <Button size="icon" variant="ghost" onClick={() => onBack ? onBack() : navigate(-1)} className="rounded-xl h-8 w-8">
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <div className="flex-1">

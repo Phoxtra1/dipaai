@@ -11,7 +11,7 @@ import {
 import { toast } from "sonner";
 
 interface SettingsPageProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 const tierIcons: Record<string, typeof Sparkles> = {
@@ -43,7 +43,7 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
         <Button
           size="icon"
           variant="ghost"
-          onClick={onBack}
+          onClick={() => onBack ? onBack() : navigate(-1)}
           className="rounded-xl"
         >
           <ArrowLeft className="w-5 h-5" />

@@ -3,8 +3,10 @@ import { ArrowLeft, Play, Pause, Lock, Film, Clock, Maximize, Volume2, VolumeX }
 import { Button } from "@/components/ui/button";
 import { STORYTELLING_CONTENT, type StoryVideo } from "@/data/storytellingContent";
 
+import { useNavigate } from "react-router-dom";
+
 interface StorytellingPageProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 const CATEGORIES = [
@@ -138,7 +140,8 @@ function VideoPlayer({ video, onBack }: { video: StoryVideo; onBack: () => void 
   );
 }
 
-export default function StorytellingPage({ onBack }: StorytellingPageProps) {
+export default function StorytellingPage({ onBack }: StorytellingPageProps = {}) {
+  const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState("all");
   const [selectedVideo, setSelectedVideo] = useState<StoryVideo | null>(null);
 
@@ -166,7 +169,7 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps) {
   return (
     <div className="h-full flex flex-col bg-background">
       <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card">
-        <Button size="icon" variant="ghost" onClick={onBack} className="rounded-xl h-8 w-8">
+        <Button size="icon" variant="ghost" onClick={() => onBack ? onBack() : navigate(-1)} className="rounded-xl h-8 w-8">
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <div>

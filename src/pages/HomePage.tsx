@@ -119,19 +119,19 @@ export default function HomePage() {
               Explore Odeneho
             </h3>
             <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
+              <Button variant="outline" onClick={() => navigate("/library")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <BookOpen className="w-6 h-6 text-orange-500" />
                 <span className="text-sm">Library</span>
               </Button>
-              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
+              <Button variant="outline" onClick={() => navigate("/news")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <Newspaper className="w-6 h-6 text-green-500" />
                 <span className="text-sm">News</span>
               </Button>
-              <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
+              <Button variant="outline" onClick={() => navigate("/live")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <Radio className="w-6 h-6 text-red-500" />
                 <span className="text-sm">Live</span>
               </Button>
-              <Button variant="outline" onClick={() => navigate("/chat")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
+              <Button variant="outline" onClick={() => navigate("/settings")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <SettingsIcon className="w-6 h-6 text-muted-foreground" />
                 <span className="text-sm">Settings</span>
               </Button>

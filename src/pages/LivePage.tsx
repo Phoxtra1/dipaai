@@ -3,8 +3,10 @@ import { ArrowLeft, Radio, Clock, Play, Users, Calendar, ExternalLink, MonitorPl
 import { Button } from "@/components/ui/button";
 import { LIVE_CONTENT, type LiveStream } from "@/data/liveContent";
 
+import { useNavigate } from "react-router-dom";
+
 interface LivePageProps {
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 const STREAM_PLATFORMS = [
@@ -164,7 +166,8 @@ function StreamPlayer({ stream, onBack }: { stream: LiveStream; onBack: () => vo
   );
 }
 
-export default function LivePage({ onBack }: LivePageProps) {
+export default function LivePage({ onBack }: LivePageProps = {}) {
+  const navigate = useNavigate();
   const [selectedStream, setSelectedStream] = useState<LiveStream | null>(null);
 
   const live = LIVE_CONTENT.filter((s) => s.status === "live");
@@ -190,7 +193,7 @@ export default function LivePage({ onBack }: LivePageProps) {
   return (
     <div className="h-full flex flex-col bg-background">
       <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card">
-        <Button size="icon" variant="ghost" onClick={onBack} className="rounded-xl h-8 w-8">
+        <Button size="icon" variant="ghost" onClick={() => onBack ? onBack() : navigate(-1)} className="rounded-xl h-8 w-8">
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <div>

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { ChatSession } from "@/services/chatSessionService";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 
 interface ChatSidebarProps {
   sessions: ChatSession[];
@@ -42,6 +43,7 @@ export function ChatSidebar({
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
+  const navigate = useNavigate();
 
   const toggleView = (v: SidebarView) => setView((cur) => (cur === v ? "icons" : v));
 
@@ -87,8 +89,8 @@ export function ChatSidebar({
 
         <Button
           size="icon"
-          variant={view === "settings" ? "secondary" : "ghost"}
-          onClick={() => toggleView("settings")}
+          variant="ghost"
+          onClick={() => navigate("/settings")}
           title="Settings"
           className="h-9 w-9 rounded-xl"
         >

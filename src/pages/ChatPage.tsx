@@ -85,7 +85,6 @@ export default function ChatPage() {
   });
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
   const [activeView, setActiveView] = useState<"chat" | "library" | "storytelling" | "live" | "news">("chat");
@@ -265,24 +264,7 @@ export default function ChatPage() {
   );
 
   return (
-    <div className="relative h-dvh overflow-hidden">
-      {/* Settings overlay */}
-      <div
-        className={`absolute inset-0 z-50 transition-all duration-300 ease-in-out ${
-          showSettings
-            ? "opacity-100 translate-x-0"
-            : "opacity-0 translate-x-full pointer-events-none"
-        }`}
-      >
-        <SettingsPage onBack={() => setShowSettings(false)} />
-      </div>
-
-      {/* Chat view */}
-      <div
-        className={`h-full flex transition-all duration-300 ease-in-out ${
-          showSettings ? "hidden" : "flex"
-        }`}
-      >
+    <div className="relative h-dvh overflow-hidden flex transition-all duration-300 ease-in-out">
       {/* Sidebar */}
       <div
         className={`
@@ -350,7 +332,7 @@ export default function ChatPage() {
             <Button
               size="icon"
               variant="ghost"
-              onClick={() => setShowSettings(true)}
+              onClick={() => navigate("/settings")}
               title="Settings"
               className="rounded-xl"
             >
@@ -387,7 +369,6 @@ export default function ChatPage() {
             </footer>
           </>
         )}
-      </div>
       </div>
     </div>
   );
