@@ -74,26 +74,18 @@ export function BookDetail({ item, onBack }: BookDetailProps) {
               </div>
             </div>
 
-            {/* Chapters */}
-            <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold text-foreground flex items-center gap-2 mb-2">
-                <span className="w-1 h-3 rounded-full bg-primary" />
-                Chapters
-              </h3>
+            {/* Chapters Full Content */}
+            <div className="space-y-8 mt-6">
               {item.chapters.map((chapter) => (
-                <button
-                  key={chapter.id}
-                  onClick={() => setActiveChapter(chapter)}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-border bg-card hover:bg-accent/50 hover:border-primary/20 transition-all text-left group"
-                >
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-primary/10 text-primary">
-                    <BookOpen className="w-3.5 h-3.5" />
+                <div key={chapter.id}>
+                  <h3 className="text-sm font-bold text-foreground flex items-center gap-2 mb-3">
+                    <span className="w-1 h-3 rounded-full bg-primary" />
+                    {chapter.title}
+                  </h3>
+                  <div className="prose-chat text-sm text-foreground leading-relaxed">
+                    <ReactMarkdown>{chapter.content}</ReactMarkdown>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-foreground truncate">{chapter.title}</p>
-                    <p className="text-[10px] text-muted-foreground">Available to read</p>
-                  </div>
-                </button>
+                </div>
               ))}
             </div>
           </div>

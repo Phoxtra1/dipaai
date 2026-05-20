@@ -80,38 +80,49 @@ function VideoPlayer({ video, onBack }: { video: StoryVideo; onBack: () => void 
       </div>
       {/* Player area */}
       <div id="odeneho-player" className="relative aspect-video bg-black mx-4 rounded-xl overflow-hidden group">
-        {video.thumbnail ? (
-          <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" />
+        {video.videoUrl ? (
+          <video
+            src={video.videoUrl}
+            controls
+            autoPlay
+            className="w-full h-full object-contain"
+          />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-black to-gray-900" />
-        )}
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-          <button
-            onClick={() => setIsPlaying(!isPlaying)}
-            className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl hover:bg-primary transition-colors"
-          >
-            {isPlaying ? (
-              <Pause className="w-7 h-7 text-primary-foreground" />
+          <>
+            {video.thumbnail ? (
+              <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" />
             ) : (
-              <Play className="w-7 h-7 text-primary-foreground ml-1" />
+              <div className="w-full h-full bg-gradient-to-br from-black to-gray-900" />
             )}
-          </button>
-        </div>
-        {/* Controls bar */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-4 py-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="flex items-center gap-2">
-            <button onClick={() => setIsPlaying(!isPlaying)} className="text-white hover:text-primary transition-colors">
-              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            </button>
-            <button onClick={() => setIsMuted(!isMuted)} className="text-white hover:text-primary transition-colors">
-              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            </button>
-            <span className="text-[10px] text-white/70 font-mono">{video.duration}</span>
-          </div>
-          <button onClick={handleFullscreen} className="text-white hover:text-primary transition-colors">
-            <Maximize className="w-4 h-4" />
-          </button>
-        </div>
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <button
+                onClick={() => setIsPlaying(!isPlaying)}
+                className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl hover:bg-primary transition-colors"
+              >
+                {isPlaying ? (
+                  <Pause className="w-7 h-7 text-primary-foreground" />
+                ) : (
+                  <Play className="w-7 h-7 text-primary-foreground ml-1" />
+                )}
+              </button>
+            </div>
+            {/* Controls bar */}
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-4 py-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-2">
+                <button onClick={() => setIsPlaying(!isPlaying)} className="text-white hover:text-primary transition-colors">
+                  {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                </button>
+                <button onClick={() => setIsMuted(!isMuted)} className="text-white hover:text-primary transition-colors">
+                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                </button>
+                <span className="text-[10px] text-white/70 font-mono">{video.duration}</span>
+              </div>
+              <button onClick={handleFullscreen} className="text-white hover:text-primary transition-colors">
+                <Maximize className="w-4 h-4" />
+              </button>
+            </div>
+          </>
+        )}
       </div>
       <div className="px-4 py-4">
         <span className="text-[10px] font-medium text-primary uppercase tracking-wider">{video.category}</span>

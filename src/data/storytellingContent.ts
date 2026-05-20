@@ -19,6 +19,7 @@ export const STORYTELLING_CONTENT: StoryVideo[] = [
     duration: "12:34",
     category: "history",
     isPremium: false,
+    videoUrl: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
   },
   {
     id: "sv-2",
@@ -28,6 +29,7 @@ export const STORYTELLING_CONTENT: StoryVideo[] = [
     duration: "18:22",
     category: "history",
     isPremium: false,
+    videoUrl: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
   },
   {
     id: "sv-3",
@@ -37,6 +39,7 @@ export const STORYTELLING_CONTENT: StoryVideo[] = [
     duration: "9:45",
     category: "philosophy",
     isPremium: false,
+    videoUrl: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
   },
   {
     id: "sv-4",
@@ -64,6 +67,7 @@ export const STORYTELLING_CONTENT: StoryVideo[] = [
     duration: "16:50",
     category: "narratives",
     isPremium: false,
+    videoUrl: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
   },
   {
     id: "sv-7",

@@ -189,7 +189,8 @@ export default function NewsPage({ onBack }: NewsPageProps = {}) {
     setError(null);
     try {
       // Fetch via a CORS proxy or directly if allowed
-      const resp = await fetch("https://www.amnewsworld.com/feed/");
+      const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent("https://www.amnewsworld.com/feed/");
+      const resp = await fetch(proxyUrl);
       if (!resp.ok) throw new Error("Failed to fetch news feed");
       const xml = await resp.text();
       const parsed = parseRSSFromHTML(xml);
