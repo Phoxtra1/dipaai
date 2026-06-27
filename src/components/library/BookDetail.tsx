@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { ArrowLeft, Lock, BookOpen, Clock } from "lucide-react";
+import { ArrowLeft, Lock, BookOpen, Clock, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LibraryItem, BookChapter } from "@/data/libraryContent";
 import { AvatarNarrator } from "./AvatarNarrator";
 import ReactMarkdown from "react-markdown";
+import { exportBookToPdf, exportChapterToPdf } from "@/services/pdfExport";
+import { toast } from "sonner";
 
 interface BookDetailProps {
   item: LibraryItem;
@@ -13,6 +15,30 @@ interface BookDetailProps {
 export function BookDetail({ item, onBack }: BookDetailProps) {
   const [activeChapter, setActiveChapter] = useState<BookChapter | null>(null);
   const [showNarrator, setShowNarrator] = useState(false);
+
+  const handleDownloadFull = () => {
+    try {
+      exportBookToPdf(
+        { title: item.title, author: item.author, description: item.description },
+        item.chapters.map((c) => ({ title: c.title, content: c.content })),
+      );
+      toast.success("PDF download started");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to generate PDF");
+    }
+  };
+
+  const handleDownloadChapter = (chapter: BookChapter) => {
+    try {
+      exportChapterToPdf(
+        { title: item.title, author: item.author },
+        { title: chapter.title, content: chapter.content },
+      );
+      toast.success("Chapter PDF download started");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to generate PDF");
+    }
+  };
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -25,6 +51,16 @@ export function BookDetail({ item, onBack }: BookDetailProps) {
           <h2 className="text-sm font-semibold text-foreground truncate">{item.title}</h2>
           <p className="text-[10px] text-muted-foreground">{item.author}</p>
         </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={handleDownloadFull}
+          title="Download full book as PDF"
+          className="rounded-lg text-xs h-7 gap-1"
+        >
+          <Download className="w-3 h-3" />
+          PDF
+        </Button>
         <Button
           size="sm"
           variant={showNarrator ? "default" : "outline"}
@@ -78,10 +114,19 @@ export function BookDetail({ item, onBack }: BookDetailProps) {
             <div className="space-y-8 mt-6">
               {item.chapters.map((chapter) => (
                 <div key={chapter.id}>
-                  <h3 className="text-sm font-bold text-foreground flex items-center gap-2 mb-3">
-                    <span className="w-1 h-3 rounded-full bg-primary" />
-                    {chapter.title}
-                  </h3>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <span className="w-1 h-3 rounded-full bg-primary" />
+                      {chapter.title}
+                    </h3>
+                    <button
+                      onClick={() => handleDownloadChapter(chapter)}
+                      className="flex items-center gap-1 text-[11px] text-primary hover:underline"
+                      title="Download this chapter as PDF"
+                    >
+                      <Download className="w-3 h-3" /> Chapter PDF
+                    </button>
+                  </div>
                   <div className="prose-chat text-sm text-foreground leading-relaxed">
                     <ReactMarkdown>{chapter.content}</ReactMarkdown>
                   </div>
