@@ -99,8 +99,8 @@ export async function fetchBootstrapConfig(userPlan = "free"): Promise<Bootstrap
         updateType: "none",
         blockAI: false,
       },
-      model: { assigned: "odeneho-v1", experiment: null, variant: null },
-      featureFlags: { memory: false, fileUpload: false, webSearch: false, imageGeneration: true },
+      model: { assigned: "ode v1.1", experiment: null, variant: null },
+      featureFlags: { memory: false, fileUpload: false, webSearch: false, apiAccess: false, agentMode: false, imageGeneration: true },
       systemStatus: { operational: true, message: "All systems operational.", disabledFeatures: [] },
     };
   }

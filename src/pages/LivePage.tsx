@@ -1,19 +1,15 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Radio, Clock, Play, Users, Calendar, ExternalLink, MonitorPlay } from "lucide-react";
+import { ArrowLeft, Radio, Clock, Play, Users, Calendar, ExternalLink, MonitorPlay, Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LIVE_CONTENT, type LiveStream } from "@/data/liveContent";
+import { listApprovedLive } from "@/services/submissionService";
+import { GoLiveDialog } from "@/components/live/GoLiveDialog";
 
 import { useNavigate } from "react-router-dom";
 
 interface LivePageProps {
   onBack?: () => void;
 }
-
-const STREAM_PLATFORMS = [
-  { id: "youtube", label: "YouTube Live", icon: "📺" },
-  { id: "twitch", label: "Twitch", icon: "🎮" },
-  { id: "facebook", label: "Facebook Live", icon: "📘" },
-];
 
 function getEmbedUrl(stream: LiveStream): string | null {
   if (!stream.embedUrl) return null;
@@ -169,10 +165,28 @@ function StreamPlayer({ stream, onBack }: { stream: LiveStream; onBack: () => vo
 export default function LivePage({ onBack }: LivePageProps = {}) {
   const navigate = useNavigate();
   const [selectedStream, setSelectedStream] = useState<LiveStream | null>(null);
+  const [goLiveOpen, setGoLiveOpen] = useState(false);
+  const [refresh, setRefresh] = useState(0);
 
-  const live = LIVE_CONTENT.filter((s) => s.status === "live");
-  const upcoming = LIVE_CONTENT.filter((s) => s.status === "upcoming");
-  const past = LIVE_CONTENT.filter((s) => s.status === "past");
+  // Merge curated + user-approved submissions
+  const userStreams: LiveStream[] = listApprovedLive().map((s) => ({
+    id: s.id,
+    title: s.title,
+    description: s.description,
+    thumbnail: "",
+    status: s.scheduledAt && new Date(s.scheduledAt).getTime() > Date.now() ? "upcoming" : "live",
+    scheduledAt: s.scheduledAt,
+    host: s.host,
+    platform: s.platform,
+    embedUrl: s.embedUrl,
+  }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {}, [refresh]);
+
+  const all = [...userStreams, ...LIVE_CONTENT];
+  const live = all.filter((s) => s.status === "live");
+  const upcoming = all.filter((s) => s.status === "upcoming");
+  const past = all.filter((s) => s.status === "past");
 
   if (selectedStream) {
     return (
@@ -196,13 +210,21 @@ export default function LivePage({ onBack }: LivePageProps = {}) {
         <Button size="icon" variant="ghost" onClick={() => onBack ? onBack() : navigate(-1)} className="rounded-xl h-8 w-8">
           <ArrowLeft className="w-4 h-4" />
         </Button>
-        <div>
+        <div className="flex-1 min-w-0">
           <h1 className="text-base font-bold text-foreground">🔴 Live</h1>
           <p className="text-[10px] text-muted-foreground">Join live storytelling and discussions</p>
         </div>
+        <Button size="sm" onClick={() => setGoLiveOpen(true)} className="rounded-lg text-xs h-8 gap-1.5" title="Stream live with your own tools">
+          <Plus className="w-3.5 h-3.5" /> Go Live
+        </Button>
       </header>
 
       <div className="flex-1 overflow-y-auto chat-scroll px-4 py-4 space-y-6">
+        <div className="flex items-start gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground">
+          <ShieldCheck className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />
+          <span>Stream from YouTube, Twitch, or Facebook Live. Paste your public stream URL — Odeneho AI screens topics, then publishes approved streams instantly.</span>
+        </div>
+
         {/* Live Now */}
         {live.length > 0 && (
           <section>
@@ -248,11 +270,17 @@ export default function LivePage({ onBack }: LivePageProps = {}) {
             <div>
               <Radio className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">No live sessions available at the moment</p>
-              <p className="text-xs text-muted-foreground mt-1">Check back soon for upcoming sessions</p>
+              <p className="text-xs text-muted-foreground mt-1">Be the first — tap “Go Live” to stream.</p>
             </div>
           </div>
         )}
       </div>
+
+      <GoLiveDialog
+        open={goLiveOpen}
+        onClose={() => setGoLiveOpen(false)}
+        onSubmitted={() => setRefresh((n) => n + 1)}
+      />
     </div>
   );
 }
