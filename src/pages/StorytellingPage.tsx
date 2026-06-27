@@ -1,7 +1,9 @@
-import { useState, useRef } from "react";
-import { ArrowLeft, Play, Pause, Lock, Film, Clock, Maximize, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Play, Pause, Lock, Film, Clock, Maximize, Volume2, VolumeX, Upload, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { STORYTELLING_CONTENT, type StoryVideo } from "@/data/storytellingContent";
+import { listApprovedVideos } from "@/services/submissionService";
+import { VideoUploadDialog } from "@/components/storytelling/VideoUploadDialog";
 
 import { useNavigate } from "react-router-dom";
 
@@ -155,13 +157,31 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps = {})
   const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState("all");
   const [selectedVideo, setSelectedVideo] = useState<StoryVideo | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+
+  // Merge curated catalog with user-approved submissions
+  const userVideos: StoryVideo[] = listApprovedVideos().map((s) => ({
+    id: s.id,
+    title: s.title,
+    description: s.description,
+    thumbnail: s.thumbnailUrl ?? "",
+    duration: s.durationSeconds ? `${Math.floor(s.durationSeconds / 60)}:${String(s.durationSeconds % 60).padStart(2, "0")}` : "—",
+    category: s.category,
+    isPremium: false,
+    videoUrl: s.videoUrl,
+  }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { /* re-evaluate when refresh changes */ }, [refresh]);
+
+  const allVideos = [...userVideos, ...STORYTELLING_CONTENT];
 
   const filtered = activeCat === "all"
-    ? STORYTELLING_CONTENT
-    : STORYTELLING_CONTENT.filter((v) => v.category === activeCat);
+    ? allVideos
+    : allVideos.filter((v) => v.category === activeCat);
 
   // Featured video (first non-premium)
-  const featured = STORYTELLING_CONTENT.find((v) => !v.isPremium);
+  const featured = allVideos.find((v) => !v.isPremium);
 
   if (selectedVideo && !selectedVideo.isPremium) {
     return (
