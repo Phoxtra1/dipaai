@@ -203,15 +203,24 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps = {})
         <Button size="icon" variant="ghost" onClick={() => onBack ? onBack() : navigate(-1)} className="rounded-xl h-8 w-8">
           <ArrowLeft className="w-4 h-4" />
         </Button>
-        <div>
+        <div className="flex-1 min-w-0">
           <h1 className="text-base font-bold text-foreground">🎬 Storytelling</h1>
           <p className="text-[10px] text-muted-foreground">Watch curated narratives, history, and philosophical stories</p>
         </div>
+        <Button
+          size="sm"
+          onClick={() => setUploadOpen(true)}
+          className="rounded-lg text-xs h-8 gap-1.5"
+          title="Upload a video — reviewed by Odeneho AI"
+        >
+          <Upload className="w-3.5 h-3.5" />
+          Upload
+        </Button>
       </header>
 
       <div className="flex-1 overflow-y-auto chat-scroll">
         {/* Featured banner */}
-        {featured && !activeCat.match(/^(?!all)/) && activeCat === "all" && (
+        {featured && activeCat === "all" && (
           <button
             onClick={() => !featured.isPremium && setSelectedVideo(featured)}
             className="relative w-full aspect-[21/9] overflow-hidden group"
@@ -235,6 +244,12 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps = {})
             </div>
           </button>
         )}
+
+        {/* Moderation note */}
+        <div className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground">
+          <ShieldCheck className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />
+          <span>Every upload is screened by Odeneho AI for topic relevance, then listed publicly. Off-topic submissions go to admin review.</span>
+        </div>
 
         {/* Category tabs */}
         <div className="flex gap-1.5 px-4 py-3 overflow-x-auto scrollbar-hide">
@@ -274,6 +289,12 @@ export default function StorytellingPage({ onBack }: StorytellingPageProps = {})
           </div>
         )}
       </div>
+
+      <VideoUploadDialog
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        onSubmitted={() => setRefresh((n) => n + 1)}
+      />
     </div>
   );
 }
