@@ -2,3 +2,12 @@ project_id = "fbmpissxqkgryyovofxo"
 
 [functions.chat]
 verify_jwt = false
+
+[functions.system-bootstrap]
+verify_jwt = false
+
+[functions.generate-image]
+verify_jwt = false
+
+[functions.moderate-content]
+verify_jwt = false
