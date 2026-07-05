@@ -168,9 +168,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
 
 
 
-            </div>
-          )}
-
           {!isUser && message.provider && (
             <span className="inline-flex items-center gap-0.5 text-[10px] opacity-40 select-none" title={message.provider === "pro" ? "OpenAI Pro" : "Fallback model"}>
               {message.provider === "pro" ? (
