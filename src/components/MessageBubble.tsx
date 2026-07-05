@@ -1,11 +1,11 @@
 import ReactMarkdown from "react-markdown";
-import { Volume2, Zap, Sparkles, Briefcase, Download, FileText, FileSpreadsheet, FileType, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
+import { Volume2, Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
 import { speakText } from "@/services/speechService";
 import { CodeBlock } from "@/components/CodeBlock";
-import { exportToPDF, exportToDocx, exportToCSV, exportToXLSX } from "@/services/documentExportService";
 import type { ChatMessage } from "@/services/aiService";
 import { toast } from "sonner";
-import { useState } from "react";
+
+
 
 const BUSINESS_DOC_KEYWORDS = [
   "business plan", "pitch deck", "company profile", "investment proposal",
@@ -39,28 +39,13 @@ interface MessageBubbleProps {
   onRetry?: (content: string) => void;
 }
 
-const exportOptions = [
-  { label: "PDF", icon: FileText, action: (c: string) => exportToPDF(c) },
-  { label: "Word", icon: FileType, action: (c: string) => exportToDocx(c) },
-  { label: "CSV", icon: FileSpreadsheet, action: (c: string) => exportToCSV(c) },
-  { label: "Excel", icon: FileSpreadsheet, action: (c: string) => exportToXLSX(c) },
-];
-
 export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps) {
   const isUser = message.role === "user";
   const isBusinessDoc = detectBusinessDocMode(message);
   const isCoding = detectCodingMode(message);
-  const [showExport, setShowExport] = useState(false);
 
-  const handleExport = async (action: (c: string) => void | Promise<void>, label: string) => {
-    try {
-      await action(message.content);
-      toast.success(`Exported as ${label}`);
-    } catch {
-      toast.error(`Failed to export as ${label}`);
-    }
-    setShowExport(false);
-  };
+
+
 
   const handleCopy = async () => {
     try {
@@ -181,33 +166,7 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             </button>
           )}
 
-          {!isUser && isBusinessDoc && (
-            <div className="relative">
-              <button
-                onClick={() => setShowExport((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity text-primary"
-                title="Export document"
-              >
-                <Download className="w-3 h-3" />
-                <span className="text-[10px] font-medium">Export</span>
-              </button>
 
-              {showExport && (
-                <div className="absolute bottom-6 left-0 z-50 bg-popover border border-border rounded-lg shadow-lg p-1 min-w-[120px] animate-in fade-in-0 zoom-in-95">
-                  {exportOptions.map(({ label, icon: Icon, action }) => (
-                    <button
-                      key={label}
-                      onClick={() => handleExport(action, label)}
-                      className="flex items-center gap-2 w-full px-3 py-1.5 text-xs text-popover-foreground hover:bg-accent rounded-md transition-colors"
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
           {!isUser && message.provider && (
             <span className="inline-flex items-center gap-0.5 text-[10px] opacity-40 select-none" title={message.provider === "pro" ? "OpenAI Pro" : "Fallback model"}>

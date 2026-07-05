@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MessageSquarePlus, History, Settings as SettingsIcon, BookOpen, Layers, Radio, Newspaper } from "lucide-react";
+import { MessageSquarePlus, History, Settings as SettingsIcon, Key } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OdenehoIcon } from "@/components/OdenehoIcon";
 import { getCurrentUser, logout } from "@/services/authFrontendService";
@@ -112,24 +112,16 @@ export default function HomePage() {
             )}
           </section>
 
-          {/* Quick Explore */}
+          {/* Quick Access */}
           <section className="bg-card border border-border rounded-2xl p-6 shadow-sm">
             <h3 className="text-lg font-semibold flex items-center gap-2 mb-4">
-              <Layers className="w-5 h-5 text-blue-500" />
-              Explore Odeneho
+              <Key className="w-5 h-5 text-primary" />
+              Quick Access
             </h3>
             <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" onClick={() => navigate("/library")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
-                <BookOpen className="w-6 h-6 text-orange-500" />
-                <span className="text-sm">Library</span>
-              </Button>
-              <Button variant="outline" onClick={() => navigate("/news")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
-                <Newspaper className="w-6 h-6 text-green-500" />
-                <span className="text-sm">News</span>
-              </Button>
-              <Button variant="outline" onClick={() => navigate("/live")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
-                <Radio className="w-6 h-6 text-red-500" />
-                <span className="text-sm">Live</span>
+              <Button variant="outline" onClick={() => navigate("/developer")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
+                <Key className="w-6 h-6 text-primary" />
+                <span className="text-sm">OdeAI API</span>
               </Button>
               <Button variant="outline" onClick={() => navigate("/settings")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <SettingsIcon className="w-6 h-6 text-muted-foreground" />
@@ -137,6 +129,7 @@ export default function HomePage() {
               </Button>
             </div>
           </section>
+
         </div>
 
       </main>
