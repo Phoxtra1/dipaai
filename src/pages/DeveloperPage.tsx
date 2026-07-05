@@ -248,9 +248,9 @@ function KeysTable({
             ) : keys.length === 0 ? (
               <tr><td colSpan={7} className="px-6 py-8 text-center text-muted-foreground">No active API keys.</td></tr>
             ) : keys.map((k) => {
+              void usageTick; // force re-render on usage change
               const cfg = getKeyConfig(k.id);
-              // usageTick forces re-read
-              const spent = (usageTick, getMonthlySpend(k.id));
+              const spent = getMonthlySpend(k.id);
               const pct = cfg.monthlyBudgetCredits > 0 ? Math.min(100, (spent / cfg.monthlyBudgetCredits) * 100) : 0;
               return (
                 <tr key={k.id} className="hover:bg-muted/30 transition-colors group">
