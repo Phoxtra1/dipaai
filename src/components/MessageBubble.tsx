@@ -43,8 +43,8 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
   const isUser = message.role === "user";
   const isBusinessDoc = detectBusinessDocMode(message);
   const isCoding = detectCodingMode(message);
-  const [, setShowExport] = useState(false);
-  void setShowExport;
+
+
 
 
   const handleCopy = async () => {
