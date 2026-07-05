@@ -27,13 +27,9 @@ import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import SettingsPage from "@/pages/SettingsPage";
-import LibraryPage from "@/pages/LibraryPage";
-import StorytellingPage from "@/pages/StorytellingPage";
-import LivePage from "@/pages/LivePage";
-import NewsPage from "@/pages/NewsPage";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
-import { ExploreDropdown } from "@/components/ExploreDropdown";
 import { useNavigate } from "react-router-dom";
+
 
 const THEME_KEY = "odeneho_theme";
 
