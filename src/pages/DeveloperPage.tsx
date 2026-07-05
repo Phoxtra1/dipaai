@@ -92,8 +92,9 @@ export default function DeveloperPage() {
         </Button>
         <OdenehoIcon src="/odeneho-icon.png" size="sm" />
         <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-          Developer Dashboard
+          OdeAI API
         </h1>
+
       </header>
 
       <main className="flex-1 max-w-5xl w-full mx-auto p-6 z-10">
@@ -103,10 +104,11 @@ export default function DeveloperPage() {
             <ShieldCheck className="w-48 h-48" />
           </div>
           <div className="relative z-10 max-w-2xl">
-            <h2 className="text-3xl font-bold mb-4">API Key Management</h2>
+            <h2 className="text-3xl font-bold mb-4">OdeAI API Keys</h2>
             <p className="text-muted-foreground text-lg mb-6">
-              Generate and manage your API keys to integrate OdeAI's powerful reasoning and generative capabilities directly into your applications.
+              Generate and manage your OdeAI API keys to integrate Odeneho's reasoning and generative capabilities directly into your applications.
             </p>
+
             <Button size="lg" className="rounded-xl" onClick={() => setIsModalOpen(true)}>
               <Plus className="w-5 h-5 mr-2" />
               Generate New Key
