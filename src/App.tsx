@@ -4,14 +4,35 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// Pages
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
 import SettingsPage from "./pages/SettingsPage";
+import ComparePage from "./pages/ComparePage";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+
+import { AdminLayout } from "./components/admin/AdminLayout";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import OdeAiPage from "./pages/admin/OdeAiPage";
+import GatewayPage from "./pages/admin/GatewayPage";
+import ProvidersPage from "./pages/admin/ProvidersPage";
+import ModelsPage from "./pages/admin/ModelsPage";
+import OrchestrationPage from "./pages/admin/OrchestrationPage";
+import PromptsPage from "./pages/admin/PromptsPage";
+import ToolsPage from "./pages/admin/ToolsPage";
+import ApiPage from "./pages/admin/ApiPage";
+import ComponentsPage from "./pages/admin/ComponentsPage";
+import OdenehoAdminPage from "./pages/admin/OdenehoAdminPage";
+import MemoryPage from "./pages/admin/MemoryPage";
+import AnalyticsPage from "./pages/admin/AnalyticsPage";
+import MonitoringPage from "./pages/admin/MonitoringPage";
+import SecurityPage from "./pages/admin/SecurityPage";
+import FlagsPage from "./pages/admin/FlagsPage";
+import AuditPage from "./pages/admin/AuditPage";
+import SystemSettingsPage from "./pages/admin/SystemSettingsPage";
+import AccessDeniedPage from "./pages/admin/AccessDeniedPage";
 
 const queryClient = new QueryClient();
 
@@ -22,18 +43,38 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          {/* Public Routes */}
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
 
-          {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/chat" element={<ChatPage />} />
+            <Route path="/compare" element={<ComparePage />} />
             <Route path="/developer" element={<DeveloperPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboardPage />} />
+              <Route path="ode-ai" element={<OdeAiPage />} />
+              <Route path="gateway" element={<GatewayPage />} />
+              <Route path="providers" element={<ProvidersPage />} />
+              <Route path="models" element={<ModelsPage />} />
+              <Route path="orchestration" element={<OrchestrationPage />} />
+              <Route path="prompts" element={<PromptsPage />} />
+              <Route path="tools" element={<ToolsPage />} />
+              <Route path="api" element={<ApiPage />} />
+              <Route path="components" element={<ComponentsPage />} />
+              <Route path="odeneho" element={<OdenehoAdminPage />} />
+              <Route path="memory" element={<MemoryPage />} />
+              <Route path="analytics" element={<AnalyticsPage />} />
+              <Route path="monitoring" element={<MonitoringPage />} />
+              <Route path="security" element={<SecurityPage />} />
+              <Route path="flags" element={<FlagsPage />} />
+              <Route path="audit" element={<AuditPage />} />
+              <Route path="settings" element={<SystemSettingsPage />} />
+            </Route>
           </Route>
 
-          {/* Fallback */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
