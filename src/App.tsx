@@ -10,6 +10,7 @@ import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
+import SavedRunsPage from "./pages/SavedRunsPage";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 
