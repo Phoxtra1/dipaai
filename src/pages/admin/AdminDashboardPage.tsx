@@ -3,6 +3,7 @@ import { adminService, type DashboardMetrics } from "@/services/adminService";
 import { PageHeader, StatTile, Section, StatusPill } from "@/components/admin/AdminPrimitives";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
+import { LiveMetricsPanel } from "@/components/admin/LiveMetricsPanel";
 
 export default function AdminDashboardPage() {
   const [m, setM] = useState<DashboardMetrics | null>(null);
