@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MessageSquarePlus, History, Settings as SettingsIcon, Key, Columns3, ShieldCheck } from "lucide-react";
+import { MessageSquarePlus, History, Settings as SettingsIcon, Key, Columns3, BookMarked } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OdenehoIcon } from "@/components/OdenehoIcon";
 import { getCurrentUser, logout } from "@/services/authFrontendService";
