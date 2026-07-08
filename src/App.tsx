@@ -10,6 +10,7 @@ import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
+import SavedRunsPage from "./pages/SavedRunsPage";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 
@@ -50,6 +51,7 @@ const App = () => (
             <Route path="/" element={<HomePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/compare" element={<ComparePage />} />
+            <Route path="/saved-runs" element={<SavedRunsPage />} />
             <Route path="/developer" element={<DeveloperPage />} />
             <Route path="/settings" element={<SettingsPage />} />
 

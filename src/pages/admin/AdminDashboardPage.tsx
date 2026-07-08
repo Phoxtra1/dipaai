@@ -3,6 +3,7 @@ import { adminService, type DashboardMetrics } from "@/services/adminService";
 import { PageHeader, StatTile, Section, StatusPill } from "@/components/admin/AdminPrimitives";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
+import { LiveMetricsPanel } from "@/components/admin/LiveMetricsPanel";
 
 export default function AdminDashboardPage() {
   const [m, setM] = useState<DashboardMetrics | null>(null);
@@ -35,6 +36,8 @@ export default function AdminDashboardPage() {
         <StatTile label="Error Rate" value={`${m.errorRatePct}%`} tone={m.errorRatePct > 1 ? "warn" : "good"} />
         <StatTile label="Monthly Requests" value={m.monthlyRequests.toLocaleString()} />
       </div>
+
+      <LiveMetricsPanel />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
