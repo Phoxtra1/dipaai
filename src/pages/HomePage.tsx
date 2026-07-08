@@ -131,9 +131,9 @@ export default function HomePage() {
                 <SettingsIcon className="w-6 h-6 text-muted-foreground" />
                 <span className="text-sm">Settings</span>
               </Button>
-              <Button variant="outline" onClick={() => navigate("/admin")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
-                <ShieldCheck className="w-6 h-6 text-muted-foreground" />
-                <span className="text-sm">Admin Console</span>
+              <Button variant="outline" onClick={() => navigate("/saved-runs")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
+                <BookMarked className="w-6 h-6 text-primary" />
+                <span className="text-sm">Saved Runs</span>
               </Button>
             </div>
           </section>
