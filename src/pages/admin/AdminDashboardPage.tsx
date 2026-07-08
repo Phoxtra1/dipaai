@@ -37,6 +37,8 @@ export default function AdminDashboardPage() {
         <StatTile label="Monthly Requests" value={m.monthlyRequests.toLocaleString()} />
       </div>
 
+      <LiveMetricsPanel />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
           <Section title="Requests — last 24h">
