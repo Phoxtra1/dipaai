@@ -59,6 +59,7 @@ export type AdminSection =
   | "api"
   | "components"
   | "odeneho"
+  | "dipa"
   | "memory"
   | "analytics"
   | "monitoring"
@@ -72,17 +73,17 @@ const PERMISSIONS: Record<AdminRole, AdminSection[] | "*"> = {
   administrator: "*",
   ai_engineer: [
     "dashboard", "ode_ai", "models", "orchestration", "prompts", "tools",
-    "components", "odeneho", "memory", "analytics", "monitoring",
+    "components", "odeneho", "dipa", "memory", "analytics", "monitoring",
   ],
   operations: [
     "dashboard", "gateway", "providers", "api", "monitoring", "flags",
-    "components", "odeneho", "analytics",
+    "components", "odeneho", "dipa", "analytics",
   ],
   security_auditor: ["dashboard", "security", "audit", "api", "monitoring"],
   readonly_auditor: [
     "dashboard", "ode_ai", "gateway", "providers", "models", "orchestration",
-    "prompts", "tools", "api", "components", "odeneho", "memory", "analytics",
-    "monitoring", "security", "flags", "audit", "settings",
+    "prompts", "tools", "api", "components", "odeneho", "dipa", "memory",
+    "analytics", "monitoring", "security", "flags", "audit", "settings",
   ],
 };
 

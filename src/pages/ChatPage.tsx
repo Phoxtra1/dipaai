@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home, Settings, Key } from "lucide-react";
+import { Moon, Sun, Menu, Home, Settings, Key, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -309,6 +309,16 @@ export default function ChatPage() {
           </div>
 
           <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => navigate("/dipa")}
+              title="Dipa — coding agent"
+              className="rounded-xl gap-1 h-8 px-2 text-[11px] font-medium"
+            >
+              <Bot className="w-4 h-4" />
+              <span className="hidden sm:inline">Dipa</span>
+            </Button>
             <Button
               size="icon"
               variant="ghost"

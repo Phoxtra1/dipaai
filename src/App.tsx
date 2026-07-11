@@ -8,6 +8,7 @@ import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
+import DipaPage from "./pages/DipaPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
 import SavedRunsPage from "./pages/SavedRunsPage";
@@ -34,6 +35,7 @@ import FlagsPage from "./pages/admin/FlagsPage";
 import AuditPage from "./pages/admin/AuditPage";
 import SystemSettingsPage from "./pages/admin/SystemSettingsPage";
 import AccessDeniedPage from "./pages/admin/AccessDeniedPage";
+import DipaAdminPage from "./pages/admin/DipaAdminPage";
 
 const queryClient = new QueryClient();
 
@@ -47,34 +49,37 @@ const App = () => (
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
 
+          {/* Admin console — gated by hasAdminAccess() inside AdminLayout, not by user auth */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="ode-ai" element={<OdeAiPage />} />
+            <Route path="gateway" element={<GatewayPage />} />
+            <Route path="providers" element={<ProvidersPage />} />
+            <Route path="models" element={<ModelsPage />} />
+            <Route path="orchestration" element={<OrchestrationPage />} />
+            <Route path="prompts" element={<PromptsPage />} />
+            <Route path="tools" element={<ToolsPage />} />
+            <Route path="api" element={<ApiPage />} />
+            <Route path="components" element={<ComponentsPage />} />
+            <Route path="odeneho" element={<OdenehoAdminPage />} />
+            <Route path="dipa" element={<DipaAdminPage />} />
+            <Route path="memory" element={<MemoryPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="monitoring" element={<MonitoringPage />} />
+            <Route path="security" element={<SecurityPage />} />
+            <Route path="flags" element={<FlagsPage />} />
+            <Route path="audit" element={<AuditPage />} />
+            <Route path="settings" element={<SystemSettingsPage />} />
+          </Route>
+
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/saved-runs" element={<SavedRunsPage />} />
             <Route path="/developer" element={<DeveloperPage />} />
+            <Route path="/dipa" element={<DipaPage />} />
             <Route path="/settings" element={<SettingsPage />} />
-
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminDashboardPage />} />
-              <Route path="ode-ai" element={<OdeAiPage />} />
-              <Route path="gateway" element={<GatewayPage />} />
-              <Route path="providers" element={<ProvidersPage />} />
-              <Route path="models" element={<ModelsPage />} />
-              <Route path="orchestration" element={<OrchestrationPage />} />
-              <Route path="prompts" element={<PromptsPage />} />
-              <Route path="tools" element={<ToolsPage />} />
-              <Route path="api" element={<ApiPage />} />
-              <Route path="components" element={<ComponentsPage />} />
-              <Route path="odeneho" element={<OdenehoAdminPage />} />
-              <Route path="memory" element={<MemoryPage />} />
-              <Route path="analytics" element={<AnalyticsPage />} />
-              <Route path="monitoring" element={<MonitoringPage />} />
-              <Route path="security" element={<SecurityPage />} />
-              <Route path="flags" element={<FlagsPage />} />
-              <Route path="audit" element={<AuditPage />} />
-              <Route path="settings" element={<SystemSettingsPage />} />
-            </Route>
           </Route>
 
           <Route path="*" element={<NotFound />} />
