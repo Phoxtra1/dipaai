@@ -35,6 +35,7 @@ import FlagsPage from "./pages/admin/FlagsPage";
 import AuditPage from "./pages/admin/AuditPage";
 import SystemSettingsPage from "./pages/admin/SystemSettingsPage";
 import AccessDeniedPage from "./pages/admin/AccessDeniedPage";
+import DipaAdminPage from "./pages/admin/DipaAdminPage";
 
 const queryClient = new QueryClient();
 
