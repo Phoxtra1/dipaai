@@ -49,34 +49,37 @@ const App = () => (
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
 
+          {/* Admin console — gated by hasAdminAccess() inside AdminLayout, not by user auth */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="ode-ai" element={<OdeAiPage />} />
+            <Route path="gateway" element={<GatewayPage />} />
+            <Route path="providers" element={<ProvidersPage />} />
+            <Route path="models" element={<ModelsPage />} />
+            <Route path="orchestration" element={<OrchestrationPage />} />
+            <Route path="prompts" element={<PromptsPage />} />
+            <Route path="tools" element={<ToolsPage />} />
+            <Route path="api" element={<ApiPage />} />
+            <Route path="components" element={<ComponentsPage />} />
+            <Route path="odeneho" element={<OdenehoAdminPage />} />
+            <Route path="dipa" element={<DipaAdminPage />} />
+            <Route path="memory" element={<MemoryPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="monitoring" element={<MonitoringPage />} />
+            <Route path="security" element={<SecurityPage />} />
+            <Route path="flags" element={<FlagsPage />} />
+            <Route path="audit" element={<AuditPage />} />
+            <Route path="settings" element={<SystemSettingsPage />} />
+          </Route>
+
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/saved-runs" element={<SavedRunsPage />} />
             <Route path="/developer" element={<DeveloperPage />} />
+            <Route path="/dipa" element={<DipaPage />} />
             <Route path="/settings" element={<SettingsPage />} />
-
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminDashboardPage />} />
-              <Route path="ode-ai" element={<OdeAiPage />} />
-              <Route path="gateway" element={<GatewayPage />} />
-              <Route path="providers" element={<ProvidersPage />} />
-              <Route path="models" element={<ModelsPage />} />
-              <Route path="orchestration" element={<OrchestrationPage />} />
-              <Route path="prompts" element={<PromptsPage />} />
-              <Route path="tools" element={<ToolsPage />} />
-              <Route path="api" element={<ApiPage />} />
-              <Route path="components" element={<ComponentsPage />} />
-              <Route path="odeneho" element={<OdenehoAdminPage />} />
-              <Route path="memory" element={<MemoryPage />} />
-              <Route path="analytics" element={<AnalyticsPage />} />
-              <Route path="monitoring" element={<MonitoringPage />} />
-              <Route path="security" element={<SecurityPage />} />
-              <Route path="flags" element={<FlagsPage />} />
-              <Route path="audit" element={<AuditPage />} />
-              <Route path="settings" element={<SystemSettingsPage />} />
-            </Route>
           </Route>
 
           <Route path="*" element={<NotFound />} />
