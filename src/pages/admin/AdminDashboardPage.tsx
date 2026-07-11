@@ -2,24 +2,79 @@ import { useEffect, useState } from "react";
 import { adminService, type DashboardMetrics } from "@/services/adminService";
 import { PageHeader, StatTile, Section, StatusPill } from "@/components/admin/AdminPrimitives";
 import { Button } from "@/components/ui/button";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, AlertTriangle } from "lucide-react";
 import { LiveMetricsPanel } from "@/components/admin/LiveMetricsPanel";
 
 export default function AdminDashboardPage() {
   const [m, setM] = useState<DashboardMetrics | null>(null);
-  const load = () => adminService.getDashboardMetrics().then(setM);
-  useEffect(() => { load(); }, []);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  if (!m) return <div className="text-sm text-muted-foreground">Loading executive dashboard…</div>;
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await adminService.getDashboardMetrics();
+      setM(data);
+    } catch (e: any) {
+      console.error("[AdminDashboardPage] getDashboardMetrics failed", e);
+      setError(e?.message || "Failed to load dashboard metrics.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const peak = Math.max(...m.requestsTimeline.map((p) => p.requests));
+  useEffect(() => {
+    load();
+  }, []);
+
+  if (loading && !m) {
+    return <div className="text-sm text-muted-foreground p-6">Loading executive dashboard…</div>;
+  }
+
+  if (error && !m) {
+    return (
+      <div className="p-6">
+        <PageHeader
+          title="Executive Dashboard"
+          description="Live health, cost, and usage across the ODE AI Gateway."
+          actions={
+            <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>
+              <RefreshCw className="w-4 h-4 mr-1" /> Retry
+            </Button>
+          }
+        />
+        <div className="mt-6 p-4 rounded-lg border border-destructive/40 bg-destructive/5 text-sm flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-destructive mt-0.5" />
+          <div>
+            <div className="font-medium text-destructive">Dashboard temporarily unavailable</div>
+            <div className="text-muted-foreground">{error}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!m) return null;
+
+  const timeline = m.requestsTimeline ?? [];
+  const componentUsage = m.componentUsage ?? [];
+  const alerts = m.alerts ?? [];
+  const peak = timeline.length ? Math.max(...timeline.map((p) => p.requests)) : 0;
+  const usageMax = componentUsage.length
+    ? Math.max(...componentUsage.map((x) => x.requests))
+    : 0;
 
   return (
     <>
       <PageHeader
         title="Executive Dashboard"
         description="Live health, cost, and usage across the ODE AI Gateway and every AI-powered application."
-        actions={<Button size="sm" variant="outline" className="rounded-lg" onClick={load}><RefreshCw className="w-4 h-4 mr-1" /> Refresh</Button>}
+        actions={
+          <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>
+            <RefreshCw className="w-4 h-4 mr-1" /> Refresh
+          </Button>
+        }
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
@@ -33,7 +88,11 @@ export default function AdminDashboardPage() {
         <StatTile label="Active Sessions" value={m.activeSessions.toLocaleString()} />
         <StatTile label="Tokens Today" value={m.tokensToday.toLocaleString()} />
         <StatTile label="Estimated Cost" value={`$${m.estimatedCostUSD.toFixed(2)}`} />
-        <StatTile label="Error Rate" value={`${m.errorRatePct}%`} tone={m.errorRatePct > 1 ? "warn" : "good"} />
+        <StatTile
+          label="Error Rate"
+          value={`${m.errorRatePct}%`}
+          tone={m.errorRatePct > 1 ? "warn" : "good"}
+        />
         <StatTile label="Monthly Requests" value={m.monthlyRequests.toLocaleString()} />
       </div>
 
@@ -42,54 +101,76 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
           <Section title="Requests — last 24h">
-            <div className="flex items-end gap-1 h-40">
-              {m.requestsTimeline.map((p, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                  <div
-                    className="w-full bg-primary/70 rounded-t"
-                    style={{ height: `${(p.requests / peak) * 100}%` }}
-                    title={`${p.t}: ${p.requests.toLocaleString()}`}
-                  />
-                  {i % 3 === 0 && <div className="text-[10px] text-muted-foreground">{p.t}</div>}
-                </div>
-              ))}
-            </div>
+            {timeline.length === 0 ? (
+              <div className="text-xs text-muted-foreground py-6 text-center">
+                No traffic recorded in the last 24 hours.
+              </div>
+            ) : (
+              <div className="flex items-end gap-1 h-40">
+                {timeline.map((p, i) => (
+                  <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                    <div
+                      className="w-full bg-primary/70 rounded-t"
+                      style={{ height: peak > 0 ? `${(p.requests / peak) * 100}%` : "0%" }}
+                      title={`${p.t}: ${p.requests.toLocaleString()}`}
+                    />
+                    {i % 3 === 0 && (
+                      <div className="text-[10px] text-muted-foreground">{p.t}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </Section>
 
           <Section title="Component Usage">
-            <ul className="space-y-2">
-              {m.componentUsage.map((c) => {
-                const max = Math.max(...m.componentUsage.map((x) => x.requests));
-                return (
+            {componentUsage.length === 0 ? (
+              <div className="text-xs text-muted-foreground py-4">No component usage data yet.</div>
+            ) : (
+              <ul className="space-y-2">
+                {componentUsage.map((c) => (
                   <li key={c.component}>
                     <div className="flex justify-between text-xs mb-1">
                       <span className="text-foreground">{c.component}</span>
-                      <span className="text-muted-foreground">{c.requests.toLocaleString()}</span>
+                      <span className="text-muted-foreground">
+                        {c.requests.toLocaleString()}
+                      </span>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
-                      <div className="h-full bg-primary" style={{ width: `${(c.requests / max) * 100}%` }} />
+                      <div
+                        className="h-full bg-primary"
+                        style={{
+                          width: usageMax > 0 ? `${(c.requests / usageMax) * 100}%` : "0%",
+                        }}
+                      />
                     </div>
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
           </Section>
         </div>
 
         <div>
           <Section title="System Alerts">
-            <ul className="space-y-3">
-              {m.alerts.map((a) => (
-                <li key={a.id} className="p-3 rounded-lg border border-border bg-background">
-                  <div className="flex items-center justify-between mb-1">
-                    <StatusPill status={a.severity} />
-                    <span className="text-[11px] text-muted-foreground">{new Date(a.createdAt).toLocaleString()}</span>
-                  </div>
-                  <div className="text-sm font-medium">{a.title}</div>
-                  <div className="text-xs text-muted-foreground">{a.detail}</div>
-                </li>
-              ))}
-            </ul>
+            {alerts.length === 0 ? (
+              <div className="text-xs text-muted-foreground py-4">No active alerts.</div>
+            ) : (
+              <ul className="space-y-3">
+                {alerts.map((a) => (
+                  <li key={a.id} className="p-3 rounded-lg border border-border bg-background">
+                    <div className="flex items-center justify-between mb-1">
+                      <StatusPill status={a.severity} />
+                      <span className="text-[11px] text-muted-foreground">
+                        {new Date(a.createdAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="text-sm font-medium">{a.title}</div>
+                    <div className="text-xs text-muted-foreground">{a.detail}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Section>
         </div>
       </div>
