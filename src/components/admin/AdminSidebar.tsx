@@ -2,7 +2,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Brain, Server, Plug, Cpu, Network, FileText, Wrench,
   Route, Boxes, MessageSquare, Database, BarChart3, Activity, ShieldCheck,
-  ToggleLeft, ClipboardList, Settings,
+  ToggleLeft, ClipboardList, Settings, Bot,
 } from "lucide-react";
 import { canAccess, type AdminSection } from "@/services/adminRoleService";
 
