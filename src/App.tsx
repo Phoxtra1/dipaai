@@ -8,6 +8,7 @@ import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
+import DipaPage from "./pages/DipaPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
 import SavedRunsPage from "./pages/SavedRunsPage";
