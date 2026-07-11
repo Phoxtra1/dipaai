@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
@@ -52,6 +52,8 @@ const App = () => (
           {/* Admin console — gated by hasAdminAccess() inside AdminLayout, not by user auth */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
+            <Route path="" element={<AdminDashboardPage />} />
+            <Route path="dashboard" element={<AdminDashboardPage />} />
             <Route path="ode-ai" element={<OdeAiPage />} />
             <Route path="gateway" element={<GatewayPage />} />
             <Route path="providers" element={<ProvidersPage />} />
@@ -70,6 +72,8 @@ const App = () => (
             <Route path="flags" element={<FlagsPage />} />
             <Route path="audit" element={<AuditPage />} />
             <Route path="settings" element={<SystemSettingsPage />} />
+            {/* unknown admin child → back to admin dashboard rather than global 404 */}
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
