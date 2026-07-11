@@ -31,7 +31,7 @@ export default function DipaAdminPage() {
     <>
       <PageHeader
         title="Dipa — Coding Agent"
-        description="Autonomous software engineering agent for the Amineva ecosystem. Plans, drafts, and opens pull requests through the OdeAI gateway."
+       
         actions={
           <div className="flex gap-2">
             <Button size="sm" variant="outline" className="rounded-lg" onClick={refresh}>
@@ -52,7 +52,7 @@ export default function DipaAdminPage() {
         <StatTile label="Failed" value={failed} tone={failed > 0 ? "bad" : undefined} />
       </div>
 
-      <Section title="Recent tasks" description="Every autonomous run Dipa has executed against Amineva repositories.">
+      <Section title="Recent tasks">
         {tasks.length === 0 ? (
           <div className="text-sm text-muted-foreground py-8 text-center">No tasks yet.</div>
         ) : (
@@ -114,7 +114,7 @@ export default function DipaAdminPage() {
       </Section>
 
       <div className="mt-6">
-        <Section title="Activity stream" description="Latest planning, code, PR, and tool events emitted by Dipa.">
+        <Section title="Activity stream">
           <ul className="space-y-2">
             {activity.length === 0 && <li className="text-xs text-muted-foreground">No activity yet.</li>}
             {activity.map((a) => (
