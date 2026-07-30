@@ -30,7 +30,7 @@ export default function DipaAdminPage() {
   return (
     <>
       <PageHeader
-        title="Dipa — Coding Agent"
+        title="Dipa Coder — Coding Agent"
        
         actions={
           <div className="flex gap-2">

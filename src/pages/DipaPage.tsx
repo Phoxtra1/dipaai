@@ -14,6 +14,40 @@ import {
 } from "@/services/dipaService";
 import { toast } from "sonner";
 
+const WORKFLOW_STEPS = [
+  { id: 1, label: "Task received", desc: "Specs parsed and registered by Dipa Coder." },
+  { id: 2, label: "Repository analysis", desc: "Cloning repository and inspecting structural layout." },
+  { id: 3, label: "Planning", desc: "Designing minimal execution plan." },
+  { id: 4, label: "Implementation", desc: "Performing engineering work and generating unified diffs." },
+  { id: 5, label: "Testing", desc: "Running unit test suites and compiler validation." },
+  { id: 6, label: "Review", desc: "Draft ready for developer inspection and approval." },
+  { id: 7, label: "Pull request", desc: "Opening branch and PR on GitHub." },
+];
+
+function getStepStatus(stepId: number, task: DipaTask): "idle" | "running" | "completed" | "failed" {
+  if (task.status === "failed") {
+    if (stepId === task.currentStep) return "failed";
+    if (stepId < (task.currentStep || 1)) return "completed";
+    return "idle";
+  }
+  if (task.status === "completed") {
+    return "completed";
+  }
+
+  const current = task.currentStep || 1;
+  if (stepId < current) {
+    return "completed";
+  }
+  if (stepId === current) {
+    if (task.status === "review") {
+      if (stepId === 6) return "completed";
+      if (stepId === 7) return "idle";
+    }
+    return "running";
+  }
+  return "idle";
+}
+
 export default function DipaPage() {
   const navigate = useNavigate();
   const [tasks, setTasks] = useState<DipaTask[]>(listTasks());
@@ -43,19 +77,25 @@ export default function DipaPage() {
     setStreaming(true);
     setOutput("");
     try {
-      const t = await submitTask({
+      await submitTask({
         title: title.trim(),
         repo: repo.trim() || undefined,
         prompt: prompt.trim(),
+        onTaskCreated: (t) => {
+          refresh();
+          setActiveId(t.id);
+          setTitle("");
+          setPrompt("");
+        },
+        onProgress: () => {
+          refresh();
+        },
         onDelta: (c) => setOutput((prev) => prev + c),
       });
       refresh();
-      setActiveId(t.id);
-      setTitle("");
-      setPrompt("");
-      toast.success("Dipa completed a draft — ready for review.");
+      toast.success("Dipa Coder completed a draft — ready for review.");
     } catch (err: any) {
-      toast.error(err?.message || "Dipa run failed");
+      toast.error(err?.message || "Dipa Coder run failed");
       refresh();
     } finally {
       setStreaming(false);
@@ -63,9 +103,11 @@ export default function DipaPage() {
   };
 
   const handleApprove = async (id: string) => {
-    await approveTask(id);
+    await approveTask(id, () => {
+      refresh();
+    });
     refresh();
-    toast.success("PR marked as opened.");
+    toast.success("PR opened successfully on GitHub.");
   };
 
   const handleDelete = (id: string) => {
@@ -83,21 +125,21 @@ export default function DipaPage() {
             <Bot className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-sm font-semibold">Dipa</div>
-            <div className="text-[11px] text-muted-foreground">Amineva coding agent</div>
+            <div className="text-sm font-semibold">Dipa Coder</div>
+            <div className="text-[11px] text-muted-foreground">Amineva Coding Agent</div>
           </div>
         </div>
         <div className="p-3 flex items-center gap-2 text-[11px]">
-          <span className={`w-1.5 h-1.5 rounded-full ${gwLive ? "bg-emerald-500" : "bg-amber-500"}`} />
-          <span className="text-muted-foreground">
-            {gwLive ? "Gateway online" : "Gateway offline — local simulation"}
+          <span className={`w-1.5 h-1.5 rounded-full ${gwLive ? "bg-emerald-500" : "bg-sky-500"}`} />
+          <span className="text-muted-foreground font-medium">
+            {gwLive ? "Dipa Coder connected" : "Dipa Coder connected (Local Simulation)"}
           </span>
         </div>
         <div className="px-3 pb-2 text-[10px] uppercase tracking-wider text-muted-foreground">Tasks</div>
         <div className="flex-1 overflow-y-auto px-2 pb-3 space-y-1">
           {tasks.length === 0 && (
             <div className="text-xs text-muted-foreground px-3 py-6 text-center">
-              No tasks yet. Submit one to see Dipa work.
+              No tasks yet. Submit one to see Dipa Coder work.
             </div>
           )}
           {tasks.map((t) => (
@@ -128,7 +170,7 @@ export default function DipaPage() {
               <ArrowLeft className="w-4 h-4 mr-1" /> Dipa
             </Button>
             <div className="text-xs text-muted-foreground">/</div>
-            <div className="text-sm font-medium">Dipa Agent</div>
+            <div className="text-sm font-medium">Dipa Coder</div>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-[10px] rounded-md gap-1"><Cpu className="w-3 h-3" /> di-pro</Badge>
@@ -154,7 +196,7 @@ export default function DipaPage() {
                 disabled={streaming}
               />
               <Input
-                placeholder="Repository (org/repo)"
+                placeholder="Repository (org/repo or GitHub URL)"
                 value={repo}
                 onChange={(e) => setRepo(e.target.value)}
                 className="rounded-lg"
@@ -170,7 +212,7 @@ export default function DipaPage() {
               <div className="flex justify-end">
                 <Button className="rounded-lg" onClick={handleSubmit} disabled={streaming || !title.trim() || !prompt.trim()}>
                   {streaming ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Send className="w-4 h-4 mr-1" />}
-                  {streaming ? "Dipa is working…" : "Dispatch to Dipa"}
+                  {streaming ? "Dipa Coder is working…" : "Dispatch to Dipa Coder"}
                 </Button>
               </div>
             </div>
@@ -178,7 +220,7 @@ export default function DipaPage() {
             <div ref={outputRef} className="flex-1 overflow-y-auto p-5 font-mono text-xs whitespace-pre-wrap leading-relaxed">
               {output || (
                 <div className="text-muted-foreground font-sans">
-                  Dipa will stream its plan, diffs, and PR summary here.
+                  Dipa Coder will stream its plan, changes, test results, and PR summary here.
                 </div>
               )}
             </div>
@@ -232,6 +274,60 @@ export default function DipaPage() {
                   </div>
                 </div>
 
+                {/* Vertical Checklist for Engineering Workflow */}
+                <div className="px-5 py-4 border-b border-border bg-card/10">
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-3 font-semibold">
+                    Dipa Coder Workflow
+                  </div>
+                  <div className="space-y-3">
+                    {WORKFLOW_STEPS.map((step) => {
+                      const stepStatus = getStepStatus(step.id, active);
+                      return (
+                        <div key={step.id} className="flex gap-3 items-start relative">
+                          <div className="relative flex items-center justify-center mt-0.5 z-10">
+                            {stepStatus === "completed" && (
+                              <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-white">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              </div>
+                            )}
+                            {stepStatus === "running" && (
+                              <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary animate-spin">
+                                <Loader2 className="w-3.5 h-3.5" />
+                              </div>
+                            )}
+                            {stepStatus === "failed" && (
+                              <div className="w-5 h-5 rounded-full bg-destructive flex items-center justify-center text-white">
+                                <XCircle className="w-3.5 h-3.5" />
+                              </div>
+                            )}
+                            {stepStatus === "idle" && (
+                              <div className="w-5 h-5 rounded-full border border-muted-foreground/30 flex items-center justify-center text-muted-foreground bg-background">
+                                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
+                              </div>
+                            )}
+                            {step.id < 7 && (
+                              <div className={`absolute top-5 left-2.5 w-0.5 h-4 -ml-[1px] -z-10 ${
+                                stepStatus === "completed" ? "bg-emerald-500" : "bg-border"
+                              }`} />
+                            )}
+                          </div>
+                          <div>
+                            <div className={`text-xs font-semibold ${
+                              stepStatus === "completed" ? "text-foreground" :
+                              stepStatus === "running" ? "text-primary font-medium" :
+                              stepStatus === "failed" ? "text-destructive" :
+                              "text-muted-foreground"
+                            }`}>
+                              {step.label}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">{step.desc}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="flex-1 overflow-y-auto p-5">
                   <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Activity</div>
                   <ul className="space-y-2">
@@ -278,7 +374,7 @@ function StatusPill({ status }: { status: DipaTask["status"] }) {
   const { cls, icon: Icon } = map[status];
   return (
     <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium capitalize ${cls}`}>
-      <Icon className="w-3 h-3" />
+      <Icon className="w-3.5 h-3.5" />
       {status}
     </span>
   );

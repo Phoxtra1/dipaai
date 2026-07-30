@@ -313,11 +313,11 @@ export default function ChatPage() {
               size="sm"
               variant="ghost"
               onClick={() => navigate("/dipa")}
-              title="Dipa — coding agent"
+              title="Dipa Coder — Amineva Coding Agent"
               className="rounded-xl gap-1 h-8 px-2 text-[11px] font-medium"
             >
               <Bot className="w-4 h-4" />
-              <span className="hidden sm:inline">Dipa</span>
+              <span className="hidden sm:inline">Dipa Coder</span>
             </Button>
             <Button
               size="icon"
