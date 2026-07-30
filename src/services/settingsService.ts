@@ -1,6 +1,6 @@
-const MODEL_KEY = "odeneho_model";
+const MODEL_KEY = "dipa_model";
 
-export interface OdenehoModel {
+export interface DipaModel {
   id: string;
   label: string;
   description: string;
@@ -8,36 +8,36 @@ export interface OdenehoModel {
   badge?: string;
 }
 
-export const AVAILABLE_MODELS: OdenehoModel[] = [
+export const AVAILABLE_MODELS: DipaModel[] = [
   {
-    id: "ode-v3.0-agent",
-    label: "Odeneho Pro (v3.0 Agent)",
+    id: "di-v3.0-agent",
+    label: "Di Pro (v3.0 Agent)",
     description: "Most capable — long-horizon reasoning, tools, agentic multi-step tasks.",
     tier: "flagship",
     badge: "NEW",
   },
   {
-    id: "ode-v2.0",
-    label: "Odeneho Turbo (v2.0)",
+    id: "di-v2.0",
+    label: "Di Turbo (v2.0)",
     description: "Advanced reasoning with extended context. Great for research and analysis.",
     tier: "reasoning",
   },
   {
-    id: "ode v1.2",
-    label: "Odeneho Swift (v1.2)",
+    id: "di-v1.2",
+    label: "Di Swift (v1.2)",
     description: "Fast, well-rounded model. Best balance of speed and intelligence.",
     tier: "fast",
   },
   {
-    id: "ode v1.1",
-    label: "Odeneho Lite (v1.1)",
+    id: "di-v1.1",
+    label: "Di Lite (v1.1)",
     description: "Lightweight and instant. Ideal for quick answers and everyday tasks.",
     tier: "lite",
   },
 ];
 
 export function getSelectedModel(): string {
-  return localStorage.getItem(MODEL_KEY) || "ode-v2.0";
+  return localStorage.getItem(MODEL_KEY) || "di-v2.0";
 }
 export function setSelectedModel(modelId: string): void {
   localStorage.setItem(MODEL_KEY, modelId);
@@ -64,7 +64,7 @@ export interface Preferences {
   customInstructions: string;
 }
 
-const PREFS_KEY = "odeneho_preferences";
+const PREFS_KEY = "dipa_preferences";
 const DEFAULTS: Preferences = {
   theme: "system",
   density: "comfortable",

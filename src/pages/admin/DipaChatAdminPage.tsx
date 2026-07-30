@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export default function OdenehoAdminPage() {
-  const [prompt, setPrompt] = useState("You are Odeneho, a distinguished AI assistant built by Amineva…");
+export default function DipaChatAdminPage() {
+  const [prompt, setPrompt] = useState("You are Dipa, a distinguished AI assistant built by Amineva…");
   const [memory, setMemory] = useState(true);
   const [safety, setSafety] = useState(true);
   const [sessionCap, setSessionCap] = useState(50);
@@ -16,14 +16,14 @@ export default function OdenehoAdminPage() {
   return (
     <>
       <PageHeader
-        title="Odeneho"
-        description="Administer the Odeneho AI chat interface — the flagship consumer surface of ODE AI."
+        title="Dipa"
+        description="Administer the Dipa chat interface — the flagship consumer surface of DI AI."
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <StatTile label="Active sessions" value="1,284" />
         <StatTile label="Messages (24h)" value="128,402" />
-        <StatTile label="Default model" value="ode-v3.0-agent" />
+        <StatTile label="Default model" value="di-v3.0-agent" />
         <StatTile label="Avg latency" value="612 ms" />
       </div>
 

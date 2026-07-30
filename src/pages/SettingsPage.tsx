@@ -7,7 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  AVAILABLE_MODELS, getSelectedModel, setSelectedModel, type OdenehoModel,
+  AVAILABLE_MODELS, getSelectedModel, setSelectedModel, type DipaModel,
   getPreferences, updatePreferences, type Preferences,
 } from "@/services/settingsService";
 import { toast } from "sonner";
@@ -24,7 +24,7 @@ const CATEGORIES: { id: Category; label: string; icon: typeof Sliders }[] = [
   { id: "data", label: "Data controls", icon: Database },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Security", icon: ShieldCheck },
-  { id: "developer", label: "OdeAI API", icon: Code },
+  { id: "developer", label: "Dipa AI API", icon: Code },
   { id: "about", label: "About", icon: Info },
 ];
 
@@ -43,7 +43,7 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
 
   const patch = (p: Partial<Preferences>) => setPrefs(updatePreferences(p));
 
-  const handleSelectModel = (m: OdenehoModel) => {
+  const handleSelectModel = (m: DipaModel) => {
     setSelected(m.id); setSelectedModel(m.id); toast.success(`Switched to ${m.label}`);
   };
 
@@ -138,49 +138,49 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
           )}
 
           {cat === "personalization" && (
-            <Section title="Personalization" description="Help Odeneho respond in your preferred style.">
-              <FieldRow label="Nickname" description="What should Odeneho call you?">
+            <Section title="Personalization" description="Help Dipa respond in your preferred style.">
+              <FieldRow label="Nickname" description="What should Dipa call you?">
                 <Input value={prefs.nickname} onChange={(e) => patch({ nickname: e.target.value })} placeholder="e.g. Kwame" className="bg-background" />
               </FieldRow>
-              <FieldRow label="Custom instructions" description="Personality, tone, and things Odeneho should remember about you.">
+              <FieldRow label="Custom instructions" description="Personality, tone, and things Dipa should remember about you.">
                 <textarea value={prefs.customInstructions} onChange={(e) => patch({ customInstructions: e.target.value })}
                   placeholder="e.g. Be concise. I'm a founder in Accra building fintech products…"
                   className="w-full min-h-[120px] rounded-xl bg-background border border-border p-3 text-sm outline-none focus:border-primary resize-y" />
               </FieldRow>
-              <ToggleRow label="Memory" description="Let Odeneho remember details across conversations."
+              <ToggleRow label="Memory" description="Let Dipa remember details across conversations."
                 checked={prefs.memoryEnabled} onChange={(v) => patch({ memoryEnabled: v })} />
             </Section>
           )}
 
           {cat === "speech" && (
-            <Section title="Voice & Speech" description="Configure Odeneho's voice input and output.">
+            <Section title="Voice & Speech" description="Configure Dipa's voice input and output.">
               <SelectRow label="Voice" value={prefs.voice}
                 options={[["sage","Sage"],["alloy","Alloy"],["echo","Echo"],["onyx","Onyx"],["nova","Nova"]]}
                 onChange={(v) => patch({ voice: v as any })} />
               <SelectRow label="Speech language" value={prefs.language}
                 options={[["en","English"],["ak-GH","Twi (Akan)"]]}
                 onChange={(v) => patch({ language: v as any })} />
-              <ToggleRow label="Auto-speak replies" description="Read Odeneho's responses aloud automatically."
+              <ToggleRow label="Auto-speak replies" description="Read Dipa's responses aloud automatically."
                 checked={prefs.autoSpeak} onChange={(v) => patch({ autoSpeak: v })} />
             </Section>
           )}
 
           {cat === "data" && (
             <Section title="Data controls" description="Manage your history and stored data.">
-              <ToggleRow label="Improve the model for everyone" description="Allow anonymized conversations to help train future Odeneho versions." checked={false} onChange={() => toast.info("This will be enabled with the Python backend.")} />
+              <ToggleRow label="Improve the model for everyone" description="Allow anonymized conversations to help train future Dipa versions." checked={false} onChange={() => toast.info("This will be enabled with the Python backend.")} />
               <FieldRow label="Export data" description="Download all your conversations and settings.">
                 <Button variant="outline" className="rounded-lg" onClick={() => toast.success("Export queued")}>Request export</Button>
               </FieldRow>
               <FieldRow label="Clear all chats" description="Permanently delete every conversation on this device.">
                 <Button variant="destructive" className="rounded-lg" onClick={() => {
-                  if (confirm("Delete all chats?")) { localStorage.removeItem("odeneho_sessions"); toast.success("All chats cleared"); }
+                  if (confirm("Delete all chats?")) { localStorage.removeItem("dipa_sessions"); toast.success("All chats cleared"); }
                 }}><Trash2 className="w-4 h-4 mr-1" /> Clear</Button>
               </FieldRow>
             </Section>
           )}
 
           {cat === "notifications" && (
-            <Section title="Notifications" description="Choose what Odeneho notifies you about.">
+            <Section title="Notifications" description="Choose what Dipa notifies you about.">
               <ToggleRow label="Enable notifications" description="Get notified when long-running responses complete."
                 checked={prefs.notifications} onChange={(v) => patch({ notifications: v })} />
             </Section>
@@ -200,9 +200,9 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
           {cat === "about" && (
             <Section title="About" description="">
               <div className="rounded-xl border border-border bg-card p-5 space-y-2 text-sm">
-                <p><span className="font-semibold">Odeneho</span> — Think Smarter</p>
+                <p><span className="font-semibold">Dipa</span> — Think Smarter</p>
                 <p className="text-muted-foreground">Powered by <span className="font-semibold text-foreground">Amineva</span></p>
-                <p className="text-muted-foreground text-xs pt-2">OdeAI Gateway · v3.0</p>
+                <p className="text-muted-foreground text-xs pt-2">Dipa AI Gateway · v3.0</p>
               </div>
             </Section>
           )}

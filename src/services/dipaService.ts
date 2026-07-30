@@ -5,8 +5,8 @@
  * plans a change, generates code/diffs, and (when the Python gateway is
  * deployed) opens pull requests via the GitHub connector.
  *
- * This service talks to the OdeAI Python gateway when configured
- * (`VITE_ODEAI_GATEWAY_URL`) and gracefully falls back to a local mock so
+ * This service talks to the Dipa Python gateway when configured
+ * (`VITE_DIPA_GATEWAY_URL`) and gracefully falls back to a local mock so
  * every screen stays interactive during development.
  */
 
@@ -37,8 +37,8 @@ export type DipaActivity = {
   text: string;
 };
 
-const TASKS_KEY = "odeneho_dipa_tasks";
-const ACTS_KEY = "odeneho_dipa_activity";
+const TASKS_KEY = "dipa_dipa_tasks";
+const ACTS_KEY = "dipa_dipa_activity";
 
 function readTasks(): DipaTask[] {
   try { return JSON.parse(localStorage.getItem(TASKS_KEY) || "[]"); } catch { return []; }
@@ -61,21 +61,21 @@ function seedIfEmpty() {
     {
       id: crypto.randomUUID(),
       title: "Add rate-limit metrics endpoint to gateway",
-      repo: "amineva/odeai-gateway",
+      repo: "amineva/dipa-gateway",
       branch: "dipa/rate-limit-metrics",
       status: "completed",
       createdAt: now - 3_600_000 * 6,
       updatedAt: now - 3_600_000 * 5,
       summary: "Exposed /admin/metrics/ratelimit with per-key windowed counters.",
-      prUrl: "https://github.com/amineva/odeai-gateway/pull/142",
+      prUrl: "https://github.com/amineva/dipa-gateway/pull/142",
       filesTouched: 4,
       latencyMs: 48_120,
       author: "dipa",
     },
     {
       id: crypto.randomUUID(),
-      title: "Fix Ode Turbo retry storm on 429",
-      repo: "amineva/odeai-gateway",
+      title: "Fix Di Turbo retry storm on 429",
+      repo: "amineva/dipa-gateway",
       branch: "dipa/turbo-retry-backoff",
       status: "review",
       createdAt: now - 3_600_000 * 2,
@@ -135,7 +135,7 @@ export async function submitTask(input: DipaSubmitInput): Promise<DipaTask> {
   const task: DipaTask = {
     id: crypto.randomUUID(),
     title: input.title,
-    repo: input.repo || "amineva/odeai-gateway",
+    repo: input.repo || "amineva/dipa-gateway",
     branch: input.branch || `dipa/${slug(input.title)}`,
     status: "planning",
     createdAt: Date.now(),
@@ -155,11 +155,11 @@ export async function submitTask(input: DipaSubmitInput): Promise<DipaTask> {
   let output = "";
   try {
     if (isGatewayConfigured()) {
-      pushActivity({ taskId: task.id, kind: "plan", text: "Streaming plan from OdeAI gateway…" });
+      pushActivity({ taskId: task.id, kind: "plan", text: "Streaming plan from Dipa gateway…" });
       task.status = "coding";
       upsertTask(task);
       const res = await chatCompletion({
-        model: "ode-pro",
+        model: "di-pro",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: `Repo: ${task.repo}\nBranch: ${task.branch}\n\n${input.prompt}` },

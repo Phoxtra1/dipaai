@@ -17,7 +17,7 @@ export default function AccessDeniedPage() {
           Ask a Super Admin to grant your account access.
         </p>
         <div className="flex gap-2 justify-center">
-          <Button variant="outline" className="rounded-lg" onClick={() => navigate("/")}>Back to Odeneho</Button>
+          <Button variant="outline" className="rounded-lg" onClick={() => navigate("/")}>Back to Dipa</Button>
           <Button
             className="rounded-lg"
             onClick={() => { grantAdminAccess(); navigate("/admin"); }}

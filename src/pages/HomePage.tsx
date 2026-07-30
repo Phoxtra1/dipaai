@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MessageSquarePlus, History, Settings as SettingsIcon, Key, Columns3, BookMarked } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { OdenehoIcon } from "@/components/OdenehoIcon";
+import { DipaIcon } from "@/components/DipaIcon";
 import { getCurrentUser, logout } from "@/services/authFrontendService";
 import { loadSessions, createSession, setActiveSessionId, ChatSession } from "@/services/chatSessionService";
 
@@ -37,8 +37,8 @@ export default function HomePage() {
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/50 backdrop-blur-xl sticky top-0 z-10">
         <div className="flex items-center gap-3">
-          <OdenehoIcon src="/odeneho-icon.png" size="sm" />
-          <h1 className="text-xl font-bold text-foreground tracking-tight">Odeneho</h1>
+          <DipaIcon src="/dipa-icon.png" size="sm" />
+          <h1 className="text-xl font-bold text-foreground tracking-tight">Dipa</h1>
         </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground hidden sm:inline-block">
@@ -60,7 +60,7 @@ export default function HomePage() {
         {/* Hero Section */}
         <section className="flex flex-col items-center text-center space-y-6">
           <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-2">
-            <OdenehoIcon src="/odeneho-icon.png" size="lg" />
+            <DipaIcon src="/dipa-icon.png" size="lg" />
           </div>
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
             How can I help you today?
@@ -121,7 +121,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 gap-3">
               <Button variant="outline" onClick={() => navigate("/developer")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <Key className="w-6 h-6 text-primary" />
-                <span className="text-sm">OdeAI API</span>
+                <span className="text-sm">Dipa AI API</span>
               </Button>
               <Button variant="outline" onClick={() => navigate("/compare")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <Columns3 className="w-6 h-6 text-primary" />

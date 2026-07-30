@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
 import { ChatSidebar } from "@/components/ChatSidebar";
-import { OdenehoIcon } from "@/components/OdenehoIcon";
+import { DipaIcon } from "@/components/DipaIcon";
 import {
   type ChatMessage,
   type AIProvider,
@@ -31,7 +31,7 @@ import { SystemStatusBanner } from "@/components/SystemStatusBanner";
 import { useNavigate } from "react-router-dom";
 
 
-const THEME_KEY = "odeneho_theme";
+const THEME_KEY = "dipa_theme";
 
 const IMAGE_KEYWORDS = [
   "generate an image",
@@ -249,7 +249,7 @@ export default function ChatPage() {
           appVersion: APP_VERSION,
           userPlan: "free",
           platform: window.matchMedia?.("(display-mode: standalone)")?.matches ? "pwa" : "web",
-          userId: localStorage.getItem("odeneho_user_id") ?? undefined,
+          userId: localStorage.getItem("dipa_user_id") ?? undefined,
         });
       } catch (err: any) {
         setIsLoading(false);
@@ -302,9 +302,9 @@ export default function ChatPage() {
             >
               <Menu className="w-5 h-5" />
             </Button>
-            <OdenehoIcon src="/odeneho-icon.png" size="sm" />
+            <DipaIcon src="/dipa-icon.png" size="sm" />
             <h1 className="text-base font-bold text-foreground tracking-tight">
-              Odeneho
+              Dipa
             </h1>
           </div>
 
@@ -332,7 +332,7 @@ export default function ChatPage() {
               size="icon"
               variant="ghost"
               onClick={() => navigate("/developer")}
-              title="OdeAI API"
+              title="Dipa AI API"
               className="rounded-xl"
             >
               <Key className="w-4 h-4" />

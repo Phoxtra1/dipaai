@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// OdeAI API — per-key configuration + usage tracking (frontend)
+// Dipa AI API — per-key configuration + usage tracking (frontend)
 // ─────────────────────────────────────────────────────────────
 // Stores per-key budget caps, model whitelists, and rate limits
 // in localStorage as a scaffold. When the Python backend
@@ -7,10 +7,10 @@
 // mirrored REST endpoints; the shape below is the contract.
 
 export const AVAILABLE_MODELS = [
-  "ode v1.1",
-  "ode v1.2",
-  "ode-v2.0",
-  "ode-v3.0-agent",
+  "di-v1.1",
+  "di-v1.2",
+  "di-v2.0",
+  "di-v3.0-agent",
 ] as const;
 
 export type OdeModel = (typeof AVAILABLE_MODELS)[number];
@@ -30,9 +30,9 @@ export interface UsageRecord {
   month: string; // YYYY-MM
 }
 
-const CONFIG_KEY = "odeai_key_configs";
-const USAGE_KEY = "odeai_key_usage";
-const RATE_KEY = "odeai_rate_window";
+const CONFIG_KEY = "dipa_key_configs";
+const USAGE_KEY = "dipa_key_usage";
+const RATE_KEY = "dipa_rate_window";
 
 const DEFAULT_CONFIG: KeyConfig = {
   monthlyBudgetCredits: 0,

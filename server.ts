@@ -21,7 +21,7 @@ app.post("/api/chat", async (req, res) => {
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
-        { role: "system", content: "You are Odeneho AI Assistant." },
+        { role: "system", content: "You are Dipa Assistant." },
         { role: "user", content: message }
       ]
     });
@@ -34,5 +34,5 @@ app.post("/api/chat", async (req, res) => {
 });
 
 app.listen(process.env.PORT || 3001, () => {
-  console.log("Odeneho AI backend running on port " + (process.env.PORT || 3001));
+  console.log("Dipa backend running on port " + (process.env.PORT || 3001));
 });

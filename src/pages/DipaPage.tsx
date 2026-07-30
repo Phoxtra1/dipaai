@@ -19,7 +19,7 @@ export default function DipaPage() {
   const [tasks, setTasks] = useState<DipaTask[]>(listTasks());
   const [activeId, setActiveId] = useState<string | null>(tasks[0]?.id ?? null);
   const [title, setTitle] = useState("");
-  const [repo, setRepo] = useState("amineva/odeai-gateway");
+  const [repo, setRepo] = useState("amineva/dipa-gateway");
   const [prompt, setPrompt] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [output, setOutput] = useState("");
@@ -125,13 +125,13 @@ export default function DipaPage() {
         <header className="h-14 border-b border-border bg-card/60 flex items-center justify-between px-6">
           <div className="flex items-center gap-2">
             <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}>
-              <ArrowLeft className="w-4 h-4 mr-1" /> Odeneho
+              <ArrowLeft className="w-4 h-4 mr-1" /> Dipa
             </Button>
             <div className="text-xs text-muted-foreground">/</div>
             <div className="text-sm font-medium">Dipa Agent</div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] rounded-md gap-1"><Cpu className="w-3 h-3" /> ode-pro</Badge>
+            <Badge variant="outline" className="text-[10px] rounded-md gap-1"><Cpu className="w-3 h-3" /> di-pro</Badge>
             <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}>
               <Home className="w-4 h-4" />
             </Button>

@@ -5,8 +5,8 @@ import { Wifi, WifiOff } from "lucide-react";
 /**
  * Live metrics panel.
  *
- * Connects to the OdeAI Gateway metrics WebSocket when
- * `VITE_ODEAI_METRICS_WS` is set (e.g. wss://gateway.amineva.com/admin/metrics).
+ * Connects to the Dipa AI Gateway metrics WebSocket when
+ * `VITE_DIPA_METRICS_WS` is set (e.g. wss://gateway.amineva.com/admin/metrics).
  * Falls back to a client-side simulator so the UI stays live during preview.
  *
  * Expected message shape from the backend:
@@ -23,7 +23,7 @@ type Tick = {
   rps: number;
 };
 
-const WS_URL = (import.meta as any).env?.VITE_ODEAI_METRICS_WS as string | undefined;
+const WS_URL = (import.meta as any).env?.VITE_DIPA_METRICS_WS as string | undefined;
 const MAX_POINTS = 40;
 
 export function LiveMetricsPanel() {
@@ -117,7 +117,7 @@ export function LiveMetricsPanel() {
         ))}
       </div>
       <div className="text-[10px] text-muted-foreground mt-2">
-        Streaming live · updates every ~1.5s · set <code>VITE_ODEAI_METRICS_WS</code> to point at the Python gateway.
+        Streaming live · updates every ~1.5s · set <code>VITE_DIPA_METRICS_WS</code> to point at the Python gateway.
       </div>
     </Section>
   );

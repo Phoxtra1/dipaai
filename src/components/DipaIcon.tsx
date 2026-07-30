@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-interface OdenehoIconProps {
+interface DipaIconProps {
   src: string;
   alt?: string;
   className?: string;
@@ -13,12 +13,12 @@ const sizes = {
   lg: "w-24 h-24",
 };
 
-export function OdenehoIcon({
+export function DipaIcon({
   src,
-  alt = "Odeneho",
+  alt = "Dipa",
   className = "",
   size = "sm",
-}: OdenehoIconProps) {
+}: DipaIconProps) {
   const [blinking, setBlinking] = useState(false);
 
   useEffect(() => {

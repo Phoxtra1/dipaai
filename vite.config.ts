@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "odeneho-192.png", "odeneho-icon.png"],
+      includeAssets: ["favicon.ico", "dipa-192.png", "dipa-icon.png"],
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
@@ -41,8 +41,8 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       manifest: {
-        name: "Think Smarter with Odeneho",
-        short_name: "Odeneho",
+        name: "Think Smarter with Dipa",
+        short_name: "Dipa",
         description: "Professional AI Assistant Powered by Amineva",
         theme_color: "#0b93f6",
         background_color: "#0a0a0a",
@@ -53,12 +53,12 @@ export default defineConfig(({ mode }) => ({
         categories: ["productivity", "utilities"],
         icons: [
           {
-            src: "/odeneho-192.png",
+            src: "/dipa-192.png",
             sizes: "192x192",
             type: "image/png",
           },
           {
-            src: "/odeneho-192.png",
+            src: "/dipa-192.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "any maskable",

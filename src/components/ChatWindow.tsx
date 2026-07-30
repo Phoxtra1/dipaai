@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { MessageBubble } from "@/components/MessageBubble";
-import { OdenehoIcon } from "@/components/OdenehoIcon";
+import { DipaIcon } from "@/components/DipaIcon";
 import type { ChatMessage } from "@/services/aiService";
 import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck, Briefcase, History } from "lucide-react";
 
@@ -33,13 +33,13 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, on
       {messages.length === 0 && (
         <div className="flex flex-col items-center justify-center h-full text-center px-4">
           <div className="w-24 h-24 mb-6 rounded-full bg-primary/10 flex items-center justify-center shadow-lg">
-            <OdenehoIcon src="/odeneho-192.png" size="md" />
+            <DipaIcon src="/dipa-192.png" size="md" />
           </div>
 
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="w-5 h-5 text-primary" />
             <h2 className="text-2xl font-bold text-foreground tracking-tight">
-              Odeneho
+              Dipa
             </h2>
           </div>
 
@@ -72,7 +72,7 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, on
       {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
         <div className="flex justify-start mb-3 items-end gap-2 animate-fade-in">
           <div className="shrink-0">
-            <OdenehoIcon src="/odeneho-icon.png" size="sm" className="animate-[bounce_1.4s_ease-in-out_infinite]" />
+            <DipaIcon src="/dipa-icon.png" size="sm" className="animate-[bounce_1.4s_ease-in-out_infinite]" />
           </div>
           <div className="bg-chat-ai text-chat-ai-foreground px-4 py-3 rounded-2xl rounded-bl-md">
             <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, on
                 <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.2s]" />
                 <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.4s]" />
               </div>
-              <span className="text-xs text-muted-foreground italic">Odeneho is thinking…</span>
+              <span className="text-xs text-muted-foreground italic">Dipa is thinking…</span>
             </div>
           </div>
         </div>
