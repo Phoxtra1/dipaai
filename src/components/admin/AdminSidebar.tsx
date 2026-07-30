@@ -21,7 +21,7 @@ const NAV: { to: string; label: string; icon: any; section: AdminSection; group:
 
   { to: "/admin/components", label: "Platform Components", icon: Boxes, section: "components", group: "Applications" },
   { to: "/admin/dipa-chat", label: "Dipa Chat", icon: MessageSquare, section: "dipa_chat", group: "Applications" },
-  { to: "/admin/dipa", label: "Dipa Agent", icon: Bot, section: "dipa", group: "Applications" },
+  { to: "/admin/dipa", label: "Dipa Coder", icon: Bot, section: "dipa", group: "Applications" },
   { to: "/admin/memory", label: "Memory", icon: Database, section: "memory", group: "Applications" },
 
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3, section: "analytics", group: "Observability" },
