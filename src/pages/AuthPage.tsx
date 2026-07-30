@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { login, register } from "@/services/authFrontendService";
-import { OdenehoIcon } from "@/components/OdenehoIcon";
+import { DipaIcon } from "@/components/DipaIcon";
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -24,7 +24,7 @@ export default function AuthPage() {
       if (isLogin) {
         const res = await login(email, password);
         if (res.error) throw new Error(res.error);
-        toast.success("Welcome back to Odeneho!");
+        toast.success("Welcome back to Dipa!");
       } else {
         const res = await register(name, email, password);
         if (res.error) throw new Error(res.error);
@@ -46,13 +46,13 @@ export default function AuthPage() {
 
       <div className="w-full max-w-md z-10">
         <div className="flex flex-col items-center mb-8">
-          <OdenehoIcon src="/odeneho-icon.png" size="lg" className="mb-4" />
+          <DipaIcon src="/dipa-icon.png" size="lg" className="mb-4" />
           <h1 className="text-3xl font-bold tracking-tight text-foreground text-center">
             {isLogin ? "Welcome back" : "Create an account"}
           </h1>
           <p className="text-muted-foreground mt-2 text-center">
             {isLogin
-              ? "Enter your credentials to access Odeneho."
+              ? "Enter your credentials to access Dipa."
               : "Join the next-generation AI ecosystem."}
           </p>
         </div>

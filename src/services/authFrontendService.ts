@@ -10,8 +10,8 @@ export interface AuthResponse {
   error?: string;
 }
 
-const AUTH_TOKEN_KEY = "odeneho_auth_token";
-const AUTH_USER_KEY = "odeneho_user";
+const AUTH_TOKEN_KEY = "dipa_auth_token";
+const AUTH_USER_KEY = "dipa_user";
 
 export function getAuthToken(): string | null {
   return localStorage.getItem(AUTH_TOKEN_KEY);

@@ -19,8 +19,8 @@ export const ADMIN_ROLES: { id: AdminRole; label: string; description: string }[
   { id: "readonly_auditor", label: "Read-only Auditor", description: "View-only access to every module." },
 ];
 
-const ROLE_KEY = "odeneho_admin_role";
-const ENABLED_KEY = "odeneho_admin_enabled";
+const ROLE_KEY = "dipa_admin_role";
+const ENABLED_KEY = "dipa_admin_enabled";
 
 export function getCurrentAdminRole(): AdminRole | null {
   if (localStorage.getItem(ENABLED_KEY) !== "1") return null;
@@ -49,7 +49,7 @@ export function hasAdminAccess(): boolean {
 // Permission matrix: which sections a role may READ.
 export type AdminSection =
   | "dashboard"
-  | "ode_ai"
+  | "di_ai"
   | "gateway"
   | "providers"
   | "models"
@@ -58,7 +58,7 @@ export type AdminSection =
   | "tools"
   | "api"
   | "components"
-  | "odeneho"
+  | "dipa_chat"
   | "dipa"
   | "memory"
   | "analytics"
@@ -72,17 +72,17 @@ const PERMISSIONS: Record<AdminRole, AdminSection[] | "*"> = {
   super_admin: "*",
   administrator: "*",
   ai_engineer: [
-    "dashboard", "ode_ai", "models", "orchestration", "prompts", "tools",
-    "components", "odeneho", "dipa", "memory", "analytics", "monitoring",
+    "dashboard", "di_ai", "models", "orchestration", "prompts", "tools",
+    "components", "dipa_chat", "dipa", "memory", "analytics", "monitoring",
   ],
   operations: [
     "dashboard", "gateway", "providers", "api", "monitoring", "flags",
-    "components", "odeneho", "dipa", "analytics",
+    "components", "dipa_chat", "dipa", "analytics",
   ],
   security_auditor: ["dashboard", "security", "audit", "api", "monitoring"],
   readonly_auditor: [
-    "dashboard", "ode_ai", "gateway", "providers", "models", "orchestration",
-    "prompts", "tools", "api", "components", "odeneho", "dipa", "memory",
+    "dashboard", "di_ai", "gateway", "providers", "models", "orchestration",
+    "prompts", "tools", "api", "components", "dipa_chat", "dipa", "memory",
     "analytics", "monitoring", "security", "flags", "audit", "settings",
   ],
 };

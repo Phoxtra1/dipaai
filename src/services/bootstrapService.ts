@@ -29,7 +29,7 @@ export interface BootstrapConfig {
   };
 }
 
-const BOOTSTRAP_CACHE_KEY = "odeneho_bootstrap";
+const BOOTSTRAP_CACHE_KEY = "dipa_bootstrap";
 const BOOTSTRAP_TTL = 5 * 60 * 1000; // 5 minutes
 
 let cachedConfig: BootstrapConfig | null = null;
@@ -41,10 +41,10 @@ function getPlatform(): string {
 }
 
 function getUserId(): string {
-  let id = localStorage.getItem("odeneho_user_id");
+  let id = localStorage.getItem("dipa_user_id");
   if (!id) {
     id = crypto.randomUUID();
-    localStorage.setItem("odeneho_user_id", id);
+    localStorage.setItem("dipa_user_id", id);
   }
   return id;
 }
@@ -99,7 +99,7 @@ export async function fetchBootstrapConfig(userPlan = "free"): Promise<Bootstrap
         updateType: "none",
         blockAI: false,
       },
-      model: { assigned: "ode v1.1", experiment: null, variant: null },
+      model: { assigned: "di-v1.1", experiment: null, variant: null },
       featureFlags: { memory: false, fileUpload: false, webSearch: false, apiAccess: false, agentMode: false, imageGeneration: true },
       systemStatus: { operational: true, message: "All systems operational.", disabledFeatures: [] },
     };

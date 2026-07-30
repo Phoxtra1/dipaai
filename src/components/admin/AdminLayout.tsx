@@ -45,7 +45,7 @@ return (
               </SelectContent>
             </Select>
             <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}>
-              <Home className="w-4 h-4 mr-1" /> Odeneho
+              <Home className="w-4 h-4 mr-1" /> Dipa
             </Button>
             <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => { revokeAdminAccess(); navigate("/"); }}>
               <LogOut className="w-4 h-4 mr-1" /> Exit

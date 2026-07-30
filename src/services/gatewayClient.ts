@@ -1,7 +1,7 @@
 /**
- * OdeAI Gateway Client (frontend only)
+ * Dipa AI Gateway Client (frontend only)
  *
- * Thin, production-ready client that talks directly to the Python OdeAI
+ * Thin, production-ready client that talks directly to the Python Dipa
  * Gateway (backend/) once it is deployed. It is intentionally
  * OpenAI-compatible so it can front the same endpoints without an
  * intermediate Edge Function.
@@ -9,11 +9,11 @@
  * Configuration (all optional — client fails soft when missing so the UI
  * keeps working with mock data during development):
  *
- *   VITE_ODEAI_GATEWAY_URL       e.g. https://gateway.amineva.com
- *   VITE_ODEAI_GATEWAY_KEY       API key for browser-side calls (dev only;
+ *   VITE_DIPA_GATEWAY_URL       e.g. https://gateway.amineva.com
+ *   VITE_DIPA_GATEWAY_KEY       API key for browser-side calls (dev only;
  *                                in production route through a per-user
  *                                short-lived token)
- *   VITE_ODEAI_GATEWAY_WS        e.g. wss://gateway.amineva.com/admin/metrics
+ *   VITE_DIPA_GATEWAY_WS        e.g. wss://gateway.amineva.com/admin/metrics
  *
  * Endpoints the Python gateway is expected to expose (OpenAI-compatible
  * where possible):
@@ -35,9 +35,9 @@ export type GatewayConfig = {
 
 export function getGatewayConfig(): GatewayConfig {
   const env = (import.meta as any).env ?? {};
-  const url = (env.VITE_ODEAI_GATEWAY_URL as string | undefined)?.replace(/\/$/, "") || null;
-  const key = (env.VITE_ODEAI_GATEWAY_KEY as string | undefined) || null;
-  const wsUrl = (env.VITE_ODEAI_GATEWAY_WS as string | undefined) || null;
+  const url = (env.VITE_DIPA_GATEWAY_URL as string | undefined)?.replace(/\/$/, "") || null;
+  const key = (env.VITE_DIPA_GATEWAY_KEY as string | undefined) || null;
+  const wsUrl = (env.VITE_DIPA_GATEWAY_WS as string | undefined) || null;
   return { url, key, wsUrl, configured: Boolean(url) };
 }
 
@@ -92,13 +92,13 @@ export type ChatCompletionResult = {
 };
 
 /**
- * Streams a chat completion from the OdeAI gateway when configured.
+ * Streams a chat completion from the Dipa gateway when configured.
  * Throws `GatewayNotConfiguredError` when no gateway URL is set so the
  * caller can fall back to the Supabase edge function.
  */
 export class GatewayNotConfiguredError extends Error {
   constructor() {
-    super("OdeAI gateway not configured (set VITE_ODEAI_GATEWAY_URL).");
+    super("Dipa gateway not configured (set VITE_DIPA_GATEWAY_URL).");
     this.name = "GatewayNotConfiguredError";
   }
 }

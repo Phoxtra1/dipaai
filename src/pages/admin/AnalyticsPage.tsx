@@ -5,8 +5,8 @@ export default function AnalyticsPage() {
     { name: "Google", pct: 64 }, { name: "OpenAI", pct: 27 }, { name: "Anthropic", pct: 9 },
   ];
   const models = [
-    { name: "ode-v3.0-agent", pct: 48 }, { name: "ode-v2.0", pct: 22 }, { name: "ode v1.2", pct: 18 },
-    { name: "gpt-5", pct: 8 }, { name: "ode v1.1", pct: 4 },
+    { name: "di-v3.0-agent", pct: 48 }, { name: "di-v2.0", pct: 22 }, { name: "di-v1.2", pct: 18 },
+    { name: "gpt-5", pct: 8 }, { name: "di-v1.1", pct: 4 },
   ];
   const trend = Array.from({ length: 14 }, (_, i) => ({ d: `D${i + 1}`, v: Math.round(3000 + Math.random() * 5000) }));
   const peak = Math.max(...trend.map((p) => p.v));

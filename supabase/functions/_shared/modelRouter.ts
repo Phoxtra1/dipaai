@@ -71,7 +71,7 @@ export function getModelForUser(userPlan: string, userId?: string): ModelSelecti
   }
 
   // 5. Resolve to actual provider model
-  const providerInfo = MODEL_PROVIDER_MAP[internalModel] ?? MODEL_PROVIDER_MAP["odeneho-v1"];
+  const providerInfo = MODEL_PROVIDER_MAP[internalModel] ?? MODEL_PROVIDER_MAP["dipa-v1"];
 
   return {
     internalModel,

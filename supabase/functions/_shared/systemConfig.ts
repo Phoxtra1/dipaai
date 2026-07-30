@@ -1,4 +1,4 @@
-// ─── Odeneho System Configuration ───
+// ─── Dipa System Configuration ───
 // All control settings are centralized here. The frontend NEVER decides model, features, or update rules.
 
 export const APP_VERSION = "2.0.0";
@@ -13,12 +13,12 @@ export const VERSION_CONFIG: Record<
   pwa:     { latestVersion: "2.0.0", minimumSupportedVersion: "1.1.0", recommendedVersion: "2.0.0" },
 };
 
-// Maps user subscription tier → public model name (Odeneho branding)
+// Maps user subscription tier → public model name (Dipa branding)
 export const MODEL_ROUTING: Record<string, string> = {
-  free: "ode v1.1",
-  basic: "ode v1.2",
-  pro: "ode-v2.0",
-  enterprise: "ode-v3.0-agent",
+  free: "di-v1.1",
+  basic: "di-v1.2",
+  pro: "di-v2.0",
+  enterprise: "di-v3.0-agent",
 };
 
 // Maps public model name → actual provider model identifier (server-only)
@@ -26,10 +26,10 @@ export const MODEL_PROVIDER_MAP: Record<
   string,
   { provider: "lovable" | "openai"; model: string }
 > = {
-  "ode v1.1":       { provider: "lovable", model: "google/gemini-2.5-flash-lite" },
-  "ode v1.2":       { provider: "lovable", model: "google/gemini-2.5-flash" },
-  "ode-v2.0":       { provider: "lovable", model: "google/gemini-3-flash-preview" },
-  "ode-v3.0-agent": { provider: "lovable", model: "google/gemini-2.5-pro" },
+  "di-v1.1":       { provider: "lovable", model: "google/gemini-2.5-flash-lite" },
+  "di-v1.2":       { provider: "lovable", model: "google/gemini-2.5-flash" },
+  "di-v2.0":       { provider: "lovable", model: "google/gemini-3-flash-preview" },
+  "di-v3.0-agent": { provider: "lovable", model: "google/gemini-2.5-pro" },
 };
 
 // Tiered feature flags. Frontend MUST respect these.

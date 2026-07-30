@@ -1,5 +1,5 @@
-// ─── Odeneho Content Moderation ───
-// Uses the Lovable AI gateway to score a submission against Odeneho's
+// ─── Dipa Content Moderation ───
+// Uses the Lovable AI gateway to score a submission against Dipa's
 // curated topic policy. Returns { approved, score (0-100), notes }.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -12,7 +12,7 @@ const corsHeaders = {
 
 const APPROVAL_THRESHOLD = 65;
 
-const POLICY = `Odeneho is a cultural-intellectual platform focused on:
+const POLICY = `Dipa is a cultural-intellectual platform focused on:
 • African history, civilizations, kingdoms, and heritage
 • African philosophy, Ubuntu, Maat, indigenous wisdom
 • Black/African storytelling, folklore, griot traditions

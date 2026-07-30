@@ -15,8 +15,8 @@ export interface ChatSession {
   messages: ChatMessage[];
 }
 
-const SESSIONS_KEY = "odeneho_sessions";
-const ACTIVE_KEY = "odeneho_active_session";
+const SESSIONS_KEY = "dipa_sessions";
+const ACTIVE_KEY = "dipa_active_session";
 
 /** Load all sessions from localStorage */
 export function loadSessions(): ChatSession[] {

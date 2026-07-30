@@ -9,7 +9,7 @@ export interface ChatMessage {
   imageUrl?: string;
 }
 
-const STORAGE_KEY = "odeneho_chat_history";
+const STORAGE_KEY = "dipa_chat_history";
 
 /* -----------------------------
    Chat History (Local Storage)

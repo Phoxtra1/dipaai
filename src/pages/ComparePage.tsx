@@ -12,7 +12,7 @@ import { toast } from "sonner";
 
 interface Column extends SavedRunColumn {}
 
-const TIER_ORDER = ["ode v1.1", "ode v1.2", "ode-v2.0", "ode-v3.0-agent"];
+const TIER_ORDER = ["di-v1.1", "di-v1.2", "di-v2.0", "di-v3.0-agent"];
 
 const emptyCol = (id: string): Column => {
   const meta = AVAILABLE_MODELS.find((m) => m.id === id);
@@ -132,7 +132,7 @@ export default function ComparePage() {
           <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}><ArrowLeft className="w-4 h-4 mr-1" /> Back</Button>
           <div>
             <div className="text-sm font-semibold">Model Comparison</div>
-            <div className="text-[11px] text-muted-foreground">Run one prompt across every Odeneho tier, side by side.</div>
+            <div className="text-[11px] text-muted-foreground">Run one prompt across every Dipa tier, side by side.</div>
           </div>
         </div>
         <div className="flex items-center gap-2">

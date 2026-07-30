@@ -1,5 +1,5 @@
 // Typed service layer for the Admin Dashboard.
-// All methods return mock data today. Swap the bodies with real OdeAI Gateway
+// All methods return mock data today. Swap the bodies with real Dipa AI Gateway
 // calls without changing shapes or call sites.
 
 export type HealthStatus = "healthy" | "degraded" | "down" | "unknown";
@@ -154,7 +154,7 @@ export const adminService = {
         { id: "a2", severity: "info", title: "New model rolled out", detail: "google/gemini-3-flash-preview reached 100% rollout.", createdAt: hoursAgo(6) },
       ],
       componentUsage: [
-        { component: "Odeneho", requests: 128_402 },
+        { component: "Dipa", requests: 128_402 },
         { component: "Amineva Docs", requests: 24_112 },
         { component: "Amineva Sheets", requests: 12_004 },
         { component: "Amineva Slides", requests: 9_882 },
@@ -192,27 +192,27 @@ export const adminService = {
 
   async listModels(): Promise<ModelInfo[]> {
     return [
-      { id: "ode-v3.0-agent", displayName: "Odeneho Pro (v3.0 Agent)", provider: "google", type: "internal", contextWindow: 1_048_576, tokenLimit: 8192, version: "3.0.0", status: "healthy", priority: 1, isDefault: true, assignedComponents: ["Odeneho", "Amineva Docs"] },
-      { id: "ode-v2.0", displayName: "Odeneho Turbo (v2.0)", provider: "google", type: "internal", contextWindow: 200_000, tokenLimit: 8192, version: "2.0.0", status: "healthy", priority: 2, isDefault: false, assignedComponents: ["Amineva Sheets"] },
-      { id: "ode v1.2", displayName: "Odeneho Swift (v1.2)", provider: "google", type: "internal", contextWindow: 128_000, tokenLimit: 4096, version: "1.2.0", status: "healthy", priority: 3, isDefault: false, assignedComponents: ["AGCollect"] },
-      { id: "ode v1.1", displayName: "Odeneho Lite (v1.1)", provider: "google", type: "internal", contextWindow: 64_000, tokenLimit: 2048, version: "1.1.0", status: "healthy", priority: 4, isDefault: false, assignedComponents: [] },
+      { id: "di-v3.0-agent", displayName: "Di Pro (v3.0 Agent)", provider: "google", type: "internal", contextWindow: 1_048_576, tokenLimit: 8192, version: "3.0.0", status: "healthy", priority: 1, isDefault: true, assignedComponents: ["Dipa", "Amineva Docs"] },
+      { id: "di-v2.0", displayName: "Di Turbo (v2.0)", provider: "google", type: "internal", contextWindow: 200_000, tokenLimit: 8192, version: "2.0.0", status: "healthy", priority: 2, isDefault: false, assignedComponents: ["Amineva Sheets"] },
+      { id: "di-v1.2", displayName: "Di Swift (v1.2)", provider: "google", type: "internal", contextWindow: 128_000, tokenLimit: 4096, version: "1.2.0", status: "healthy", priority: 3, isDefault: false, assignedComponents: ["AGCollect"] },
+      { id: "di-v1.1", displayName: "Di Lite (v1.1)", provider: "google", type: "internal", contextWindow: 64_000, tokenLimit: 2048, version: "1.1.0", status: "healthy", priority: 4, isDefault: false, assignedComponents: [] },
       { id: "gpt-5", displayName: "GPT-5", provider: "openai", type: "external", contextWindow: 200_000, tokenLimit: 8192, version: "2025-10", status: "healthy", priority: 5, isDefault: false, assignedComponents: [] },
     ];
   },
 
   async listComponents(): Promise<ComponentInfo[]> {
     return [
-      { id: "odeneho", name: "Odeneho", description: "Consumer AI chat interface.", status: "healthy", assignedModel: "ode-v3.0-agent", assignedPromptId: "p_odeneho_system", assignedTools: ["web_search", "image_gen"], usage24h: 128_402 },
-      { id: "docs", name: "Amineva Docs", description: "AI-powered document editor.", status: "healthy", assignedModel: "ode-v3.0-agent", assignedPromptId: "p_docs_system", assignedTools: ["citations"], usage24h: 24_112 },
-      { id: "sheets", name: "Amineva Sheets", description: "Spreadsheet copilot.", status: "healthy", assignedModel: "ode-v2.0", assignedPromptId: "p_sheets_system", assignedTools: ["calc"], usage24h: 12_004 },
-      { id: "slides", name: "Amineva Slides", description: "Presentation generator.", status: "degraded", assignedModel: "ode-v2.0", assignedPromptId: "p_slides_system", assignedTools: ["image_gen"], usage24h: 9_882 },
-      { id: "agcollect", name: "AGCollect", description: "Agricultural data collector.", status: "healthy", assignedModel: "ode v1.2", assignedPromptId: "p_agc_system", assignedTools: ["forms"], usage24h: 9_831 },
+      { id: "dipa", name: "Dipa", description: "Consumer AI chat interface.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_dipa_system", assignedTools: ["web_search", "image_gen"], usage24h: 128_402 },
+      { id: "docs", name: "Amineva Docs", description: "AI-powered document editor.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_docs_system", assignedTools: ["citations"], usage24h: 24_112 },
+      { id: "sheets", name: "Amineva Sheets", description: "Spreadsheet copilot.", status: "healthy", assignedModel: "di-v2.0", assignedPromptId: "p_sheets_system", assignedTools: ["calc"], usage24h: 12_004 },
+      { id: "slides", name: "Amineva Slides", description: "Presentation generator.", status: "degraded", assignedModel: "di-v2.0", assignedPromptId: "p_slides_system", assignedTools: ["image_gen"], usage24h: 9_882 },
+      { id: "agcollect", name: "AGCollect", description: "Agricultural data collector.", status: "healthy", assignedModel: "di-v1.2", assignedPromptId: "p_agc_system", assignedTools: ["forms"], usage24h: 9_831 },
     ];
   },
 
   async listPrompts(): Promise<PromptEntry[]> {
     return [
-      { id: "p_odeneho_system", name: "Odeneho System Prompt", category: "system", version: 12, status: "active", updatedAt: hoursAgo(4), preview: "You are Odeneho, a helpful AI…" },
+      { id: "p_dipa_system", name: "Dipa System Prompt", category: "system", version: 12, status: "active", updatedAt: hoursAgo(4), preview: "You are Dipa, a helpful AI…" },
       { id: "p_docs_system", name: "Amineva Docs System", category: "component", version: 5, status: "active", updatedAt: hoursAgo(28), preview: "You assist with writing and editing…" },
       { id: "p_business_plan", name: "Business Plan Template", category: "template", version: 3, status: "active", updatedAt: hoursAgo(72), preview: "Generate a structured business plan…" },
       { id: "p_sheets_system", name: "Amineva Sheets System", category: "component", version: 4, status: "active", updatedAt: hoursAgo(50), preview: "Help with formulas and analysis…" },
@@ -243,7 +243,7 @@ export const adminService = {
     return [
       { id: "e1", timestamp: hoursAgo(0.2), actor: "admin@amineva.com", action: "provider.enable", target: "anthropic", severity: "info", category: "config" },
       { id: "e2", timestamp: hoursAgo(1), actor: "system", action: "gateway.retry", target: "openai/gpt-5", severity: "warning", category: "gateway" },
-      { id: "e3", timestamp: hoursAgo(3), actor: "engineer@amineva.com", action: "model.default_set", target: "ode-v3.0-agent", severity: "info", category: "config" },
+      { id: "e3", timestamp: hoursAgo(3), actor: "engineer@amineva.com", action: "model.default_set", target: "di-v3.0-agent", severity: "info", category: "config" },
       { id: "e4", timestamp: hoursAgo(9), actor: "admin@amineva.com", action: "flag.enable", target: "web_search", severity: "info", category: "config" },
       { id: "e5", timestamp: hoursAgo(20), actor: "system", action: "auth.failure", target: "api_key:masked", severity: "critical", category: "security" },
     ];

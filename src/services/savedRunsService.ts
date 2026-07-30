@@ -18,7 +18,7 @@ export interface SavedRun {
   columns: SavedRunColumn[];
 }
 
-const KEY = "odeneho_saved_runs";
+const KEY = "dipa_saved_runs";
 
 export function loadSavedRuns(): SavedRun[] {
   try {

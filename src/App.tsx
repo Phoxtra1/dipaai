@@ -17,7 +17,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 
 import { AdminLayout } from "./components/admin/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
-import OdeAiPage from "./pages/admin/OdeAiPage";
+import DiAiPage from "./pages/admin/DiAiPage";
 import GatewayPage from "./pages/admin/GatewayPage";
 import ProvidersPage from "./pages/admin/ProvidersPage";
 import ModelsPage from "./pages/admin/ModelsPage";
@@ -26,7 +26,7 @@ import PromptsPage from "./pages/admin/PromptsPage";
 import ToolsPage from "./pages/admin/ToolsPage";
 import ApiPage from "./pages/admin/ApiPage";
 import ComponentsPage from "./pages/admin/ComponentsPage";
-import OdenehoAdminPage from "./pages/admin/OdenehoAdminPage";
+import DipaChatAdminPage from "./pages/admin/DipaChatAdminPage";
 import MemoryPage from "./pages/admin/MemoryPage";
 import AnalyticsPage from "./pages/admin/AnalyticsPage";
 import MonitoringPage from "./pages/admin/MonitoringPage";
@@ -54,7 +54,7 @@ const App = () => (
             <Route index element={<AdminDashboardPage />} />
             <Route path="" element={<AdminDashboardPage />} />
             <Route path="dashboard" element={<AdminDashboardPage />} />
-            <Route path="ode-ai" element={<OdeAiPage />} />
+            <Route path="di-ai" element={<DiAiPage />} />
             <Route path="gateway" element={<GatewayPage />} />
             <Route path="providers" element={<ProvidersPage />} />
             <Route path="models" element={<ModelsPage />} />
@@ -63,7 +63,7 @@ const App = () => (
             <Route path="tools" element={<ToolsPage />} />
             <Route path="api" element={<ApiPage />} />
             <Route path="components" element={<ComponentsPage />} />
-            <Route path="odeneho" element={<OdenehoAdminPage />} />
+            <Route path="dipa-chat" element={<DipaChatAdminPage />} />
             <Route path="dipa" element={<DipaAdminPage />} />
             <Route path="memory" element={<MemoryPage />} />
             <Route path="analytics" element={<AnalyticsPage />} />

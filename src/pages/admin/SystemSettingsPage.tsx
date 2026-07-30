@@ -15,9 +15,9 @@ export default function SystemSettingsPage() {
     <>
       <PageHeader title="System Settings" description="Global configuration for the ODE AI platform." />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Section title="OdeAI Defaults">
+        <Section title="Dipa Defaults">
           <div className="space-y-3 text-sm">
-            <div><Label>Default model</Label><Input defaultValue="ode-v3.0-agent" className="mt-1" /></div>
+            <div><Label>Default model</Label><Input defaultValue="di-v3.0-agent" className="mt-1" /></div>
             <div><Label>Default provider</Label><Input defaultValue="google" className="mt-1" /></div>
             <div><Label>Default temperature</Label><Input type="number" defaultValue={0.7} step={0.1} className="mt-1 w-32" /></div>
           </div>

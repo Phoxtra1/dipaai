@@ -1,6 +1,6 @@
 import { PageHeader, Section, StatTile, StatusPill } from "@/components/admin/AdminPrimitives";
 
-export default function OdeAiPage() {
+export default function DiAiPage() {
   return (
     <>
       <PageHeader
@@ -17,8 +17,8 @@ export default function OdeAiPage() {
         <Section title="What is ODE AI?">
           <p className="text-sm text-muted-foreground leading-relaxed">
             ODE AI is Amineva's proprietary AI platform. It exposes a single, versioned Gateway that unifies
-            multiple providers (OpenAI, Anthropic, Google) and internal Odeneho models behind a consistent
-            interface — giving every Amineva product (Odeneho, Docs, Sheets, Slides, AGCollect) a common
+            multiple providers (OpenAI, Anthropic, Google) and internal Dipa models behind a consistent
+            interface — giving every Amineva product (Dipa, Docs, Sheets, Slides, AGCollect) a common
             substrate for reasoning, streaming, tools, and memory.
           </p>
         </Section>
@@ -26,7 +26,7 @@ export default function OdeAiPage() {
           <ul className="text-sm space-y-1 text-muted-foreground">
             <li>• Gateway routes requests based on plan, rollout %, and A/B experiments.</li>
             <li>• Failover chain guarantees availability across providers.</li>
-            <li>• Internal Odeneho models (v1.1 → v3.0-agent) live alongside external ones.</li>
+            <li>• Internal Dipa models (v1.1 → v3.0-agent) live alongside external ones.</li>
             <li>• Tools registry gives models controlled access to platform capabilities.</li>
             <li>• Central prompt library provides versioned, testable system prompts.</li>
           </ul>
