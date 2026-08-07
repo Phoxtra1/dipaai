@@ -50,7 +50,7 @@ export default function AdminDashboardPage() {
           title="Executive Dashboard"
           description="Live health, cost, and usage across the ODE AI Gateway."
           actions={
-            <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>
+            <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
               <RefreshCw className="w-4 h-4 mr-1" /> Retry
             </Button>
           }
