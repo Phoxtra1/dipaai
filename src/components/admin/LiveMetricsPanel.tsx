@@ -23,7 +23,7 @@ type Tick = {
   rps: number;
 };
 
-import { getGatewayConfig, openMetricsSocket } from "@/services/gatewayClient";
+import { openMetricsSocket } from "@/services/gatewayClient";
 
 const MAX_POINTS = 40;
 
