@@ -134,38 +134,50 @@ const now = () => new Date().toISOString();
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
 
 export const adminService = {
+  /**
+   * Executive Dashboard metrics.
+   *
+   * Live-wired: when the Python gateway is configured it merges
+   * `/admin/health` + `/admin/usage?range=24h` into the dashboard shape and
+   * reports `source: "gateway"`. When the gateway is unreachable it falls back
+   * to simulated telemetry so the console never blanks out.
+   */
   async getDashboardMetrics(): Promise<DashboardMetrics> {
+    const fallback = simulatedDashboard();
+
+    if (!isGatewayConfigured()) return fallback;
+
+    const [health, usage] = await Promise.all([gatewayApi.health(), gatewayApi.usage("24h")]);
+    if (!health && !usage) {
+      return { ...fallback, source: "offline", health: "unknown", gatewayStatus: "down", fetchedAt: Date.now() };
+    }
+
+    const status = normalizeHealth(health?.status);
     return {
-      health: "healthy",
-      gatewayStatus: "healthy",
-      activeProviders: 3,
-      activeModels: 8,
-      requestsPerMin: 142,
-      totalRequests24h: 184_231,
-      avgResponseMs: 612,
-      activeSessions: 1_284,
-      dailyRequests: 184_231,
-      monthlyRequests: 4_812_004,
-      tokensToday: 12_401_882,
-      estimatedCostUSD: 348.12,
-      errorRatePct: 0.42,
-      alerts: [
-        { id: "a1", severity: "warning", title: "OpenAI rate limit approaching", detail: "80% of RPM budget consumed for gpt-4o.", createdAt: hoursAgo(1) },
-        { id: "a2", severity: "info", title: "New model rolled out", detail: "google/gemini-3-flash-preview reached 100% rollout.", createdAt: hoursAgo(6) },
-      ],
-      componentUsage: [
-        { component: "Dipa", requests: 128_402 },
-        { component: "Amineva Docs", requests: 24_112 },
-        { component: "Amineva Sheets", requests: 12_004 },
-        { component: "Amineva Slides", requests: 9_882 },
-        { component: "AGCollect", requests: 9_831 },
-      ],
-      requestsTimeline: Array.from({ length: 24 }, (_, i) => ({
-        t: `${23 - i}h`,
-        requests: Math.round(5000 + Math.random() * 4000),
-      })).reverse(),
+      health: status,
+      gatewayStatus: status,
+      activeProviders: usage?.activeProviders ?? fallback.activeProviders,
+      activeModels: usage?.activeModels ?? fallback.activeModels,
+      requestsPerMin: usage?.requestsPerMin ?? 0,
+      totalRequests24h: usage?.totalRequests24h ?? usage?.requests ?? 0,
+      avgResponseMs: usage?.avgResponseMs ?? 0,
+      activeSessions: usage?.activeSessions ?? 0,
+      dailyRequests: usage?.dailyRequests ?? usage?.totalRequests24h ?? 0,
+      monthlyRequests: usage?.monthlyRequests ?? 0,
+      tokensToday: usage?.tokensToday ?? usage?.totalTokens ?? 0,
+      estimatedCostUSD: usage?.estimatedCostUSD ?? usage?.costUsd ?? 0,
+      errorRatePct: usage?.errorRatePct ?? 0,
+      alerts: usage?.alerts ?? [],
+      componentUsage: usage?.componentUsage ?? [],
+      requestsTimeline: usage?.requestsTimeline ?? [],
+      queueDepth: health?.queueDepth,
+      workers: health?.workers,
+      uptimeSeconds: health?.uptimeSeconds,
+      source: "gateway",
+      fetchedAt: Date.now(),
     };
   },
+
 
   async getGatewayStatus(): Promise<GatewayStatus> {
     return {
