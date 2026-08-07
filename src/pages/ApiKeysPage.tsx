@@ -1,0 +1,355 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  ArrowLeft, Plus, Copy, Trash2, ShieldOff, Sliders, Check, KeyRound, RefreshCw,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import {
+  listKeys, createKey, revokeKey, deleteKey, revealLocalSecret,
+  type DipaApiKey, type KeySource,
+} from "@/services/dipaKeyService";
+import {
+  AVAILABLE_MODELS, getKeyConfig, setKeyConfig, deleteKeyConfig,
+  getUsage, getMonthlySpend, seedDemoUsage,
+  type KeyConfig, type OdeModel,
+} from "@/services/apiKeyConfigService";
+
+export default function ApiKeysPage() {
+  const navigate = useNavigate();
+  const [keys, setKeys] = useState<DipaApiKey[]>([]);
+  const [source, setSource] = useState<KeySource>("local");
+  const [loading, setLoading] = useState(true);
+
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [freshSecret, setFreshSecret] = useState<string | null>(null);
+
+  const [configId, setConfigId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<KeyConfig | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await listKeys();
+      setKeys(res.keys);
+      setSource(res.source);
+      seedDemoUsage(res.keys.map((k) => k.id));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const usage = useMemo(() => getUsage(), [keys, loading]);
+  const totals = useMemo(() => usage.reduce(
+    (a, r) => ({
+      requests: a.requests + r.requests,
+      tokens: a.tokens + r.tokens,
+      credits: a.credits + r.credits,
+    }),
+    { requests: 0, tokens: 0, credits: 0 },
+  ), [usage]);
+
+  const handleCreate = async () => {
+    setCreating(true);
+    try {
+      const { key, secret } = await createKey(newName);
+      setFreshSecret(secret);
+      setNewName("");
+      setKeys((prev) => [key, ...prev]);
+      toast.success("Dipa API key created");
+    } catch (e: any) {
+      toast.error(e?.message || "Could not create key");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const copy = async (text: string) => {
+    await navigator.clipboard.writeText(text);
+    toast.success("Copied to clipboard");
+  };
+
+  const openConfig = (id: string) => {
+    setConfigId(id);
+    setDraft(getKeyConfig(id));
+  };
+
+  const saveConfig = () => {
+    if (!configId || !draft) return;
+    setKeyConfig(configId, draft);
+    toast.success("Key limits saved");
+    setConfigId(null);
+  };
+
+  const toggleModel = (m: OdeModel) => {
+    if (!draft) return;
+    const has = draft.modelWhitelist.includes(m);
+    setDraft({
+      ...draft,
+      modelWhitelist: has
+        ? draft.modelWhitelist.filter((x) => x !== m)
+        : [...draft.modelWhitelist, m],
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="h-14 border-b border-border flex items-center gap-3 px-4">
+        <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}>
+          <ArrowLeft className="w-4 h-4" />
+        </Button>
+        <div className="flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-primary" />
+          <h1 className="text-sm font-semibold">Dipa AI API keys</h1>
+        </div>
+        <span className="text-[11px] text-muted-foreground">
+          {source === "gateway" ? "gateway vault" : "local vault (gateway offline)"}
+        </span>
+        <div className="ml-auto flex items-center gap-2">
+          <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>
+            <RefreshCw className="w-4 h-4" />
+          </Button>
+          <Button size="sm" className="rounded-lg" onClick={() => { setFreshSecret(null); setCreateOpen(true); }}>
+            <Plus className="w-4 h-4 mr-1" /> Create key
+          </Button>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto p-6 space-y-6">
+        <div className="grid grid-cols-3 gap-3">
+          <Tile label="Requests (month)" value={totals.requests.toLocaleString()} />
+          <Tile label="Tokens (month)" value={totals.tokens.toLocaleString()} />
+          <Tile label="Credits used" value={totals.credits.toFixed(2)} />
+        </div>
+
+        <section className="border border-border rounded-xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-border text-sm font-medium">Keys</div>
+          {loading ? (
+            <div className="p-8 text-center text-sm text-muted-foreground">Loading keys…</div>
+          ) : keys.length === 0 ? (
+            <div className="p-10 text-center">
+              <div className="text-sm font-medium mb-1">No API keys yet</div>
+              <p className="text-xs text-muted-foreground mb-4">
+                Create a Dipa API key to call the Dipa AI Gateway from your own apps.
+              </p>
+              <Button size="sm" className="rounded-lg" onClick={() => setCreateOpen(true)}>
+                <Plus className="w-4 h-4 mr-1" /> Create your first key
+              </Button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-border">
+              {keys.map((k) => {
+                const cfg = getKeyConfig(k.id);
+                const spend = getMonthlySpend(k.id);
+                const secret = revealLocalSecret(k.id);
+                return (
+                  <li key={k.id} className="px-4 py-3 flex flex-wrap items-center gap-3">
+                    <div className="min-w-[180px]">
+                      <div className="text-sm font-medium flex items-center gap-2">
+                        {k.name}
+                        {k.status === "revoked" && (
+                          <span className="text-[10px] uppercase text-destructive">revoked</span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground font-mono">{k.masked_key}</div>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      created {new Date(k.created_at).toLocaleDateString()}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {cfg.monthlyBudgetCredits > 0
+                        ? `${spend.toFixed(1)} / ${cfg.monthlyBudgetCredits} credits`
+                        : `${spend.toFixed(1)} credits · no cap`}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {cfg.rateLimitPerMin > 0 ? `${cfg.rateLimitPerMin}/min` : "unlimited rate"}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {cfg.modelWhitelist.length ? `${cfg.modelWhitelist.length} models` : "all models"}
+                    </div>
+                    <div className="ml-auto flex items-center gap-1">
+                      {secret && (
+                        <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => copy(secret)}>
+                          <Copy className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
+                      <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => openConfig(k.id)}>
+                        <Sliders className="w-3.5 h-3.5" />
+                      </Button>
+                      {k.status === "active" && (
+                        <Button
+                          size="sm" variant="ghost" className="rounded-lg"
+                          onClick={async () => {
+                            await revokeKey(k.id);
+                            setKeys((p) => p.map((x) => (x.id === k.id ? { ...x, status: "revoked" } : x)));
+                            toast.success("Key revoked");
+                          }}
+                        >
+                          <ShieldOff className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
+                      <Button
+                        size="sm" variant="ghost" className="rounded-lg text-destructive"
+                        onClick={async () => {
+                          await deleteKey(k.id);
+                          deleteKeyConfig(k.id);
+                          setKeys((p) => p.filter((x) => x.id !== k.id));
+                          toast.success("Key deleted");
+                        }}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="border border-border rounded-xl p-4">
+          <div className="text-sm font-medium mb-2">Usage by model (this month)</div>
+          {usage.length === 0 ? (
+            <div className="text-xs text-muted-foreground py-3">No usage recorded yet.</div>
+          ) : (
+            <ul className="space-y-2">
+              {AVAILABLE_MODELS.map((m) => {
+                const rows = usage.filter((r) => r.model === m);
+                const req = rows.reduce((s, r) => s + r.requests, 0);
+                const tok = rows.reduce((s, r) => s + r.tokens, 0);
+                const max = Math.max(1, ...AVAILABLE_MODELS.map((mm) =>
+                  usage.filter((r) => r.model === mm).reduce((s, r) => s + r.requests, 0)));
+                return (
+                  <li key={m}>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span>{m}</span>
+                      <span className="text-muted-foreground">
+                        {req.toLocaleString()} req · {tok.toLocaleString()} tok
+                      </span>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div className="h-full bg-primary" style={{ width: `${(req / max) * 100}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </main>
+
+      {/* Create key */}
+      <Dialog open={createOpen} onOpenChange={(o) => { setCreateOpen(o); if (!o) setFreshSecret(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{freshSecret ? "Save your key" : "Create Dipa API key"}</DialogTitle>
+            <DialogDescription>
+              {freshSecret
+                ? "This secret is shown once. Store it somewhere safe."
+                : "Name this key so you can recognise it in usage and logs."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {freshSecret ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <code className="flex-1 text-xs bg-muted rounded-lg p-3 break-all font-mono">{freshSecret}</code>
+                <Button size="sm" variant="outline" className="rounded-lg" onClick={() => copy(freshSecret)}>
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+              <Button className="w-full rounded-lg" onClick={() => { setCreateOpen(false); setFreshSecret(null); }}>
+                <Check className="w-4 h-4 mr-1" /> Done
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div>
+                <Label className="text-xs">Key name</Label>
+                <Input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="Production · Adesua"
+                  className="mt-1.5 rounded-lg"
+                />
+              </div>
+              <DialogFooter>
+                <Button variant="outline" className="rounded-lg" onClick={() => setCreateOpen(false)}>Cancel</Button>
+                <Button className="rounded-lg" disabled={creating} onClick={handleCreate}>
+                  {creating ? "Creating…" : "Create key"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Configure key */}
+      <Dialog open={configId !== null} onOpenChange={(o) => !o && setConfigId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Key limits</DialogTitle>
+            <DialogDescription>Budget cap, model whitelist and rate limit for this key.</DialogDescription>
+          </DialogHeader>
+          {draft && (
+            <div className="space-y-5">
+              <div>
+                <Label className="text-xs">Monthly budget (credits, 0 = unlimited)</Label>
+                <Input
+                  type="number" min={0} value={draft.monthlyBudgetCredits}
+                  onChange={(e) => setDraft({ ...draft, monthlyBudgetCredits: Number(e.target.value) || 0 })}
+                  className="mt-1.5 rounded-lg"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Rate limit (requests / minute, 0 = unlimited)</Label>
+                <Input
+                  type="number" min={0} value={draft.rateLimitPerMin}
+                  onChange={(e) => setDraft({ ...draft, rateLimitPerMin: Number(e.target.value) || 0 })}
+                  className="mt-1.5 rounded-lg"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Model whitelist (none selected = all allowed)</Label>
+                <div className="mt-2 space-y-2">
+                  {AVAILABLE_MODELS.map((m) => (
+                    <div key={m} className="flex items-center justify-between">
+                      <span className="text-xs font-mono">{m}</span>
+                      <Switch
+                        checked={draft.modelWhitelist.includes(m)}
+                        onCheckedChange={() => toggleModel(m)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" className="rounded-lg" onClick={() => setConfigId(null)}>Cancel</Button>
+            <Button className="rounded-lg" onClick={saveConfig}>Save limits</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function Tile({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border border-border rounded-xl p-4">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-2xl font-semibold mt-1">{value}</div>
+    </div>
+  );
+}
