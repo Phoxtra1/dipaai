@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { adminService, type DashboardMetrics } from "@/services/adminService";
 import { PageHeader, StatTile, Section, StatusPill } from "@/components/admin/AdminPrimitives";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, AlertTriangle } from "lucide-react";
+import { RefreshCw, AlertTriangle, Radio } from "lucide-react";
 import { LiveMetricsPanel } from "@/components/admin/LiveMetricsPanel";
 
 export default function AdminDashboardPage() {
@@ -10,23 +10,34 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const load = async () => {
-    setLoading(true);
+  const [live, setLive] = useState(true);
+  const [lastTick, setLastTick] = useState<number | null>(null);
+
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const data = await adminService.getDashboardMetrics();
       setM(data);
+      setLastTick(Date.now());
     } catch (e: any) {
       console.error("[AdminDashboardPage] getDashboardMetrics failed", e);
       setError(e?.message || "Failed to load dashboard metrics.");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     load();
   }, []);
+
+  // Live wiring: poll the gateway (or simulated telemetry) every 10s.
+  useEffect(() => {
+    if (!live) return;
+    const id = window.setInterval(() => load(true), 10_000);
+    return () => clearInterval(id);
+  }, [live]);
 
   if (loading && !m) {
     return <div className="text-sm text-muted-foreground p-6">Loading executive dashboard…</div>;
@@ -39,7 +50,7 @@ export default function AdminDashboardPage() {
           title="Executive Dashboard"
           description="Live health, cost, and usage across the ODE AI Gateway."
           actions={
-            <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>
+            <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
               <RefreshCw className="w-4 h-4 mr-1" /> Retry
             </Button>
           }
@@ -71,9 +82,19 @@ export default function AdminDashboardPage() {
         title="Executive Dashboard"
         description="Live health, cost, and usage across the ODE AI Gateway and every AI-powered application."
         actions={
-          <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>
-            <RefreshCw className="w-4 h-4 mr-1" /> Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground">
+              <Radio className={`w-3 h-3 ${live ? "text-emerald-500 animate-pulse" : "text-muted-foreground"}`} />
+              {m.source === "gateway" ? "live gateway" : m.source === "offline" ? "gateway offline" : "simulated telemetry"}
+              {lastTick && <span>· {new Date(lastTick).toLocaleTimeString()}</span>}
+            </span>
+            <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => setLive((v) => !v)}>
+              {live ? "Pause live" : "Resume live"}
+            </Button>
+            <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
+              <RefreshCw className="w-4 h-4 mr-1" /> Refresh
+            </Button>
+          </div>
         }
       />
 
@@ -94,6 +115,12 @@ export default function AdminDashboardPage() {
           tone={m.errorRatePct > 1 ? "warn" : "good"}
         />
         <StatTile label="Monthly Requests" value={m.monthlyRequests.toLocaleString()} />
+        <StatTile label="Queue Depth" value={m.queueDepth ?? "—"} tone={(m.queueDepth ?? 0) > 25 ? "warn" : "good"} />
+        <StatTile label="Workers" value={m.workers ?? "—"} />
+        <StatTile
+          label="Uptime"
+          value={m.uptimeSeconds != null ? `${Math.floor(m.uptimeSeconds / 3600)}h` : "—"}
+        />
       </div>
 
       <LiveMetricsPanel />

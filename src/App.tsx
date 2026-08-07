@@ -8,6 +8,7 @@ import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
+import ApiKeysPage from "./pages/ApiKeysPage";
 import DipaPage from "./pages/DipaPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
@@ -82,6 +83,7 @@ const App = () => (
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/saved-runs" element={<SavedRunsPage />} />
             <Route path="/developer" element={<DeveloperPage />} />
+            <Route path="/api-keys" element={<ApiKeysPage />} />
             <Route path="/dipa" element={<DipaPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
