@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MessageSquarePlus, History, Settings as SettingsIcon, Key, Columns3, BookMarked } from "lucide-react";
+import { MessageSquarePlus, History, Settings as SettingsIcon, Key, KeyRound, Columns3, BookMarked } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DipaIcon } from "@/components/DipaIcon";
 import { getCurrentUser, logout } from "@/services/authFrontendService";
@@ -122,6 +122,10 @@ export default function HomePage() {
               <Button variant="outline" onClick={() => navigate("/developer")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <Key className="w-6 h-6 text-primary" />
                 <span className="text-sm">Dipa AI API</span>
+              </Button>
+              <Button variant="outline" onClick={() => navigate("/api-keys")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
+                <KeyRound className="w-6 h-6 text-primary" />
+                <span className="text-sm">API Keys</span>
               </Button>
               <Button variant="outline" onClick={() => navigate("/compare")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <Columns3 className="w-6 h-6 text-primary" />
