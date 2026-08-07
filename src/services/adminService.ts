@@ -2,6 +2,8 @@
 // All methods return mock data today. Swap the bodies with real Dipa AI Gateway
 // calls without changing shapes or call sites.
 
+import { gatewayApi, isGatewayConfigured } from "./gatewayClient";
+
 export type HealthStatus = "healthy" | "degraded" | "down" | "unknown";
 export type ProviderId = "openai" | "anthropic" | "google" | "lovable";
 
@@ -126,12 +128,65 @@ export interface DashboardMetrics {
   alerts: AlertEntry[];
   componentUsage: { component: string; requests: number }[];
   requestsTimeline: { t: string; requests: number }[];
+  queueDepth?: number;
+  workers?: number;
+  uptimeSeconds?: number;
+  /** Where the numbers came from: live gateway, simulated fallback, or gateway offline. */
+  source?: "gateway" | "simulated" | "offline";
+  fetchedAt?: number;
 }
 
 // ─── Mock data ─────────────────────────────────────────
 
 const now = () => new Date().toISOString();
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
+
+function normalizeHealth(s?: string): HealthStatus {
+  const v = (s || "").toLowerCase();
+  if (["healthy", "ok", "up", "pass"].includes(v)) return "healthy";
+  if (["degraded", "warning", "warn"].includes(v)) return "degraded";
+  if (["down", "critical", "fail", "error"].includes(v)) return "down";
+  return "unknown";
+}
+
+function simulatedDashboard(): DashboardMetrics {
+  const rpm = 120 + Math.round(Math.random() * 60);
+  return {
+    health: "healthy",
+    gatewayStatus: "healthy",
+    activeProviders: 3,
+    activeModels: 8,
+    requestsPerMin: rpm,
+    totalRequests24h: 184_231,
+    avgResponseMs: 560 + Math.round(Math.random() * 140),
+    activeSessions: 1_284,
+    dailyRequests: 184_231,
+    monthlyRequests: 4_812_004,
+    tokensToday: 12_401_882,
+    estimatedCostUSD: 348.12,
+    errorRatePct: +(Math.random() * 0.9).toFixed(2),
+    alerts: [
+      { id: "a1", severity: "warning", title: "OpenAI rate limit approaching", detail: "80% of RPM budget consumed for gpt-4o.", createdAt: hoursAgo(1) },
+      { id: "a2", severity: "info", title: "New model rolled out", detail: "google/gemini-3-flash-preview reached 100% rollout.", createdAt: hoursAgo(6) },
+    ],
+    componentUsage: [
+      { component: "Dipa", requests: 128_402 },
+      { component: "Amineva Docs", requests: 24_112 },
+      { component: "Amineva Sheets", requests: 12_004 },
+      { component: "Amineva Slides", requests: 9_882 },
+      { component: "AGCollect", requests: 9_831 },
+    ],
+    requestsTimeline: Array.from({ length: 24 }, (_, i) => ({
+      t: `${23 - i}h`,
+      requests: Math.round(5000 + Math.random() * 4000),
+    })).reverse(),
+    queueDepth: Math.round(rpm / 30),
+    workers: 12,
+    uptimeSeconds: 86_400 * 4,
+    source: "simulated",
+    fetchedAt: Date.now(),
+  };
+}
 
 export const adminService = {
   /**
