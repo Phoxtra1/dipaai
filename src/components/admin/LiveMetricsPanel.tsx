@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Section, StatusPill } from "./AdminPrimitives";
 import { Wifi, WifiOff } from "lucide-react";
 
@@ -23,14 +23,14 @@ type Tick = {
   rps: number;
 };
 
-const WS_URL = (import.meta as any).env?.VITE_DIPA_METRICS_WS as string | undefined;
+import { getGatewayConfig, openMetricsSocket } from "@/services/gatewayClient";
+
 const MAX_POINTS = 40;
 
 export function LiveMetricsPanel() {
   const [connected, setConnected] = useState(false);
   const [source, setSource] = useState<"websocket" | "simulated">("simulated");
   const [ticks, setTicks] = useState<Tick[]>([]);
-  const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
     let sim: number | undefined;
@@ -52,26 +52,22 @@ export function LiveMetricsPanel() {
       }, 1500);
     };
 
-    if (WS_URL) {
-      try {
-        const ws = new WebSocket(WS_URL);
-        wsRef.current = ws;
-        ws.onopen = () => { setSource("websocket"); setConnected(true); };
-        ws.onmessage = (ev) => {
-          try { push(JSON.parse(ev.data) as Tick); } catch { /* ignore */ }
-        };
-        ws.onerror = () => { setConnected(false); startSimulator(); };
-        ws.onclose = () => { setConnected(false); if (!sim) startSimulator(); };
-      } catch {
-        startSimulator();
-      }
-    } else {
-      startSimulator();
-    }
+    const close = openMetricsSocket(
+      (tick) => push(tick as Tick),
+      (status) => {
+        if (status === "open") { setSource("websocket"); setConnected(true); }
+        if (status === "closed" || status === "error") {
+          setConnected(false);
+          if (!sim) startSimulator();
+        }
+      },
+    );
+
+    if (!close) startSimulator();
 
     return () => {
       if (sim) clearInterval(sim);
-      wsRef.current?.close();
+      close?.();
     };
   }, []);
 
@@ -117,7 +113,7 @@ export function LiveMetricsPanel() {
         ))}
       </div>
       <div className="text-[10px] text-muted-foreground mt-2">
-        Streaming live · updates every ~1.5s · set <code>VITE_DIPA_METRICS_WS</code> to point at the Python gateway.
+        Streaming live · updates every ~1.5s · set <code>VITE_DIPA_GATEWAY_WS</code> to point at the Python gateway.
       </div>
     </Section>
   );
