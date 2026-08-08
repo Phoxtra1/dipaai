@@ -182,9 +182,9 @@ export default function AdminDashboardPage() {
             ) : (
               <div className="flex items-end gap-1 h-40">
                 {timeline.map((p, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                  <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-1">
                     <div
-                      className="w-full bg-primary/70 rounded-t"
+                      className="w-full bg-primary/70 rounded-t min-h-[2px]"
                       style={{ height: peak > 0 ? `${(p.requests / peak) * 100}%` : "0%" }}
                       title={`${p.t}: ${p.requests.toLocaleString()}`}
                     />
