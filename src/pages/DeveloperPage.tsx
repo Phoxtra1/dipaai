@@ -37,7 +37,7 @@ type Msg = { role: "user" | "assistant"; content: string; meta?: TurnMeta };
 const DEFAULT_SYSTEM =
   "You are Dipa, Amineva's flagship reasoning model. Be concise, accurate, and helpful.";
 
-// Rough per-1k token pricing (Ode branded tiers). Update once billing is live.
+// Rough per-1k token pricing (Di branded tiers). Update once billing is live.
 const PRICING: Record<string, { in: number; out: number }> = {
   "di-v3.0-agent": { in: 0.01, out: 0.03 },
   "di-v2.0":      { in: 0.003, out: 0.009 },

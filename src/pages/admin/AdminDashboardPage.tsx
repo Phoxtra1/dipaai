@@ -68,7 +68,7 @@ export default function AdminDashboardPage() {
       <div className="p-6">
         <PageHeader
           title="Executive Dashboard"
-          description="Live health, cost, and usage across the ODE AI Gateway."
+          description="Live health, cost, and usage across the Dipa AI Gateway."
           actions={
             <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
               <RefreshCw className="w-4 h-4 mr-1" /> Retry
