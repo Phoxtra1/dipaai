@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Plus, Copy, Trash2, ShieldOff, Sliders, Check, KeyRound, RefreshCw,
+  Eye, RotateCw, ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  listKeys, createKey, revokeKey, deleteKey, revealLocalSecret,
-  type DipaApiKey, type KeySource,
+  listKeys, createKey, revokeKey, deleteKey, revealSecretOnce, canReveal,
+  rotateKey, KEY_ENVS,
+  type DipaApiKey, type KeySource, type KeyEnv,
 } from "@/services/dipaKeyService";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import {
   AVAILABLE_MODELS, getKeyConfig, setKeyConfig, deleteKeyConfig,
   getUsage, getMonthlySpend, seedDemoUsage,
@@ -30,7 +35,9 @@ export default function ApiKeysPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
+  const [newEnv, setNewEnv] = useState<KeyEnv>("development");
   const [freshSecret, setFreshSecret] = useState<string | null>(null);
+  const [secretTitle, setSecretTitle] = useState("Save your key");
 
   const [configId, setConfigId] = useState<string | null>(null);
   const [draft, setDraft] = useState<KeyConfig | null>(null);
@@ -62,7 +69,8 @@ export default function ApiKeysPage() {
   const handleCreate = async () => {
     setCreating(true);
     try {
-      const { key, secret } = await createKey(newName);
+      const { key, secret } = await createKey(newName, newEnv);
+      setSecretTitle("Save your key");
       setFreshSecret(secret);
       setNewName("");
       setKeys((prev) => [key, ...prev]);
@@ -151,7 +159,7 @@ export default function ApiKeysPage() {
               {keys.map((k) => {
                 const cfg = getKeyConfig(k.id);
                 const spend = getMonthlySpend(k.id);
-                const secret = revealLocalSecret(k.id);
+                const revealable = canReveal(k.id) && k.status === "active";
                 return (
                   <li key={k.id} className="px-4 py-3 flex flex-wrap items-center gap-3">
                     <div className="min-w-[180px]">
@@ -162,6 +170,15 @@ export default function ApiKeysPage() {
                         )}
                       </div>
                       <div className="text-[11px] text-muted-foreground font-mono">{k.masked_key}</div>
+                      <span className={`inline-flex items-center gap-1 mt-1 text-[10px] px-1.5 py-0.5 rounded-full ${
+                        k.env === "production"
+                          ? "bg-destructive/10 text-destructive"
+                          : k.env === "staging"
+                            ? "bg-amber-500/10 text-amber-600"
+                            : "bg-muted text-muted-foreground"
+                      }`}>
+                        <ShieldCheck className="w-3 h-3" /> {k.env ?? "development"}
+                      </span>
                     </div>
                     <div className="text-[11px] text-muted-foreground">
                       created {new Date(k.created_at).toLocaleDateString()}
@@ -178,11 +195,37 @@ export default function ApiKeysPage() {
                       {cfg.modelWhitelist.length ? `${cfg.modelWhitelist.length} models` : "all models"}
                     </div>
                     <div className="ml-auto flex items-center gap-1">
-                      {secret && (
-                        <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => copy(secret)}>
-                          <Copy className="w-3.5 h-3.5" />
+                      {revealable ? (
+                        <Button
+                          size="sm" variant="ghost" className="rounded-lg" title="Reveal once"
+                          onClick={() => {
+                            const secret = revealSecretOnce(k.id);
+                            if (!secret) return toast.error("Secret is no longer retrievable");
+                            setSecretTitle("Your key — shown once");
+                            setFreshSecret(secret);
+                            setCreateOpen(true);
+                            setKeys((p) => p.map((x) => (x.id === k.id ? { ...x, revealed: true } : x)));
+                          }}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
                         </Button>
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground px-1">revealed</span>
                       )}
+                      <Button
+                        size="sm" variant="ghost" className="rounded-lg" title="Rotate secret"
+                        onClick={async () => {
+                          const res = await rotateKey(k.id);
+                          if (!res) return toast.error("Could not rotate key");
+                          setKeys((p) => p.map((x) => (x.id === k.id ? res.key : x)));
+                          setSecretTitle("Rotated key — shown once");
+                          setFreshSecret(res.secret);
+                          setCreateOpen(true);
+                          toast.success("Key rotated — previous secret is now invalid");
+                        }}
+                      >
+                        <RotateCw className="w-3.5 h-3.5" />
+                      </Button>
                       <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => openConfig(k.id)}>
                         <Sliders className="w-3.5 h-3.5" />
                       </Button>
@@ -252,10 +295,10 @@ export default function ApiKeysPage() {
       <Dialog open={createOpen} onOpenChange={(o) => { setCreateOpen(o); if (!o) setFreshSecret(null); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{freshSecret ? "Save your key" : "Create Dipa API key"}</DialogTitle>
+            <DialogTitle>{freshSecret ? secretTitle : "Create Dipa API key"}</DialogTitle>
             <DialogDescription>
               {freshSecret
-                ? "This secret is shown once. Store it somewhere safe."
+                ? "This secret is shown once and cannot be retrieved again. Store it somewhere safe — rotate the key if you lose it."
                 : "Name this key so you can recognise it in usage and logs."}
             </DialogDescription>
           </DialogHeader>
@@ -282,6 +325,22 @@ export default function ApiKeysPage() {
                   placeholder="Production · Adesua"
                   className="mt-1.5 rounded-lg"
                 />
+              </div>
+              <div>
+                <Label className="text-xs">Environment scope</Label>
+                <Select value={newEnv} onValueChange={(v) => setNewEnv(v as KeyEnv)}>
+                  <SelectTrigger className="mt-1.5 rounded-lg h-9 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {KEY_ENVS.map((e) => (
+                      <SelectItem key={e} value={e} className="text-sm capitalize">{e}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Scoped keys only authenticate against their own environment on the Dipa AI Gateway.
+                </p>
               </div>
               <DialogFooter>
                 <Button variant="outline" className="rounded-lg" onClick={() => setCreateOpen(false)}>Cancel</Button>
