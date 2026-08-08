@@ -39,7 +39,7 @@ export function grantAdminAccess() {
 }
 
 export function revokeAdminAccess() {
-  localStorage.removeItem(ENABLED_KEY);
+  localStorage.setItem(ENABLED_KEY, "0");
 }
 
 export function hasAdminAccess(): boolean {
