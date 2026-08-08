@@ -13,17 +13,17 @@ export const AVAILABLE_MODELS = [
   "di-v3.0-agent",
 ] as const;
 
-export type OdeModel = (typeof AVAILABLE_MODELS)[number];
+export type DiModel = (typeof AVAILABLE_MODELS)[number];
 
 export interface KeyConfig {
   monthlyBudgetCredits: number; // 0 = unlimited
-  modelWhitelist: OdeModel[]; // empty = all allowed
+  modelWhitelist: DiModel[]; // empty = all allowed
   rateLimitPerMin: number; // 0 = unlimited
 }
 
 export interface UsageRecord {
   keyId: string;
-  model: OdeModel;
+  model: DiModel;
   requests: number;
   tokens: number;
   credits: number;
@@ -89,7 +89,7 @@ function currentMonth() {
 
 export function recordUsage(
   keyId: string,
-  model: OdeModel,
+  model: DiModel,
   tokens: number,
   credits: number,
 ) {
@@ -124,7 +124,7 @@ export interface EnforceResult {
   reason?: string;
 }
 
-export function enforceRequest(keyId: string, model: OdeModel): EnforceResult {
+export function enforceRequest(keyId: string, model: DiModel): EnforceResult {
   const cfg = getKeyConfig(keyId);
 
   // Whitelist
@@ -164,7 +164,7 @@ export function enforceRequest(keyId: string, model: OdeModel): EnforceResult {
 // ─── Demo seeder (only if empty, for a live dashboard preview) ─
 export function seedDemoUsage(keyIds: string[]) {
   if (readUsage().length > 0 || keyIds.length === 0) return;
-  const models: OdeModel[] = [...AVAILABLE_MODELS];
+  const models: DiModel[] = [...AVAILABLE_MODELS];
   const month = currentMonth();
   const seed: UsageRecord[] = [];
   keyIds.forEach((keyId, i) => {

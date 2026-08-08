@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Section, StatusPill } from "./AdminPrimitives";
 import { Wifi, WifiOff } from "lucide-react";
 
@@ -27,15 +27,23 @@ import { openMetricsSocket } from "@/services/gatewayClient";
 
 const MAX_POINTS = 40;
 
-export function LiveMetricsPanel() {
+export function LiveMetricsPanel({ onSample }: { onSample?: (t: Tick) => void } = {}) {
   const [connected, setConnected] = useState(false);
   const [source, setSource] = useState<"websocket" | "simulated">("simulated");
   const [ticks, setTicks] = useState<Tick[]>([]);
+  const onSampleRef = useRef(onSample);
+  onSampleRef.current = onSample;
 
   useEffect(() => {
     let sim: number | undefined;
 
-    const push = (t: Tick) => setTicks((prev) => [...prev.slice(-(MAX_POINTS - 1)), t]);
+    const push = (t: Tick) => {
+      setTicks((prev) => [...prev.slice(-(MAX_POINTS - 1)), t]);
+      onSampleRef.current?.({
+        ...t,
+        gatewayStatus: t.gatewayHealth === "critical" ? "down" : t.gatewayHealth,
+      } as Tick);
+    };
 
     const startSimulator = () => {
       setSource("simulated");

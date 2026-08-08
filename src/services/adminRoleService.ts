@@ -23,7 +23,7 @@ const ROLE_KEY = "dipa_admin_role";
 const ENABLED_KEY = "dipa_admin_enabled";
 
 export function getCurrentAdminRole(): AdminRole | null {
-  if (localStorage.getItem(ENABLED_KEY) !== "1") return null;
+  if (localStorage.getItem(ENABLED_KEY) === "0") return null;
   const stored = localStorage.getItem(ROLE_KEY) as AdminRole | null;
   return stored ?? "super_admin";
 }
@@ -39,7 +39,7 @@ export function grantAdminAccess() {
 }
 
 export function revokeAdminAccess() {
-  localStorage.removeItem(ENABLED_KEY);
+  localStorage.setItem(ENABLED_KEY, "0");
 }
 
 export function hasAdminAccess(): boolean {

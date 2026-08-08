@@ -21,7 +21,7 @@ export default function GatewayPage() {
   return (
     <>
       <PageHeader
-        title="ODE AI Gateway"
+        title="Dipa AI Gateway"
         description="Central request router and orchestration layer for every AI-powered application."
         actions={
           <>

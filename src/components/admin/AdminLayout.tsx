@@ -1,26 +1,21 @@
-import { Outlet, useNavigate, Navigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import { AdminSidebar } from "./AdminSidebar";
 import { Button } from "@/components/ui/button";
 import { Home, LogOut } from "lucide-react";
 import {
-  ADMIN_ROLES, getCurrentAdminRole, hasAdminAccess, revokeAdminAccess,
+  ADMIN_ROLES, getCurrentAdminRole, revokeAdminAccess,
   setCurrentAdminRole, type AdminRole,
 } from "@/services/adminRoleService";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 
+/**
+ * Single admin workspace shell. Every /admin/* route renders inside this
+ * layout, so the sidebar navigation stays mounted across sections.
+ */
 export function AdminLayout() {
   const navigate = useNavigate();
-  // TEMP
-// if (!hasAdminAccess()) ...
-
-return (
-    <div>
-        ADMIN LAYOUT LOADED
-        <Outlet />
-    </div>
-);
   const role = getCurrentAdminRole() as AdminRole;
 
   return (
@@ -28,7 +23,7 @@ return (
       <AdminSidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-14 border-b border-border bg-card/60 backdrop-blur flex items-center justify-between px-6 sticky top-0 z-10">
-          <div className="text-sm text-muted-foreground">Admin Console</div>
+          <div className="text-sm text-muted-foreground">Dipa AI Admin Console</div>
           <div className="flex items-center gap-2">
             <div className="text-xs text-muted-foreground hidden md:inline">Viewing as</div>
             <Select

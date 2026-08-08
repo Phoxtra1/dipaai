@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 import { adminService, type DashboardMetrics } from "@/services/adminService";
 import { PageHeader, StatTile, Section, StatusPill } from "@/components/admin/AdminPrimitives";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, AlertTriangle, Radio } from "lucide-react";
+import { RefreshCw, AlertTriangle, Radio, Download, FileText } from "lucide-react";
 import { LiveMetricsPanel } from "@/components/admin/LiveMetricsPanel";
+import { AlertRulesPanel } from "@/components/admin/AlertRulesPanel";
+import { evaluateAlerts } from "@/services/alertRulesService";
+import { exportMetricsCsv, exportMetricsPdf } from "@/lib/exportMetrics";
+import { toast } from "sonner";
 
 export default function AdminDashboardPage() {
   const [m, setM] = useState<DashboardMetrics | null>(null);
@@ -12,6 +16,7 @@ export default function AdminDashboardPage() {
 
   const [live, setLive] = useState(true);
   const [lastTick, setLastTick] = useState<number | null>(null);
+  const [alertTick, setAlertTick] = useState(0);
 
   const load = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -20,6 +25,20 @@ export default function AdminDashboardPage() {
       const data = await adminService.getDashboardMetrics();
       setM(data);
       setLastTick(Date.now());
+
+      // Real-time alerting: evaluate admin-configured rules on every tick.
+      const fired = evaluateAlerts({
+        errorRatePct: data.errorRatePct,
+        queueDepth: data.queueDepth,
+        workers: data.workers,
+        gatewayStatus: data.gatewayStatus,
+      });
+      if (fired.length) {
+        setAlertTick((t) => t + 1);
+        for (const a of fired) {
+          toast[a.severity === "critical" ? "error" : "warning"](a.title, { description: a.detail });
+        }
+      }
     } catch (e: any) {
       console.error("[AdminDashboardPage] getDashboardMetrics failed", e);
       setError(e?.message || "Failed to load dashboard metrics.");
@@ -31,6 +50,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     load();
   }, []);
+
 
   // Live wiring: poll the gateway (or simulated telemetry) every 10s.
   useEffect(() => {
@@ -48,7 +68,7 @@ export default function AdminDashboardPage() {
       <div className="p-6">
         <PageHeader
           title="Executive Dashboard"
-          description="Live health, cost, and usage across the ODE AI Gateway."
+          description="Live health, cost, and usage across the Dipa AI Gateway."
           actions={
             <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
               <RefreshCw className="w-4 h-4 mr-1" /> Retry
@@ -80,7 +100,7 @@ export default function AdminDashboardPage() {
     <>
       <PageHeader
         title="Executive Dashboard"
-        description="Live health, cost, and usage across the ODE AI Gateway and every AI-powered application."
+        description="Live health, cost, and usage across the Dipa AI Gateway and every AI-powered application."
         actions={
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground">
@@ -91,6 +111,21 @@ export default function AdminDashboardPage() {
             <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => setLive((v) => !v)}>
               {live ? "Pause live" : "Resume live"}
             </Button>
+            <Button
+              size="sm" variant="outline" className="rounded-lg"
+              onClick={() => { exportMetricsCsv(m); toast.success("CSV export downloaded"); }}
+            >
+              <Download className="w-4 h-4 mr-1" /> CSV
+            </Button>
+            <Button
+              size="sm" variant="outline" className="rounded-lg"
+              onClick={() => {
+                const ok = exportMetricsPdf(m);
+                if (!ok) toast.error("Allow pop-ups to export the PDF report");
+              }}
+            >
+              <FileText className="w-4 h-4 mr-1" /> PDF
+            </Button>
             <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
               <RefreshCw className="w-4 h-4 mr-1" /> Refresh
             </Button>
@@ -99,7 +134,8 @@ export default function AdminDashboardPage() {
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <StatTile label="ODE AI Health" value={<StatusPill status={m.health} />} />
+        <StatTile label="Dipa AI Health" value={<StatusPill status={m.health} />} />
+
         <StatTile label="Gateway" value={<StatusPill status={m.gatewayStatus} />} />
         <StatTile label="Active Providers" value={m.activeProviders} />
         <StatTile label="Active Models" value={m.activeModels} />
@@ -123,7 +159,18 @@ export default function AdminDashboardPage() {
         />
       </div>
 
-      <LiveMetricsPanel />
+      <LiveMetricsPanel onSample={(s) => {
+        const fired = evaluateAlerts(s);
+        if (fired.length) {
+          setAlertTick((t) => t + 1);
+          for (const a of fired) {
+            toast[a.severity === "critical" ? "error" : "warning"](a.title, { description: a.detail });
+          }
+        }
+      }} />
+
+      <AlertRulesPanel refreshKey={alertTick} />
+
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
@@ -135,9 +182,9 @@ export default function AdminDashboardPage() {
             ) : (
               <div className="flex items-end gap-1 h-40">
                 {timeline.map((p, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                  <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-1">
                     <div
-                      className="w-full bg-primary/70 rounded-t"
+                      className="w-full bg-primary/70 rounded-t min-h-[2px]"
                       style={{ height: peak > 0 ? `${(p.requests / peak) * 100}%` : "0%" }}
                       title={`${p.t}: ${p.requests.toLocaleString()}`}
                     />
