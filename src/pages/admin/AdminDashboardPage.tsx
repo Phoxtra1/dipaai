@@ -100,7 +100,7 @@ export default function AdminDashboardPage() {
     <>
       <PageHeader
         title="Executive Dashboard"
-        description="Live health, cost, and usage across the ODE AI Gateway and every AI-powered application."
+        description="Live health, cost, and usage across the Dipa AI Gateway and every AI-powered application."
         actions={
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground">
@@ -111,6 +111,21 @@ export default function AdminDashboardPage() {
             <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => setLive((v) => !v)}>
               {live ? "Pause live" : "Resume live"}
             </Button>
+            <Button
+              size="sm" variant="outline" className="rounded-lg"
+              onClick={() => { exportMetricsCsv(m); toast.success("CSV export downloaded"); }}
+            >
+              <Download className="w-4 h-4 mr-1" /> CSV
+            </Button>
+            <Button
+              size="sm" variant="outline" className="rounded-lg"
+              onClick={() => {
+                const ok = exportMetricsPdf(m);
+                if (!ok) toast.error("Allow pop-ups to export the PDF report");
+              }}
+            >
+              <FileText className="w-4 h-4 mr-1" /> PDF
+            </Button>
             <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
               <RefreshCw className="w-4 h-4 mr-1" /> Refresh
             </Button>
@@ -119,7 +134,8 @@ export default function AdminDashboardPage() {
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <StatTile label="ODE AI Health" value={<StatusPill status={m.health} />} />
+        <StatTile label="Dipa AI Health" value={<StatusPill status={m.health} />} />
+
         <StatTile label="Gateway" value={<StatusPill status={m.gatewayStatus} />} />
         <StatTile label="Active Providers" value={m.activeProviders} />
         <StatTile label="Active Models" value={m.activeModels} />
