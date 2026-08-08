@@ -14,7 +14,7 @@ const BUSINESS_DOC_KEYWORDS = [
   "business overview", "funding requirements", "financial projections",
 ];
 
-const CODE_KEYWORDS = [
+const CDI_KEYWORDS = [
   "```", "function ", "const ", "import ", "export ", "class ",
   "def ", "return ", "console.log", "print(", "async ", "await ",
   "<div", "</div>", "interface ", "type ",
@@ -29,7 +29,7 @@ function detectBusinessDocMode(msg: ChatMessage): boolean {
 function detectCodingMode(msg: ChatMessage): boolean {
   if (msg.role !== "assistant") return false;
   const content = msg.content;
-  const matchCount = CODE_KEYWORDS.filter((kw) => content.includes(kw)).length;
+  const matchCount = CDI_KEYWORDS.filter((kw) => content.includes(kw)).length;
   return matchCount >= 2;
 }
 

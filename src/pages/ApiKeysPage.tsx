@@ -18,7 +18,7 @@ import {
 import {
   AVAILABLE_MODELS, getKeyConfig, setKeyConfig, deleteKeyConfig,
   getUsage, getMonthlySpend, seedDemoUsage,
-  type KeyConfig, type OdeModel,
+  type KeyConfig, type DiModel,
 } from "@/services/apiKeyConfigService";
 
 export default function ApiKeysPage() {
@@ -91,7 +91,7 @@ export default function ApiKeysPage() {
     setConfigId(null);
   };
 
-  const toggleModel = (m: OdeModel) => {
+  const toggleModel = (m: DiModel) => {
     if (!draft) return;
     const has = draft.modelWhitelist.includes(m);
     setDraft({
