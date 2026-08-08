@@ -159,7 +159,18 @@ export default function AdminDashboardPage() {
         />
       </div>
 
-      <LiveMetricsPanel />
+      <LiveMetricsPanel onSample={(s) => {
+        const fired = evaluateAlerts(s);
+        if (fired.length) {
+          setAlertTick((t) => t + 1);
+          for (const a of fired) {
+            toast[a.severity === "critical" ? "error" : "warning"](a.title, { description: a.detail });
+          }
+        }
+      }} />
+
+      <AlertRulesPanel refreshKey={alertTick} />
+
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
