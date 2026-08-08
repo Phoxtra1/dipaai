@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 import { adminService, type DashboardMetrics } from "@/services/adminService";
 import { PageHeader, StatTile, Section, StatusPill } from "@/components/admin/AdminPrimitives";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, AlertTriangle, Radio } from "lucide-react";
+import { RefreshCw, AlertTriangle, Radio, Download, FileText } from "lucide-react";
 import { LiveMetricsPanel } from "@/components/admin/LiveMetricsPanel";
+import { AlertRulesPanel } from "@/components/admin/AlertRulesPanel";
+import { evaluateAlerts } from "@/services/alertRulesService";
+import { exportMetricsCsv, exportMetricsPdf } from "@/lib/exportMetrics";
+import { toast } from "sonner";
 
 export default function AdminDashboardPage() {
   const [m, setM] = useState<DashboardMetrics | null>(null);
@@ -12,6 +16,7 @@ export default function AdminDashboardPage() {
 
   const [live, setLive] = useState(true);
   const [lastTick, setLastTick] = useState<number | null>(null);
+  const [alertTick, setAlertTick] = useState(0);
 
   const load = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -20,6 +25,20 @@ export default function AdminDashboardPage() {
       const data = await adminService.getDashboardMetrics();
       setM(data);
       setLastTick(Date.now());
+
+      // Real-time alerting: evaluate admin-configured rules on every tick.
+      const fired = evaluateAlerts({
+        errorRatePct: data.errorRatePct,
+        queueDepth: data.queueDepth,
+        workers: data.workers,
+        gatewayStatus: data.gatewayStatus,
+      });
+      if (fired.length) {
+        setAlertTick((t) => t + 1);
+        for (const a of fired) {
+          toast[a.severity === "critical" ? "error" : "warning"](a.title, { description: a.detail });
+        }
+      }
     } catch (e: any) {
       console.error("[AdminDashboardPage] getDashboardMetrics failed", e);
       setError(e?.message || "Failed to load dashboard metrics.");
@@ -31,6 +50,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     load();
   }, []);
+
 
   // Live wiring: poll the gateway (or simulated telemetry) every 10s.
   useEffect(() => {
