@@ -1,8 +1,9 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { setupServiceWorker } from "./serviceWorker";
 
-setupServiceWorker();
+const root = document.getElementById("root");
 
-createRoot(document.getElementById("root")!).render(<App />);
+if (root) {
+  createRoot(root).render(<App />);
+}
