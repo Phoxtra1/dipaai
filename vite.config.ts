@@ -17,9 +17,14 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
+      // Registration is handled manually in src/serviceWorker.ts so preview
+      // and dev origins never get a stale precached shell serving deep links.
+      injectRegister: false,
+      devOptions: { enabled: false },
       includeAssets: ["favicon.ico", "dipa-192.png", "dipa-icon.png"],
       workbox: {
-        navigateFallbackDenylist: [/^\/~oauth/],
+        navigateFallback: "index.html",
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/api\//],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
