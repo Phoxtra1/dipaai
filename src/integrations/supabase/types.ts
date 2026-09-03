@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          created_at: string
+          env: string
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          masked_key: string
+          model_whitelist: string[]
+          monthly_budget_credits: number
+          name: string
+          rate_limit_per_min: number
+          revoked_at: string | null
+          rotated_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          env?: string
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          masked_key: string
+          model_whitelist?: string[]
+          monthly_budget_credits?: number
+          name?: string
+          rate_limit_per_min?: number
+          revoked_at?: string | null
+          rotated_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          env?: string
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          masked_key?: string
+          model_whitelist?: string[]
+          monthly_budget_credits?: number
+          name?: string
+          rate_limit_per_min?: number
+          revoked_at?: string | null
+          rotated_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       live_stream_requests: {
         Row: {
           ai_review_notes: string | null
@@ -112,6 +169,113 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      request_logs: {
+        Row: {
+          api_key_id: string | null
+          created_at: string
+          id: string
+          model: string
+          request_payload: Json | null
+          response_payload: Json | null
+          usage_event_id: string | null
+          user_id: string
+        }
+        Insert: {
+          api_key_id?: string | null
+          created_at?: string
+          id?: string
+          model: string
+          request_payload?: Json | null
+          response_payload?: Json | null
+          usage_event_id?: string | null
+          user_id: string
+        }
+        Update: {
+          api_key_id?: string | null
+          created_at?: string
+          id?: string
+          model?: string
+          request_payload?: Json | null
+          response_payload?: Json | null
+          usage_event_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_logs_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "request_logs_usage_event_id_fkey"
+            columns: ["usage_event_id"]
+            isOneToOne: false
+            referencedRelation: "usage_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usage_events: {
+        Row: {
+          api_key_id: string | null
+          completion_tokens: number
+          created_at: string
+          credits: number
+          error_message: string | null
+          id: string
+          latency_ms: number | null
+          model: string
+          prompt_tokens: number
+          status_code: number
+          streamed: boolean
+          tier: string | null
+          total_tokens: number
+          user_id: string
+        }
+        Insert: {
+          api_key_id?: string | null
+          completion_tokens?: number
+          created_at?: string
+          credits?: number
+          error_message?: string | null
+          id?: string
+          latency_ms?: number | null
+          model: string
+          prompt_tokens?: number
+          status_code?: number
+          streamed?: boolean
+          tier?: string | null
+          total_tokens?: number
+          user_id: string
+        }
+        Update: {
+          api_key_id?: string | null
+          completion_tokens?: number
+          created_at?: string
+          credits?: number
+          error_message?: string | null
+          id?: string
+          latency_ms?: number | null
+          model?: string
+          prompt_tokens?: number
+          status_code?: number
+          streamed?: boolean
+          tier?: string | null
+          total_tokens?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_events_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
