@@ -42,7 +42,7 @@ export default function DipaChatAdminPage() {
               <Switch checked={memory} onCheckedChange={setMemory} />
             </div>
             <div className="flex items-center justify-between">
-              <div><Label>Safety policies</Label><div className="text-xs text-muted-foreground">Enable moderate-content check on all inputs.</div></div>
+              <div><Label>Safety policies</Label><div className="text-xs text-muted-foreground">Apply safety filtering on all inputs.</div></div>
               <Switch checked={safety} onCheckedChange={setSafety} />
             </div>
             <div>
