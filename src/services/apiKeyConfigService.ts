@@ -1,10 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // Dipa AI API — per-key configuration + usage tracking (frontend)
 // ─────────────────────────────────────────────────────────────
-// Stores per-key budget caps, model whitelists, and rate limits
-// in localStorage as a scaffold. When the Python backend
-// (`backend/`) is wired in, these values are read/written by
-// mirrored REST endpoints; the shape below is the contract.
+
+import { tables, COLLECTIONS, APPWRITE_DATABASE_ID, Query } from "@/integrations/appwrite/client";
 
 export const AVAILABLE_MODELS = [
   "di-v1.1",
@@ -16,9 +14,9 @@ export const AVAILABLE_MODELS = [
 export type DiModel = (typeof AVAILABLE_MODELS)[number];
 
 export interface KeyConfig {
-  monthlyBudgetCredits: number; // 0 = unlimited
-  modelWhitelist: DiModel[]; // empty = all allowed
-  rateLimitPerMin: number; // 0 = unlimited
+  monthlyBudgetCredits: number;
+  modelWhitelist: DiModel[];
+  rateLimitPerMin: number;
 }
 
 export interface UsageRecord {
@@ -30,10 +28,6 @@ export interface UsageRecord {
   month: string; // YYYY-MM
 }
 
-const CONFIG_KEY = "dipa_key_configs";
-const USAGE_KEY = "dipa_key_usage";
-const RATE_KEY = "dipa_rate_window";
-
 const DEFAULT_CONFIG: KeyConfig = {
   monthlyBudgetCredits: 0,
   modelWhitelist: [],
@@ -41,144 +35,85 @@ const DEFAULT_CONFIG: KeyConfig = {
 };
 
 // ─── Config ───────────────────────────────────────────────
-function readConfigs(): Record<string, KeyConfig> {
+
+export async function getKeyConfig(keyId: string): Promise<KeyConfig> {
   try {
-    return JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
+    const row = await tables.getRow(APPWRITE_DATABASE_ID, COLLECTIONS.apiKeys, keyId);
+    return {
+      monthlyBudgetCredits: Number(row.monthly_budget_credits) || 0,
+      modelWhitelist: (row.model_whitelist as DiModel[]) || [],
+      rateLimitPerMin: Number(row.rate_limit_per_min) || 0,
+    };
   } catch {
-    return {};
+    return { ...DEFAULT_CONFIG };
   }
 }
 
-function writeConfigs(all: Record<string, KeyConfig>) {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(all));
-}
-
-export function getKeyConfig(keyId: string): KeyConfig {
-  return { ...DEFAULT_CONFIG, ...(readConfigs()[keyId] || {}) };
-}
-
-export function setKeyConfig(keyId: string, cfg: KeyConfig) {
-  const all = readConfigs();
-  all[keyId] = cfg;
-  writeConfigs(all);
-}
-
-export function deleteKeyConfig(keyId: string) {
-  const all = readConfigs();
-  delete all[keyId];
-  writeConfigs(all);
+export async function setKeyConfig(keyId: string, cfg: KeyConfig): Promise<void> {
+  await tables.updateRow(APPWRITE_DATABASE_ID, COLLECTIONS.apiKeys, keyId, {
+    monthly_budget_credits: cfg.monthlyBudgetCredits,
+    model_whitelist: cfg.modelWhitelist,
+    rate_limit_per_min: cfg.rateLimitPerMin,
+  });
 }
 
 // ─── Usage ────────────────────────────────────────────────
-function readUsage(): UsageRecord[] {
+
+export function currentMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export async function getUsage(keyId?: string, month = currentMonth()): Promise<UsageRecord[]> {
   try {
-    return JSON.parse(localStorage.getItem(USAGE_KEY) || "[]");
+    // Start of month Date
+    const [yyyy, mm] = month.split('-');
+    const startOfMonth = new Date(parseInt(yyyy), parseInt(mm) - 1, 1).toISOString();
+    const endOfMonth = new Date(parseInt(yyyy), parseInt(mm), 0, 23, 59, 59, 999).toISOString();
+
+    const queries = [
+      Query.greaterThanEqual("created_at", startOfMonth),
+      Query.lessThanEqual("created_at", endOfMonth),
+      Query.limit(10000)
+    ];
+
+    if (keyId) {
+      queries.push(Query.equal("api_key_id", keyId));
+    }
+
+    const res = await tables.listRows(APPWRITE_DATABASE_ID, COLLECTIONS.usageEvents, queries);
+
+    // Grouping by model and keyId
+    const usageMap: Record<string, UsageRecord> = {};
+
+    for (const row of res.rows) {
+      const kId = row.api_key_id as string;
+      const model = row.model as DiModel;
+      const mapKey = `${kId}_${model}`;
+
+      if (!usageMap[mapKey]) {
+        usageMap[mapKey] = {
+          keyId: kId,
+          model,
+          requests: 0,
+          tokens: 0,
+          credits: 0,
+          month
+        };
+      }
+
+      usageMap[mapKey].requests += 1;
+      usageMap[mapKey].tokens += Number(row.total_tokens) || 0;
+      usageMap[mapKey].credits += Number(row.credits) || 0;
+    }
+
+    return Object.values(usageMap);
   } catch {
     return [];
   }
 }
 
-function writeUsage(all: UsageRecord[]) {
-  localStorage.setItem(USAGE_KEY, JSON.stringify(all));
-}
-
-function currentMonth() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-export function recordUsage(
-  keyId: string,
-  model: DiModel,
-  tokens: number,
-  credits: number,
-) {
-  const month = currentMonth();
-  const all = readUsage();
-  const idx = all.findIndex(
-    (r) => r.keyId === keyId && r.model === model && r.month === month,
-  );
-  if (idx >= 0) {
-    all[idx].requests += 1;
-    all[idx].tokens += tokens;
-    all[idx].credits += credits;
-  } else {
-    all.push({ keyId, model, requests: 1, tokens, credits, month });
-  }
-  writeUsage(all);
-}
-
-export function getUsage(keyId?: string, month = currentMonth()): UsageRecord[] {
-  return readUsage().filter(
-    (r) => r.month === month && (!keyId || r.keyId === keyId),
-  );
-}
-
-export function getMonthlySpend(keyId: string, month = currentMonth()): number {
-  return getUsage(keyId, month).reduce((s, r) => s + r.credits, 0);
-}
-
-// ─── Enforcement helpers ──────────────────────────────────
-export interface EnforceResult {
-  allowed: boolean;
-  reason?: string;
-}
-
-export function enforceRequest(keyId: string, model: DiModel): EnforceResult {
-  const cfg = getKeyConfig(keyId);
-
-  // Whitelist
-  if (cfg.modelWhitelist.length > 0 && !cfg.modelWhitelist.includes(model)) {
-    return { allowed: false, reason: `Model "${model}" is not whitelisted for this key.` };
-  }
-
-  // Budget
-  if (cfg.monthlyBudgetCredits > 0) {
-    const spent = getMonthlySpend(keyId);
-    if (spent >= cfg.monthlyBudgetCredits) {
-      return { allowed: false, reason: "Monthly budget cap reached for this key." };
-    }
-  }
-
-  // Rate limit — sliding 60s window
-  if (cfg.rateLimitPerMin > 0) {
-    const now = Date.now();
-    let windows: Record<string, number[]> = {};
-    try {
-      windows = JSON.parse(localStorage.getItem(RATE_KEY) || "{}");
-    } catch {
-      windows = {};
-    }
-    const arr = (windows[keyId] || []).filter((t) => now - t < 60_000);
-    if (arr.length >= cfg.rateLimitPerMin) {
-      return { allowed: false, reason: `Rate limit exceeded (${cfg.rateLimitPerMin}/min).` };
-    }
-    arr.push(now);
-    windows[keyId] = arr;
-    localStorage.setItem(RATE_KEY, JSON.stringify(windows));
-  }
-
-  return { allowed: true };
-}
-
-// ─── Demo seeder (only if empty, for a live dashboard preview) ─
-export function seedDemoUsage(keyIds: string[]) {
-  if (readUsage().length > 0 || keyIds.length === 0) return;
-  const models: DiModel[] = [...AVAILABLE_MODELS];
-  const month = currentMonth();
-  const seed: UsageRecord[] = [];
-  keyIds.forEach((keyId, i) => {
-    models.forEach((model, j) => {
-      const requests = 40 + ((i + 1) * (j + 3) * 7) % 220;
-      seed.push({
-        keyId,
-        model,
-        requests,
-        tokens: requests * (280 + j * 90),
-        credits: +(requests * (0.4 + j * 0.35)).toFixed(2),
-        month,
-      });
-    });
-  });
-  writeUsage(seed);
+export async function getMonthlySpend(keyId: string, month = currentMonth()): Promise<number> {
+  const usage = await getUsage(keyId, month);
+  return usage.reduce((s, r) => s + r.credits, 0);
 }

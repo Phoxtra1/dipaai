@@ -21,9 +21,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import {
-  AVAILABLE_MODELS, getKeyConfig, setKeyConfig, deleteKeyConfig,
-  getUsage, getMonthlySpend, seedDemoUsage,
-  type KeyConfig, type DiModel,
+  AVAILABLE_MODELS, getKeyConfig, setKeyConfig,
+  getUsage, getMonthlySpend,
+  type KeyConfig, type DiModel, type UsageRecord
 } from "@/services/apiKeyConfigService";
 
 export default function ApiKeysPage() {
@@ -41,14 +41,26 @@ export default function ApiKeysPage() {
 
   const [configId, setConfigId] = useState<string | null>(null);
   const [draft, setDraft] = useState<KeyConfig | null>(null);
+  const [configs, setConfigs] = useState<Record<string, KeyConfig>>({});
+  const [usages, setUsages] = useState<UsageRecord[]>([]);
 
-  const load = async () => {
+
+    const load = async () => {
     setLoading(true);
     try {
       const res = await listKeys();
       setKeys(res.keys);
       setSource(res.source);
-      seedDemoUsage(res.keys.map((k) => k.id));
+
+      const newConfigs: Record<string, KeyConfig> = {};
+      const newUsages: UsageRecord[] = [];
+      for (const k of res.keys) {
+        newConfigs[k.id] = await getKeyConfig(k.id);
+        const kUsages = await getUsage(k.id);
+        newUsages.push(...kUsages);
+      }
+      setConfigs(newConfigs);
+      setUsages(newUsages);
     } finally {
       setLoading(false);
     }
@@ -56,7 +68,7 @@ export default function ApiKeysPage() {
 
   useEffect(() => { load(); }, []);
 
-  const usage = useMemo(() => getUsage(), [keys, loading]);
+  const usage = usages;
   const totals = useMemo(() => usage.reduce(
     (a, r) => ({
       requests: a.requests + r.requests,
@@ -87,14 +99,15 @@ export default function ApiKeysPage() {
     toast.success("Copied to clipboard");
   };
 
-  const openConfig = (id: string) => {
+    const openConfig = (id: string) => {
     setConfigId(id);
-    setDraft(getKeyConfig(id));
+    setDraft(configs[id] || { monthlyBudgetCredits: 0, modelWhitelist: [], rateLimitPerMin: 0 });
   };
 
-  const saveConfig = () => {
+    const saveConfig = async () => {
     if (!configId || !draft) return;
-    setKeyConfig(configId, draft);
+    await setKeyConfig(configId, draft);
+    setConfigs(prev => ({ ...prev, [configId]: draft }));
     toast.success("Key limits saved");
     setConfigId(null);
   };
@@ -157,8 +170,8 @@ export default function ApiKeysPage() {
           ) : (
             <ul className="divide-y divide-border">
               {keys.map((k) => {
-                const cfg = getKeyConfig(k.id);
-                const spend = getMonthlySpend(k.id);
+                                const cfg = configs[k.id] || { monthlyBudgetCredits: 0, modelWhitelist: [], rateLimitPerMin: 0 };
+                const spend = usages.filter(r => r.keyId === k.id).reduce((s, r) => s + r.credits, 0);
                 const revealable = canReveal(k.id) && k.status === "active";
                 return (
                   <li key={k.id} className="px-4 py-3 flex flex-wrap items-center gap-3">
@@ -244,8 +257,7 @@ export default function ApiKeysPage() {
                       <Button
                         size="sm" variant="ghost" className="rounded-lg text-destructive"
                         onClick={async () => {
-                          await deleteKey(k.id);
-                          deleteKeyConfig(k.id);
+                                            await deleteKey(k.id);
                           setKeys((p) => p.filter((x) => x.id !== k.id));
                           toast.success("Key deleted");
                         }}
