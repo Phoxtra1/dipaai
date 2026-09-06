@@ -10,6 +10,8 @@
 
 import {
   tables,
+  createRowTolerant,
+  updateRowTolerant,
   COLLECTIONS,
   APPWRITE_DATABASE_ID,
   ID,
@@ -118,7 +120,7 @@ export async function createKey(
   const trimmed = name.trim() || "Untitled key";
   const secret = randomSecret(env);
 
-  const row = (await tables.createRow(APPWRITE_DATABASE_ID, COLLECTIONS.apiKeys, ID.unique(), {
+  const row = (await createRowTolerant(COLLECTIONS.apiKeys, {
     user_id: userId,
     name: trimmed,
     env,
@@ -130,7 +132,7 @@ export async function createKey(
     model_whitelist: [],
     rate_limit_per_min: 0,
     created_at: new Date().toISOString(),
-  })) as KeyRow;
+  }, ID.unique())) as unknown as KeyRow;
 
   const secrets = readSecrets();
   secrets[row.$id] = secret;
@@ -140,7 +142,7 @@ export async function createKey(
 }
 
 export async function revokeKey(id: string): Promise<void> {
-  await tables.updateRow(APPWRITE_DATABASE_ID, COLLECTIONS.apiKeys, id, {
+  await updateRowTolerant(COLLECTIONS.apiKeys, id, {
     status: "revoked",
     revoked_at: new Date().toISOString(),
   });
@@ -177,14 +179,14 @@ export async function rotateKey(id: string): Promise<{ key: DipaApiKey; secret: 
     const current = (await tables.getRow(APPWRITE_DATABASE_ID, COLLECTIONS.apiKeys, id)) as KeyRow;
     const env = ((current.env as KeyEnv) ?? "development") as KeyEnv;
     const secret = randomSecret(env);
-    const row = (await tables.updateRow(APPWRITE_DATABASE_ID, COLLECTIONS.apiKeys, id, {
+    const row = (await updateRowTolerant(COLLECTIONS.apiKeys, id, {
       key_prefix: secret.slice(0, 16),
       key_hash: await hashSecret(secret),
       masked_key: mask(secret),
       status: "active",
       revoked_at: null,
       rotated_at: new Date().toISOString(),
-    })) as KeyRow;
+    })) as unknown as KeyRow;
 
     const secrets = readSecrets();
     secrets[id] = secret;

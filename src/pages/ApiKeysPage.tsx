@@ -29,7 +29,7 @@ import {
 export default function ApiKeysPage() {
   const navigate = useNavigate();
   const [keys, setKeys] = useState<DipaApiKey[]>([]);
-  const [source, setSource] = useState<KeySource>("local");
+  const [source, setSource] = useState<KeySource>("appwrite");
   const [loading, setLoading] = useState(true);
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -134,7 +134,7 @@ export default function ApiKeysPage() {
           <h1 className="text-sm font-semibold">Dipa AI API keys</h1>
         </div>
         <span className="text-[11px] text-muted-foreground">
-          {source === "gateway" ? "gateway vault" : "local vault (gateway offline)"}
+          {source === "appwrite" ? "secure cloud vault" : "local vault"}
         </span>
         <div className="ml-auto flex items-center gap-2">
           <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>
