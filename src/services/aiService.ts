@@ -33,14 +33,17 @@ export function clearChatHistory(): void {
 }
 
 /* -----------------------------
-   API Endpoint
+   Endpoints
 -------------------------------- */
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+/** Default Dipa model tier used by the chat interface. */
+export const DEFAULT_DIPA_MODEL = "di-pro";
+
 /* -----------------------------
-   Send Message (streaming via Edge Function)
+   Send Message (Dipa gateway first, hosted failover second)
 -------------------------------- */
 
 export async function sendMessage({
@@ -62,6 +65,19 @@ export async function sendMessage({
   platform?: string;
   userId?: string;
 }): Promise<void> {
+  // 1) Real Dipa model through the Python gateway when configured.
+  if (isGatewayConfigured()) {
+    await chatCompletion({
+      model: model || DEFAULT_DIPA_MODEL,
+      messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      stream: true,
+      onDelta,
+    });
+    onDone("pro");
+    return;
+  }
+
+  // 2) Hosted failover so the interface keeps working before the gateway is live.
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/chat`, {
     method: "POST",
     headers: {
@@ -69,8 +85,9 @@ export async function sendMessage({
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       apikey: SUPABASE_ANON_KEY,
     },
-    body: JSON.stringify({ messages, appVersion, userPlan, platform, userId }),
+    body: JSON.stringify({ messages, model, appVersion, userPlan, platform, userId }),
   });
+
 
   if (!resp.ok) {
     const errorData = await resp.json().catch(() => null);
