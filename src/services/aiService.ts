@@ -147,10 +147,28 @@ export async function sendMessage({
 }
 
 /* -----------------------------
-   Generate Image (via Edge Function)
+   Generate Image (Dipa gateway first, hosted failover second)
 -------------------------------- */
 
 export async function generateImage(prompt: string): Promise<string> {
+  const cfg = getGatewayConfig();
+  if (cfg.url) {
+    const gw = await fetch(`${cfg.url}/v1/images/generations`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(cfg.key ? { Authorization: `Bearer ${cfg.key}` } : {}),
+      },
+      body: JSON.stringify({ prompt, model: "di-image", n: 1 }),
+    });
+    if (gw.ok) {
+      const json = await gw.json();
+      const item = json.data?.[0];
+      const url = item?.url || (item?.b64_json ? `data:image/png;base64,${item.b64_json}` : null);
+      if (url) return url;
+    }
+  }
+
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/generate-image`, {
     method: "POST",
     headers: {
@@ -160,6 +178,7 @@ export async function generateImage(prompt: string): Promise<string> {
     },
     body: JSON.stringify({ prompt }),
   });
+
 
   if (!resp.ok) {
     const errorData = await resp.json().catch(() => null);
