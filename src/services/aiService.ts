@@ -1,4 +1,7 @@
+import { chatCompletion, isGatewayConfigured, getGatewayConfig } from "@/services/gatewayClient";
+
 export type AIProvider = "pro" | "fallback" | undefined;
+
 
 export interface ChatMessage {
   id: string;
@@ -33,14 +36,17 @@ export function clearChatHistory(): void {
 }
 
 /* -----------------------------
-   API Endpoint
+   Endpoints
 -------------------------------- */
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+/** Default Dipa model tier used by the chat interface. */
+export const DEFAULT_DIPA_MODEL = "di-pro";
+
 /* -----------------------------
-   Send Message (streaming via Edge Function)
+   Send Message (Dipa gateway first, hosted failover second)
 -------------------------------- */
 
 export async function sendMessage({
@@ -62,6 +68,19 @@ export async function sendMessage({
   platform?: string;
   userId?: string;
 }): Promise<void> {
+  // 1) Real Dipa model through the Python gateway when configured.
+  if (isGatewayConfigured()) {
+    await chatCompletion({
+      model: model || DEFAULT_DIPA_MODEL,
+      messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      stream: true,
+      onDelta,
+    });
+    onDone("pro");
+    return;
+  }
+
+  // 2) Hosted failover so the interface keeps working before the gateway is live.
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/chat`, {
     method: "POST",
     headers: {
@@ -69,8 +88,9 @@ export async function sendMessage({
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       apikey: SUPABASE_ANON_KEY,
     },
-    body: JSON.stringify({ messages, appVersion, userPlan, platform, userId }),
+    body: JSON.stringify({ messages, model, appVersion, userPlan, platform, userId }),
   });
+
 
   if (!resp.ok) {
     const errorData = await resp.json().catch(() => null);
@@ -127,10 +147,28 @@ export async function sendMessage({
 }
 
 /* -----------------------------
-   Generate Image (via Edge Function)
+   Generate Image (Dipa gateway first, hosted failover second)
 -------------------------------- */
 
 export async function generateImage(prompt: string): Promise<string> {
+  const cfg = getGatewayConfig();
+  if (cfg.url) {
+    const gw = await fetch(`${cfg.url}/v1/images/generations`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(cfg.key ? { Authorization: `Bearer ${cfg.key}` } : {}),
+      },
+      body: JSON.stringify({ prompt, model: "di-image", n: 1 }),
+    });
+    if (gw.ok) {
+      const json = await gw.json();
+      const item = json.data?.[0];
+      const url = item?.url || (item?.b64_json ? `data:image/png;base64,${item.b64_json}` : null);
+      if (url) return url;
+    }
+  }
+
   const resp = await fetch(`${SUPABASE_URL}/functions/v1/generate-image`, {
     method: "POST",
     headers: {
@@ -140,6 +178,7 @@ export async function generateImage(prompt: string): Promise<string> {
     },
     body: JSON.stringify({ prompt }),
   });
+
 
   if (!resp.ok) {
     const errorData = await resp.json().catch(() => null);
