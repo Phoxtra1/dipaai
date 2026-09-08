@@ -1,4 +1,7 @@
+import { chatCompletion, isGatewayConfigured, getGatewayConfig } from "@/services/gatewayClient";
+
 export type AIProvider = "pro" | "fallback" | undefined;
+
 
 export interface ChatMessage {
   id: string;
