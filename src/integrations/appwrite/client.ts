@@ -8,7 +8,7 @@
 import { Client, Account, TablesDB, Storage, Functions, ID, Query, Permission, Role } from "appwrite";
 
 export const APPWRITE_ENDPOINT =
-  import.meta.env.VITE_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1";
+  import.meta.env.VITE_APPWRITE_ENDPOINT || "https://cloud.appwrite.io/v1";
 export const APPWRITE_PROJECT_ID =
   import.meta.env.VITE_APPWRITE_PROJECT_ID || "dipa-ai";
 export const APPWRITE_DATABASE_ID =
