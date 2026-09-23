@@ -23,7 +23,7 @@ export function AdminLayout() {
       <AdminSidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-14 border-b border-border bg-card/60 backdrop-blur flex items-center justify-between px-6 sticky top-0 z-10">
-          <div className="text-sm text-muted-foreground">Dipa AI Admin Console</div>
+          <div className="text-sm text-muted-foreground">Dipa SI Admin Console</div>
           <div className="flex items-center gap-2">
             <div className="text-xs text-muted-foreground hidden md:inline">Viewing as</div>
             <Select

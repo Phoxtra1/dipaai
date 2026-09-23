@@ -97,14 +97,14 @@ export async function sendMessage({
     const msg = errorData?.error || `Request failed (${resp.status})`;
 
     if (resp.status === 402) {
-      throw new Error("AI credits are exhausted. Please add credits in Workspace Usage and try again.");
+      throw new Error("SI credits are exhausted. Please add credits in Workspace Usage and try again.");
     }
 
     if (resp.status === 429) {
       const isGlobalRateLimit = String(msg).toLowerCase().includes("all providers rate limited");
       throw new Error(
         isGlobalRateLimit
-          ? "All AI providers are currently limited. Please wait a minute and try again."
+          ? "All SI providers are currently limited. Please wait a minute and try again."
           : "Too many requests right now. Please wait a moment and try again."
       );
     }

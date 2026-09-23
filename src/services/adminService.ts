@@ -1,5 +1,5 @@
 // Typed service layer for the Admin Dashboard.
-// All methods return mock data today. Swap the bodies with real Dipa AI Gateway
+// All methods return mock data today. Swap the bodies with real Dipa SI Gateway
 // calls without changing shapes or call sites.
 
 import { gatewayApi, isGatewayConfigured } from "./gatewayClient";
@@ -269,8 +269,8 @@ export const adminService = {
 
   async listComponents(): Promise<ComponentInfo[]> {
     return [
-      { id: "dipa", name: "Dipa", description: "Consumer AI chat interface.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_dipa_system", assignedTools: ["web_search", "image_gen"], usage24h: 128_402 },
-      { id: "docs", name: "Amineva Docs", description: "AI-powered document editor.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_docs_system", assignedTools: ["citations"], usage24h: 24_112 },
+      { id: "dipa", name: "Dipa", description: "Consumer SI chat interface.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_dipa_system", assignedTools: ["web_search", "image_gen"], usage24h: 128_402 },
+      { id: "docs", name: "Amineva Docs", description: "SI-powered document editor.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_docs_system", assignedTools: ["citations"], usage24h: 24_112 },
       { id: "sheets", name: "Amineva Sheets", description: "Spreadsheet copilot.", status: "healthy", assignedModel: "di-v2.0", assignedPromptId: "p_sheets_system", assignedTools: ["calc"], usage24h: 12_004 },
       { id: "slides", name: "Amineva Slides", description: "Presentation generator.", status: "degraded", assignedModel: "di-v2.0", assignedPromptId: "p_slides_system", assignedTools: ["image_gen"], usage24h: 9_882 },
       { id: "agcollect", name: "AGCollect", description: "Agricultural data collector.", status: "healthy", assignedModel: "di-v1.2", assignedPromptId: "p_agc_system", assignedTools: ["forms"], usage24h: 9_831 },
@@ -279,7 +279,7 @@ export const adminService = {
 
   async listPrompts(): Promise<PromptEntry[]> {
     return [
-      { id: "p_dipa_system", name: "Dipa System Prompt", category: "system", version: 12, status: "active", updatedAt: hoursAgo(4), preview: "You are Dipa, a helpful AI…" },
+      { id: "p_dipa_system", name: "Dipa System Prompt", category: "system", version: 12, status: "active", updatedAt: hoursAgo(4), preview: "You are Dipa, a helpful SI…" },
       { id: "p_docs_system", name: "Amineva Docs System", category: "component", version: 5, status: "active", updatedAt: hoursAgo(28), preview: "You assist with writing and editing…" },
       { id: "p_business_plan", name: "Business Plan Template", category: "template", version: 3, status: "active", updatedAt: hoursAgo(72), preview: "Generate a structured business plan…" },
       { id: "p_sheets_system", name: "Amineva Sheets System", category: "component", version: 4, status: "active", updatedAt: hoursAgo(50), preview: "Help with formulas and analysis…" },

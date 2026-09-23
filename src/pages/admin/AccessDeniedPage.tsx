@@ -13,7 +13,7 @@ export default function AccessDeniedPage() {
         </div>
         <h1 className="text-2xl font-semibold mb-2">Access Denied</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          The Dipa AI Admin Console is restricted to authorized administrators.
+          The Dipa SI Admin Console is restricted to authorized administrators.
           Ask a Super Admin to grant your account access.
         </p>
         <div className="flex gap-2 justify-center">

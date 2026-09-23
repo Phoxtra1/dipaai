@@ -24,7 +24,7 @@ const CATEGORIES: { id: Category; label: string; icon: typeof Sliders }[] = [
   { id: "data", label: "Data controls", icon: Database },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Security", icon: ShieldCheck },
-  { id: "developer", label: "Dipa AI API", icon: Code },
+  { id: "developer", label: "Dipa SI API", icon: Code },
   { id: "about", label: "About", icon: Info },
 ];
 
@@ -202,7 +202,7 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
               <div className="rounded-xl border border-border bg-card p-5 space-y-2 text-sm">
                 <p><span className="font-semibold">Dipa</span> — Think Smarter</p>
                 <p className="text-muted-foreground">Powered by <span className="font-semibold text-foreground">Amineva</span></p>
-                <p className="text-muted-foreground text-xs pt-2">Dipa AI Gateway · v3.0</p>
+                <p className="text-muted-foreground text-xs pt-2">Dipa SI Gateway · v3.0</p>
               </div>
             </Section>
           )}

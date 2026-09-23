@@ -8,11 +8,11 @@ import { canAccess, type AdminSection } from "@/services/adminRoleService";
 
 const NAV: { to: string; label: string; icon: any; section: AdminSection; group: string }[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, section: "dashboard", group: "Overview" },
-  { to: "/admin/di-ai", label: "DI AI", icon: Brain, section: "di_ai", group: "Overview" },
+  { to: "/admin/di-ai", label: "DI SI", icon: Brain, section: "di_ai", group: "Overview" },
 
-  { to: "/admin/gateway", label: "DI AI Gateway", icon: Server, section: "gateway", group: "Gateway" },
-  { to: "/admin/providers", label: "AI Providers", icon: Plug, section: "providers", group: "Gateway" },
-  { to: "/admin/models", label: "AI Models", icon: Cpu, section: "models", group: "Gateway" },
+  { to: "/admin/gateway", label: "DI SI Gateway", icon: Server, section: "gateway", group: "Gateway" },
+  { to: "/admin/providers", label: "SI Providers", icon: Plug, section: "providers", group: "Gateway" },
+  { to: "/admin/models", label: "SI Models", icon: Cpu, section: "models", group: "Gateway" },
   { to: "/admin/orchestration", label: "Model Orchestration", icon: Network, section: "orchestration", group: "Gateway" },
 
   { to: "/admin/prompts", label: "Prompt Library", icon: FileText, section: "prompts", group: "Intelligence" },
@@ -42,7 +42,7 @@ export function AdminSidebar() {
     <aside className="w-64 shrink-0 h-dvh sticky top-0 border-r border-border bg-card/40 backdrop-blur flex flex-col">
       <div className="px-5 py-4 border-b border-border">
         <div className="text-[11px] uppercase tracking-widest text-muted-foreground">Amineva</div>
-        <div className="text-sm font-semibold text-foreground">DI AI Admin</div>
+        <div className="text-sm font-semibold text-foreground">DI SI Admin</div>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
         {groups.map((g) => (

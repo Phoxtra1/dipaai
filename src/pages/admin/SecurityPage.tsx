@@ -9,7 +9,7 @@ export default function SecurityPage() {
   ];
   const matrix = [
     { section: "Providers", roles: ["Super Admin", "Administrator", "Operations"] },
-    { section: "Models", roles: ["Super Admin", "Administrator", "AI Engineer"] },
+    { section: "Models", roles: ["Super Admin", "Administrator", "SI Engineer"] },
     { section: "Security", roles: ["Super Admin", "Administrator", "Security Auditor"] },
     { section: "Audit Logs", roles: ["Super Admin", "Administrator", "Security Auditor"] },
     { section: "Feature Flags", roles: ["Super Admin", "Administrator", "Operations"] },

@@ -53,7 +53,7 @@ export default function AuthPage() {
           <p className="text-muted-foreground mt-2 text-center">
             {isLogin
               ? "Enter your credentials to access Dipa."
-              : "Join the next-generation AI ecosystem."}
+              : "Join the next-generation SI ecosystem."}
           </p>
         </div>
 

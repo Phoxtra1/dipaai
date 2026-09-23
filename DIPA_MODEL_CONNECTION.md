@@ -1,6 +1,6 @@
-# Connecting your own Dipa AI model to the app
+# Connecting your own Dipa SI model to the app
 
-This is the clean path from the Python model in `backend/` to a live Dipa AI Gateway
+This is the clean path from the Python model in `backend/` to a live Dipa SI Gateway
 that the app (chat, Playground, Compare, Dipa agent, Admin Console) talks to.
 
 ## 1. Expose the model behind an OpenAI-compatible gateway
@@ -41,7 +41,7 @@ The privileged gateway key must **not** be a `VITE_` variable. Store it as a bac
 ## 4. Route server-side calls through it
 
 In `supabase/functions/chat/index.ts`, call `${DIPA_GATEWAY_URL}/v1/chat/completions` with
-`Authorization: Bearer ${DIPA_GATEWAY_KEY}` first, and keep the existing Lovable AI Gateway
+`Authorization: Bearer ${DIPA_GATEWAY_KEY}` first, and keep the existing Lovable SI Gateway
 call as the failover branch. That keeps chat working while the model is still rolling out.
 
 ## 5. Verify in order
@@ -49,7 +49,7 @@ call as the failover branch. That keeps chat working while the model is still ro
 1. `curl $DIPA_GATEWAY_URL/admin/health` → `healthy`.
 2. Admin → Executive Dashboard shows the **live gateway** pill (not "simulated telemetry"),
    and Live Metrics shows **gateway ws**.
-3. Admin → AI Models lists your tiers; enable/disable and default flags apply.
+3. Admin → SI Models lists your tiers; enable/disable and default flags apply.
 4. `/api-keys` → create a production-scoped key, copy the one-time secret, call
    `/v1/chat/completions` with it.
 5. `/developer` Playground streams token-by-token; `/compare` runs all tiers.

@@ -1,7 +1,7 @@
-# Odeneho AI Assistant — Developer Documentation
+# Odeneho SI Assistant — Developer Documentation
 
 ## Overview
-Odeneho is a professional, general-purpose AI assistant built with React + TypeScript, powered by Lovable Cloud (Supabase Edge Functions) and the Lovable AI Gateway. It supports text/voice input, TTS in English and Twi, multi-session chat history, dark/light themes, and is PWA-installable.
+Odeneho is a professional, general-purpose SI assistant built with React + TypeScript, powered by Lovable Cloud (Supabase Edge Functions) and the Lovable SI Gateway. It supports text/voice input, TTS in English and Twi, multi-session chat history, dark/light themes, and is PWA-installable.
 
 ---
 
@@ -9,7 +9,7 @@ Odeneho is a professional, general-purpose AI assistant built with React + TypeS
 
 ```
 ┌──────────────┐     ┌────────────────────────┐     ┌──────────────────────┐
-│   Frontend   │────▶│  Supabase Edge Function │────▶│  Lovable AI Gateway  │
+│   Frontend   │────▶│  Supabase Edge Function │────▶│  Lovable SI Gateway  │
 │  (React App) │◀────│   /functions/v1/chat    │◀────│  (Gemini / GPT-5)    │
 └──────────────┘     └────────────────────────┘     └──────────────────────┘
 ```
@@ -25,7 +25,7 @@ Odeneho is a professional, general-purpose AI assistant built with React + TypeS
 | `src/services/aiService.ts` | Streaming API client for the edge function |
 | `src/services/chatSessionService.ts` | Multi-session localStorage management |
 | `src/services/speechService.ts` | Speech-to-text and text-to-speech |
-| `supabase/functions/chat/index.ts` | Edge function — proxies to AI gateway |
+| `supabase/functions/chat/index.ts` | Edge function — proxies to SI gateway |
 
 ---
 
@@ -35,7 +35,7 @@ Odeneho is a professional, general-purpose AI assistant built with React + TypeS
 The app uses a Supabase Edge Function (`chat`) that:
 1. Receives `{ messages }` from the frontend
 2. Adds a system prompt
-3. Forwards to Lovable AI Gateway with streaming enabled
+3. Forwards to Lovable SI Gateway with streaming enabled
 4. Streams SSE tokens back to the client
 
 **No API key configuration needed** — `LOVABLE_API_KEY` is auto-provisioned.
@@ -78,7 +78,7 @@ app.post("/api/ask", async (req, res) => {
       messages: [
         {
           role: "system",
-          content: `You are Odeneho, a world-class AI assistant created by Amineva...`,
+          content: `You are Odeneho, a world-class SI assistant created by Amineva...`,
         },
         ...messages,
       ],
@@ -149,7 +149,7 @@ npx tsx server.ts
 
 ## Future Update Guide
 
-### Adding a New AI Model
+### Adding a New SI Model
 1. Open `supabase/functions/chat/index.ts`
 2. Change the `model` field in the request body
 3. Available models: `google/gemini-3-flash-preview`, `google/gemini-2.5-pro`, `openai/gpt-5`, `openai/gpt-5-mini`

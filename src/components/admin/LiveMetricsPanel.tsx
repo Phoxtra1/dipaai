@@ -5,7 +5,7 @@ import { Wifi, WifiOff } from "lucide-react";
 /**
  * Live metrics panel.
  *
- * Connects to the Dipa AI Gateway metrics WebSocket when
+ * Connects to the Dipa SI Gateway metrics WebSocket when
  * `VITE_DIPA_METRICS_WS` is set (e.g. wss://gateway.amineva.com/admin/metrics).
  * Falls back to a client-side simulator so the UI stays live during preview.
  *

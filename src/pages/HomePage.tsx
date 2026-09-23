@@ -66,7 +66,7 @@ export default function HomePage() {
             How can I help you today?
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl">
-            Experience the next generation of AI. Generate text, images, and stories seamlessly.
+            Experience the next generation of SI. Generate text, images, and stories seamlessly.
           </p>
           <Button size="lg" className="rounded-xl h-14 px-8 text-lg shadow-xl shadow-primary/20 hover:scale-105 transition-transform" onClick={handleStartChat}>
             <MessageSquarePlus className="w-6 h-6 mr-3" />
@@ -121,7 +121,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 gap-3">
               <Button variant="outline" onClick={() => navigate("/developer")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <Key className="w-6 h-6 text-primary" />
-                <span className="text-sm">Dipa AI API</span>
+                <span className="text-sm">Dipa SI API</span>
               </Button>
               <Button variant="outline" onClick={() => navigate("/api-keys")} className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl border-border/50 hover:bg-muted/50 hover:border-border">
                 <KeyRound className="w-6 h-6 text-primary" />

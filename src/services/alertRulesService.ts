@@ -1,5 +1,5 @@
 /**
- * Configurable admin alerting for the Dipa AI Gateway.
+ * Configurable admin alerting for the Dipa SI Gateway.
  *
  * Rules are evaluated on every dashboard telemetry tick (gateway poll or
  * WebSocket sample). Thresholds are admin-editable and persisted locally until
@@ -159,7 +159,7 @@ export function evaluateAlerts(sample: AlertSample, rules = getAlertRules()): Fi
 
     if (rule.browserNotify && typeof Notification !== "undefined" && Notification.permission === "granted") {
       try {
-        new Notification(`Dipa AI · ${rule.label}`, { body: detail });
+        new Notification(`Dipa SI · ${rule.label}`, { body: detail });
       } catch {
         /* notifications unavailable */
       }

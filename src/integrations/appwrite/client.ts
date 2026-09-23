@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Appwrite Cloud — single client for the Dipa AI control plane
+// Appwrite Cloud — single client for the Dipa SI control plane
 // ─────────────────────────────────────────────────────────────
 // Endpoint / project / database IDs are public values (safe in the
 // client bundle). Override them with VITE_APPWRITE_* env vars if you

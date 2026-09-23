@@ -12,7 +12,7 @@ export default function ComponentsPage() {
     <>
       <PageHeader
         title="Platform Components"
-        description="Every AI-powered application in the Amineva ecosystem, and the model, prompt, and tools driving it."
+        description="Every SI-powered application in the Amineva ecosystem, and the model, prompt, and tools driving it."
       />
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {items.map((c) => (
