@@ -131,7 +131,7 @@ export default function ApiKeysPage() {
         </Button>
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-primary" />
-          <h1 className="text-sm font-semibold">Dipa AI API keys</h1>
+          <h1 className="text-sm font-semibold">Dipa SI API keys</h1>
         </div>
         <span className="text-[11px] text-muted-foreground">
           {source === "appwrite" ? "secure cloud vault" : "local vault"}
@@ -161,7 +161,7 @@ export default function ApiKeysPage() {
             <div className="p-10 text-center">
               <div className="text-sm font-medium mb-1">No API keys yet</div>
               <p className="text-xs text-muted-foreground mb-4">
-                Create a Dipa API key to call the Dipa AI Gateway from your own apps.
+                Create a Dipa API key to call the Dipa SI Gateway from your own apps.
               </p>
               <Button size="sm" className="rounded-lg" onClick={() => setCreateOpen(true)}>
                 <Plus className="w-4 h-4 mr-1" /> Create your first key
@@ -351,7 +351,7 @@ export default function ApiKeysPage() {
                   </SelectContent>
                 </Select>
                 <p className="text-[11px] text-muted-foreground mt-1">
-                  Scoped keys only authenticate against their own environment on the Dipa AI Gateway.
+                  Scoped keys only authenticate against their own environment on the Dipa SI Gateway.
                 </p>
               </div>
               <DialogFooter>

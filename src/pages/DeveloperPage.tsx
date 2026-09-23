@@ -215,7 +215,7 @@ export default function DeveloperPage() {
           </Button>
           <div>
             <div className="text-sm font-semibold flex items-center gap-2">
-              Dipa AI API — Playground
+              Dipa SI API — Playground
               <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-2 py-0.5 ${
                 cfg.configured
                   ? gwOnline ? "bg-emerald-500/10 text-emerald-500" : gwOnline === false ? "bg-red-500/10 text-red-500" : "bg-muted text-muted-foreground"

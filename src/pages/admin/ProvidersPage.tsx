@@ -42,8 +42,8 @@ export default function ProvidersPage() {
   return (
     <>
       <PageHeader
-        title="AI Providers"
-        description="Manage external providers connected to the Dipa AI Gateway — enable or disable traffic, tune rate limits, and set failover order."
+        title="SI Providers"
+        description="Manage external providers connected to the Dipa SI Gateway — enable or disable traffic, tune rate limits, and set failover order."
       />
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {providers.map((p) => (

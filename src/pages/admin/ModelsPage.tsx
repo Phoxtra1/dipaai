@@ -49,8 +49,8 @@ export default function ModelsPage() {
   return (
     <>
       <PageHeader
-        title="AI Models"
-        description="Every registered model — internal Dipa AI models and external provider models. Enable, configure and assign defaults per component."
+        title="SI Models"
+        description="Every registered model — internal Dipa SI models and external provider models. Enable, configure and assign defaults per component."
         actions={<Button size="sm" variant="outline" className="rounded-lg" onClick={load}>Refresh</Button>}
       />
       <DataTable

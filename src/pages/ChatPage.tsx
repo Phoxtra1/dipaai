@@ -332,7 +332,7 @@ export default function ChatPage() {
               size="icon"
               variant="ghost"
               onClick={() => navigate("/developer")}
-              title="Dipa AI API"
+              title="Dipa SI API"
               className="rounded-xl"
             >
               <Key className="w-4 h-4" />

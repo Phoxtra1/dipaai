@@ -1,5 +1,5 @@
 /**
- * Dipa AI Gateway Client (frontend only)
+ * Dipa SI Gateway Client (frontend only)
  *
  * Thin, production-ready client that talks directly to the Python Dipa
  * Gateway (backend/) once it is deployed. It is intentionally

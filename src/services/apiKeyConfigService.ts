@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Dipa AI API — per-key configuration + usage tracking (frontend)
+// Dipa SI API — per-key configuration + usage tracking (frontend)
 // ─────────────────────────────────────────────────────────────
 // Config lives on the `api_keys` row. Usage is aggregated per
 // key + model + month in the `api_usage` table:

@@ -68,7 +68,7 @@ export default function AdminDashboardPage() {
       <div className="p-6">
         <PageHeader
           title="Executive Dashboard"
-          description="Live health, cost, and usage across the Dipa AI Gateway."
+          description="Live health, cost, and usage across the Dipa SI Gateway."
           actions={
             <Button size="sm" variant="outline" className="rounded-lg" onClick={() => load()}>
               <RefreshCw className="w-4 h-4 mr-1" /> Retry
@@ -100,7 +100,7 @@ export default function AdminDashboardPage() {
     <>
       <PageHeader
         title="Executive Dashboard"
-        description="Live health, cost, and usage across the Dipa AI Gateway and every AI-powered application."
+        description="Live health, cost, and usage across the Dipa SI Gateway and every SI-powered application."
         actions={
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground">
@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <StatTile label="Dipa AI Health" value={<StatusPill status={m.health} />} />
+        <StatTile label="Dipa SI Health" value={<StatusPill status={m.health} />} />
 
         <StatTile label="Gateway" value={<StatusPill status={m.gatewayStatus} />} />
         <StatTile label="Active Providers" value={m.activeProviders} />

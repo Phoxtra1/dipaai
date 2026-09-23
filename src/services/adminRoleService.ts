@@ -13,7 +13,7 @@ export type AdminRole =
 export const ADMIN_ROLES: { id: AdminRole; label: string; description: string }[] = [
   { id: "super_admin", label: "Super Admin", description: "Full unrestricted control across every module." },
   { id: "administrator", label: "Administrator", description: "Manage providers, models, prompts, tools, components." },
-  { id: "ai_engineer", label: "AI Engineer", description: "Model orchestration, prompts, tools, playground." },
+  { id: "ai_engineer", label: "SI Engineer", description: "Model orchestration, prompts, tools, playground." },
   { id: "operations", label: "Operations", description: "Monitoring, gateway ops, feature flags." },
   { id: "security_auditor", label: "Security Auditor", description: "Security center, audit logs, RBAC review." },
   { id: "readonly_auditor", label: "Read-only Auditor", description: "View-only access to every module." },

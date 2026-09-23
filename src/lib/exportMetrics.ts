@@ -63,7 +63,7 @@ export function exportMetricsPdf(m: DashboardMetrics) {
     `<div class="tile"><span>${label}</span><strong>${value}</strong></div>`;
 
   const html = `<!doctype html><html><head><meta charset="utf-8">
-<title>Dipa AI — Executive Dashboard ${new Date().toLocaleString()}</title>
+<title>Dipa SI — Executive Dashboard ${new Date().toLocaleString()}</title>
 <style>
   body{font-family:ui-sans-serif,system-ui,sans-serif;color:#111;margin:32px}
   h1{font-size:20px;margin:0} .sub{color:#666;font-size:12px;margin:4px 0 20px}
@@ -75,7 +75,7 @@ export function exportMetricsPdf(m: DashboardMetrics) {
   table{width:100%;border-collapse:collapse;font-size:11px}
   th,td{border-bottom:1px solid #eee;text-align:left;padding:4px 6px}
 </style></head><body>
-<h1>Dipa AI — Executive Dashboard</h1>
+<h1>Dipa SI — Executive Dashboard</h1>
 <div class="sub">Generated ${new Date().toLocaleString()} · source: ${m.source ?? "unknown"}</div>
 <div class="grid">
   ${tile("Health", m.health)}
