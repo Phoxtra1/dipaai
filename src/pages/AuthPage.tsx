@@ -92,8 +92,11 @@ export default function AuthPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                minLength={isLogin ? undefined : 8}
+                autoComplete={isLogin ? "current-password" : "new-password"}
                 className="bg-background/50 border-border/50 focus:border-primary"
               />
+              {!isLogin && <p className="text-xs text-muted-foreground">At least 8 characters.</p>}
             </div>
 
             <Button type="submit" className="w-full mt-6 rounded-xl h-11 text-base group" disabled={isLoading}>
