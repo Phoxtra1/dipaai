@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
@@ -13,7 +12,6 @@ import {
   FolderOpen,
   Home,
   ListChecks,
-  LogOut,
   MessageSquareText,
   Plus,
   Search,
@@ -25,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { DipaIcon } from "@/components/DipaIcon";
-import { getCurrentUser, logout } from "@/services/authFrontendService";
+import { getCurrentUser } from "@/services/authFrontendService";
 import { sendMessage } from "@/services/aiService";
 import { getSelectedModel } from "@/services/settingsService";
 import { APP_VERSION } from "@/services/bootstrapService";
@@ -201,10 +199,9 @@ function StatusTag({ status, children }: { status: FindingStatus | ActionStatus 
 }
 
 export default function OperationalTruthPage() {
-  const navigate = useNavigate();
   const user = getCurrentUser();
   const [workspace, setWorkspace] = useState<OperationalTruthWorkspace>(loadOperationalTruthWorkspace);
-  const [syncStatus, setSyncStatus] = useState<"connecting" | "synced" | "local" | "syncing" | "error">("connecting");
+  const [syncStatus, setSyncStatus] = useState<"connecting" | "synced" | "local" | "guest" | "syncing" | "error">(user?.id ? "connecting" : "guest");
   const remoteReady = useRef(false);
   const [view, setView] = useState<View>("overview");
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
@@ -259,6 +256,13 @@ export default function OperationalTruthPage() {
     let cancelled = false;
     remoteReady.current = false;
 
+    // Public guest sessions have no Appwrite user JWT. Keep their records in
+    // this browser and do not call the user-scoped persistence function.
+    if (!user?.id) {
+      setSyncStatus("guest");
+      return () => { cancelled = true; };
+    }
+
     const hydrate = async () => {
       try {
         const remote = await loadRemoteOperationalTruthWorkspace();
@@ -291,7 +295,7 @@ export default function OperationalTruthPage() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!remoteReady.current) return;
+    if (!user?.id || !remoteReady.current) return;
     setSyncStatus("syncing");
     const timer = window.setTimeout(() => {
       void saveRemoteOperationalTruthWorkspace(workspace)
@@ -299,7 +303,7 @@ export default function OperationalTruthPage() {
         .catch(() => setSyncStatus("error"));
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [workspace]);
+  }, [workspace, user?.id]);
 
   const persist = (next: OperationalTruthWorkspace) => {
     setWorkspace(next);
@@ -525,11 +529,6 @@ export default function OperationalTruthPage() {
     } finally {
       setIsReviewing(false);
     }
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate("/auth");
   };
 
   const filteredInvestigations = investigations.filter((item) =>
@@ -906,8 +905,7 @@ export default function OperationalTruthPage() {
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden max-w-[180px] truncate text-xs text-muted-foreground md:inline">Welcome, {user?.name || "User"}</span>
-          <button onClick={() => navigate("/chat")} className="hidden rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"><MessageSquareText className="mr-2 h-3.5 w-3.5" />General chat</button>
-          <button onClick={handleLogout} className="inline-flex items-center rounded-lg px-2.5 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"><LogOut className="mr-1.5 h-3.5 w-3.5" /><span className="hidden sm:inline">Sign out</span></button>
+          <span className="hidden max-w-[220px] truncate text-xs text-muted-foreground md:inline">{user?.name ? `Welcome, ${user.name}` : "Guest workspace · no account required"}</span>
         </div>
       </header>
 
@@ -928,7 +926,7 @@ export default function OperationalTruthPage() {
 
           <div className="mx-auto mt-8 max-w-6xl rounded-xl border border-dashed border-border bg-card/50 px-4 py-3 text-[11px] leading-5 text-muted-foreground">
             <span className="font-semibold text-foreground">Workspace storage:</span>{" "}
-            {syncStatus === "synced" ? "Operational records are synchronised with the secure Appwrite workspace." : syncStatus === "syncing" ? "Synchronising operational records…" : syncStatus === "connecting" ? "Connecting to the secure operational workspace…" : syncStatus === "error" ? "Remote synchronisation failed. Your latest changes remain saved in this browser; check the function deployment and retry." : "The remote workspace is unavailable. Your records remain saved in this browser and will be synchronised after the connection is restored."}
+            {syncStatus === "synced" ? "Operational records are synchronised with the secure Appwrite workspace." : syncStatus === "syncing" ? "Synchronising operational records…" : syncStatus === "connecting" ? "Connecting to the secure operational workspace…" : syncStatus === "guest" ? "Public guest access is enabled. No sign-in or account is required. Records are saved only in this browser on this device; remote account synchronisation is paused." : syncStatus === "error" ? "Remote synchronisation failed. Your latest changes remain saved in this browser; check the function deployment and retry." : "The remote workspace is unavailable. Your records remain saved in this browser and will be synchronised after the connection is restored."}
             {" "}Evidence entries currently store source details and summaries; direct file ingestion and live system connections are not enabled in this release.
           </div>
         </main>
