@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import OperationalTruthPage from "./pages/OperationalTruthPage";
+import ChatPage from "./pages/ChatPage";
+import AuthPage from "./pages/AuthPage";
 import DeveloperPage from "./pages/DeveloperPage";
 import ApiKeysPage from "./pages/ApiKeysPage";
 import DipaPage from "./pages/DipaPage";
@@ -46,6 +48,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/auth" element={<Navigate to="/" replace />} />
+          <Route path="/admin/login" element={<AuthPage />} />
           <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
 
           {/* Admin console — gated by hasAdminAccess() inside AdminLayout, not by user auth */}
@@ -71,6 +74,8 @@ const App = () => (
             <Route path="flags" element={<FlagsPage />} />
             <Route path="audit" element={<AuditPage />} />
             <Route path="settings" element={<SystemSettingsPage />} />
+            <Route path="compare" element={<ComparePage />} />
+            <Route path="saved-runs" element={<SavedRunsPage />} />
             {/* unknown admin child → back to admin dashboard rather than global 404 */}
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
@@ -78,13 +83,13 @@ const App = () => (
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<OperationalTruthPage />} />
             <Route path="/operational-truth" element={<OperationalTruthPage />} />
-            <Route path="/chat" element={<Navigate to="/" replace />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/saved-runs" element={<SavedRunsPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/compare" element={<Navigate to="/admin/compare" replace />} />
+            <Route path="/saved-runs" element={<Navigate to="/admin/saved-runs" replace />} />
             <Route path="/developer" element={<DeveloperPage />} />
-            <Route path="/api-keys" element={<ApiKeysPage />} />
-            <Route path="/dipa" element={<DipaPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/api-keys" element={<Navigate to="/developer" replace />} />
+            <Route path="/dipa" element={<Navigate to="/admin/dipa" replace />} />
+            <Route path="/settings" element={<Navigate to="/admin/settings" replace />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />
