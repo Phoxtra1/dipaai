@@ -1,15 +1,13 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
   BadgeCheck,
   CalendarClock,
-  CheckCircle2,
   ChevronRight,
   CircleAlert,
   ClipboardCheck,
-  Clock3,
   FileCheck2,
   FilePlus2,
   FolderOpen,
@@ -126,7 +124,7 @@ function statusTone(status: FindingStatus | ActionStatus | InvestigationStatus) 
   return "border-border bg-muted text-muted-foreground";
 }
 
-function Pill({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "good" | "warn" | "bad" }) {
+function Pill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "good" | "warn" | "bad" }) {
   const tones = {
     neutral: "border-border bg-muted text-muted-foreground",
     good: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
@@ -140,7 +138,7 @@ function SectionTitle({ eyebrow, title, description, action }: {
   eyebrow?: string;
   title: string;
   description?: string;
-  action?: React.ReactNode;
+  action?: ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -154,7 +152,7 @@ function SectionTitle({ eyebrow, title, description, action }: {
   );
 }
 
-function EmptyState({ title, description, action }: { title: string; description: string; action?: React.ReactNode }) {
+function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/70 px-6 py-12 text-center">
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -196,7 +194,7 @@ function MetricCard({ label, value, detail, icon: Icon, tone = "blue" }: {
   );
 }
 
-function StatusTag({ status, children }: { status: FindingStatus | ActionStatus | InvestigationStatus; children: React.ReactNode }) {
+function StatusTag({ status, children }: { status: FindingStatus | ActionStatus | InvestigationStatus; children: ReactNode }) {
   return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ${statusTone(status)}`}>{children}</span>;
 }
 
@@ -968,7 +966,7 @@ export default function OperationalTruthPage() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block space-y-1.5"><span className="text-xs font-semibold text-foreground">{label}</span>{children}</label>;
 }
 
