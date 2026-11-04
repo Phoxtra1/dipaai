@@ -511,7 +511,7 @@ async function saveWorkspace(context, workspace) {
     outcome_note: item.outcomeNote,
     created_at: item.createdAt,
     updated_at: item.updatedAt,
-    verified_at: item.status === "verified" ? item.updatedAt : "",
+    verified_at: item.status === "verified" ? item.updatedAt : null,
   }));
   await saveTableItems(all.reviews, TABLES.reviews, "reviews", (item) => ({
     investigation_id: item.investigationId,
