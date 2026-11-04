@@ -132,3 +132,78 @@ export function createInvestigation(
     updatedAt: now,
   };
 }
+
+
+/* -------------------------------------------------------------------------- */
+/* Appwrite Function persistence                                              */
+/* -------------------------------------------------------------------------- */
+
+import { ExecutionMethod } from "appwrite";
+import { functions } from "@/integrations/appwrite/client";
+
+const OPERATIONAL_TRUTH_FUNCTION_ID = "operational-truth-api";
+let remoteSaveQueue: Promise<void> = Promise.resolve();
+
+type FunctionEnvelope<T> = {
+  success: boolean;
+  data?: T;
+  counts?: { created: number; updated: number; unchanged: number };
+  message?: string;
+};
+
+async function executeOperationalTruth<T>(
+  path: string,
+  method: ExecutionMethod,
+  workspace?: OperationalTruthWorkspace,
+): Promise<FunctionEnvelope<T>> {
+  const execution = await functions.createExecution({
+    functionId: OPERATIONAL_TRUTH_FUNCTION_ID,
+    body: workspace ? JSON.stringify(workspace) : "",
+    async: false,
+    xpath: path,
+    method,
+  });
+
+  const statusCode = execution.responseStatusCode ?? 0;
+  let payload: FunctionEnvelope<T>;
+  try {
+    payload = JSON.parse(execution.responseBody || "{}") as FunctionEnvelope<T>;
+  } catch {
+    throw new Error("Operational Truth function returned an unreadable response.");
+  }
+
+  if (execution.status !== "completed" || statusCode < 200 || statusCode >= 300 || payload.success !== true) {
+    throw new Error(payload.message || `Operational Truth function failed (HTTP ${statusCode || "unknown"}).`);
+  }
+  return payload;
+}
+
+/** Returns null only when no remote function response is available. Errors are surfaced to the caller. */
+export async function loadRemoteOperationalTruthWorkspace(): Promise<OperationalTruthWorkspace> {
+  const result = await executeOperationalTruth<OperationalTruthWorkspace>(
+    "/workspace",
+    ExecutionMethod.GET,
+  );
+  if (!result.data || !Array.isArray(result.data.investigations)) {
+    throw new Error("Operational Truth function returned an invalid workspace.");
+  }
+  return result.data;
+}
+
+/** Persists the full workspace snapshot. The function only creates/updates records; it never deletes records. */
+export function saveRemoteOperationalTruthWorkspace(
+  workspace: OperationalTruthWorkspace,
+): Promise<void> {
+  // Serialize full-snapshot writes so a slower earlier request cannot overwrite
+  // a newer workspace snapshot.
+  remoteSaveQueue = remoteSaveQueue
+    .catch(() => undefined)
+    .then(async () => {
+      await executeOperationalTruth<OperationalTruthWorkspace>(
+        "/workspace",
+        ExecutionMethod.POST,
+        workspace,
+      );
+    });
+  return remoteSaveQueue;
+}

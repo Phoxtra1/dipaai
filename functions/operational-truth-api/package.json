@@ -1,0 +1,9 @@
+{
+  "name": "dipa-operational-truth-function",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test index.test.js"
+  }
+}
