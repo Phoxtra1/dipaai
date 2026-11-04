@@ -91,12 +91,12 @@ export function resolveAdminRole(userRoles: string[]): AdminRole | null {
   return priority.find((role) => normalized.includes(role)) ?? null;
 }
 
-export function canAccess(section: AdminSection, role: AdminRole | null): boolean {
+export function canAccess(section: AdminSection, role: AdminRole | null = null): boolean {
   if (!role) return false;
   const permissions = PERMISSIONS[role];
   return permissions === "*" || permissions.includes(section);
 }
 
-export function canMutate(role: AdminRole | null): boolean {
+export function canMutate(role: AdminRole | null = null): boolean {
   return role !== null && role !== "readonly_auditor" && role !== "security_auditor";
 }
