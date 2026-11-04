@@ -22,7 +22,6 @@ import {
   X,
 } from "lucide-react";
 import { DipaIcon } from "@/components/DipaIcon";
-import { getCurrentUser } from "@/services/authFrontendService";
 import { sendMessage } from "@/services/aiService";
 import { getSelectedModel } from "@/services/settingsService";
 import { APP_VERSION } from "@/services/bootstrapService";
@@ -198,7 +197,9 @@ function StatusTag({ status, children }: { status: FindingStatus | ActionStatus 
 }
 
 export default function OperationalTruthPage() {
-  const user = getCurrentUser();
+  // Temporary public mode: do not reuse a cached Appwrite identity. All guest
+  // work stays local until sign-in and shared workspace access are re-enabled.
+  const user: { id: string; name: string; email: string } | null = null;
   const [workspace, setWorkspace] = useState<OperationalTruthWorkspace>(loadOperationalTruthWorkspace);
   const [syncStatus, setSyncStatus] = useState<"connecting" | "synced" | "local" | "guest" | "syncing" | "error">(user?.id ? "connecting" : "guest");
   const remoteReady = useRef(false);
