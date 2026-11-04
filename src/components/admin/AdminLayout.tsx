@@ -46,7 +46,7 @@ export function AdminLayout() {
           <ShieldAlert className="mx-auto mb-4 h-10 w-10 text-destructive" />
           <h1 className="text-xl font-semibold">Administrator access required</h1>
           <p className="mt-2 text-sm text-muted-foreground">This area is restricted to authorised Dipa administrators. Public users cannot access administration tools.</p>
-          <Button className="mt-5" onClick={() => navigate("/")}>Return to Dipa</Button>
+          <div className="mt-5 flex flex-wrap justify-center gap-2"><Button variant="outline" onClick={() => navigate("/")}>Return to Dipa</Button><Button onClick={() => navigate("/admin/login?next=/admin")}>Administrator sign in</Button></div>
         </div>
       </div>
     );
