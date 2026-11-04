@@ -147,7 +147,7 @@ const tables = [
 ];
 
 function string(key, size, required = false, defaultValue) {
-  return { key, type: "string", size, required, ...(defaultValue !== undefined ? { default: defaultValue } : {}) };
+  return { key, type: "varchar", size, required, ...(defaultValue !== undefined ? { default: defaultValue } : {}) };
 }
 function text(key, required = false, defaultValue) {
   return { key, type: "text", required, ...(defaultValue !== undefined ? { default: defaultValue } : {}) };
@@ -245,7 +245,7 @@ async function ensureColumn(tableId, column) {
   }
 
   const payload = { key: column.key, required: column.required, ...(column.default !== undefined ? { default: column.default } : {}) };
-  if (column.type === "string") payload.size = column.size;
+  if (column.type === "varchar") payload.size = column.size;
   await request("POST", `${base}/${column.type}`, payload);
   console.log(`    Added ${tableId}.${column.key}`);
 
