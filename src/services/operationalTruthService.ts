@@ -142,6 +142,7 @@ import { ExecutionMethod } from "appwrite";
 import { functions } from "@/integrations/appwrite/client";
 
 const OPERATIONAL_TRUTH_FUNCTION_ID = "operational-truth-api";
+let remoteSaveQueue: Promise<void> = Promise.resolve();
 
 type FunctionEnvelope<T> = {
   success: boolean;
@@ -190,12 +191,19 @@ export async function loadRemoteOperationalTruthWorkspace(): Promise<Operational
 }
 
 /** Persists the full workspace snapshot. The function only creates/updates records; it never deletes records. */
-export async function saveRemoteOperationalTruthWorkspace(
+export function saveRemoteOperationalTruthWorkspace(
   workspace: OperationalTruthWorkspace,
 ): Promise<void> {
-  await executeOperationalTruth<OperationalTruthWorkspace>(
-    "/workspace",
-    ExecutionMethod.POST,
-    workspace,
-  );
+  // Serialize full-snapshot writes so a slower earlier request cannot overwrite
+  // a newer workspace snapshot.
+  remoteSaveQueue = remoteSaveQueue
+    .catch(() => undefined)
+    .then(async () => {
+      await executeOperationalTruth<OperationalTruthWorkspace>(
+        "/workspace",
+        ExecutionMethod.POST,
+        workspace,
+      );
+    });
+  return remoteSaveQueue;
 }
