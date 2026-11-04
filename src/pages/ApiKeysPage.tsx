@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { getCurrentUser } from "@/services/authFrontendService";
 import {
   listKeys, createKey, revokeKey, deleteKey, revealSecretOnce, canReveal,
   rotateKey, KEY_ENVS,
@@ -28,6 +29,7 @@ import {
 
 export default function ApiKeysPage() {
   const navigate = useNavigate();
+  const [signedIn] = useState(() => Boolean(getCurrentUser()));
   const [keys, setKeys] = useState<DipaApiKey[]>([]);
   const [source, setSource] = useState<KeySource>("appwrite");
   const [loading, setLoading] = useState(true);
@@ -66,7 +68,7 @@ export default function ApiKeysPage() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { if (signedIn) load(); else setLoading(false); }, []);
 
   const usage = usages;
   const totals = useMemo(() => usage.reduce(
@@ -122,6 +124,21 @@ export default function ApiKeysPage() {
         : [...draft.modelWhitelist, m],
     });
   };
+
+  if (!signedIn) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-background p-6">
+        <div className="max-w-lg rounded-2xl border border-border bg-card p-7 text-center">
+          <KeyRound className="mx-auto mb-4 h-9 w-9 text-primary" />
+          <h1 className="text-xl font-semibold">Dipa API keys</h1>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            The Developer Playground is available without an account. Issuing and managing personal API keys is temporarily paused while Dipa is operating in public guest mode. API keys must be tied to a verified owner so they can be secured, limited and revoked.
+          </p>
+          <Button className="mt-5" onClick={() => navigate("/developer")}>Open Developer Playground</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
