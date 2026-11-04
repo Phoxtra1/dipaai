@@ -97,7 +97,11 @@ function changed(existing, data) {
 }
 
 function query(method, attribute, values) {
-  return JSON.stringify({ method, attribute, values });
+  return JSON.stringify({
+    method,
+    ...(attribute ? { attribute } : {}),
+    values,
+  });
 }
 
 function rowPermissions(userId, audit = false) {
