@@ -4,7 +4,6 @@ import {
   Trash2,
   MessageSquare,
   MoreVertical,
-  User,
   History,
   X,
   Pencil,
@@ -207,8 +206,6 @@ export function ChatSidebar({
               )}
             </>
           )}
-
-}
         </div>
       )}
     </aside>
