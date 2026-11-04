@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -34,6 +34,8 @@ import {
   createInvestigation,
   loadOperationalTruthWorkspace,
   saveOperationalTruthWorkspace,
+  loadRemoteOperationalTruthWorkspace,
+  saveRemoteOperationalTruthWorkspace,
   type ActionStatus,
   type EvidenceItem,
   type EvidenceQuality,
@@ -202,6 +204,8 @@ export default function OperationalTruthPage() {
   const navigate = useNavigate();
   const user = getCurrentUser();
   const [workspace, setWorkspace] = useState<OperationalTruthWorkspace>(loadOperationalTruthWorkspace);
+  const [syncStatus, setSyncStatus] = useState<"connecting" | "synced" | "local" | "syncing" | "error">("connecting");
+  const remoteReady = useRef(false);
   const [view, setView] = useState<View>("overview");
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [caseTab, setCaseTab] = useState<CaseTab>("summary");
@@ -250,6 +254,52 @@ export default function OperationalTruthPage() {
   const itemsToVerify = allFindings.filter((item) => item.status !== "supported").length;
   const actionsAwaitingOutcome = allActions.filter((item) => item.status === "completed").length;
   const conflictingFindings = allFindings.filter((item) => item.status === "conflicting").length;
+
+  useEffect(() => {
+    let cancelled = false;
+    remoteReady.current = false;
+
+    const hydrate = async () => {
+      try {
+        const remote = await loadRemoteOperationalTruthWorkspace();
+        if (cancelled) return;
+
+        const local = loadOperationalTruthWorkspace();
+        const merged = new Map(remote.investigations.map((item) => [item.id, item]));
+        for (const item of local.investigations) {
+          const current = merged.get(item.id);
+          if (!current || item.updatedAt > current.updatedAt) merged.set(item.id, item);
+        }
+        const next: OperationalTruthWorkspace = {
+          investigations: [...merged.values()].sort((a, b) => b.updatedAt - a.updatedAt),
+          updatedAt: Date.now(),
+        };
+
+        setWorkspace(next);
+        saveOperationalTruthWorkspace(next);
+        remoteReady.current = true;
+        setSyncStatus("synced");
+      } catch {
+        if (cancelled) return;
+        remoteReady.current = true;
+        setSyncStatus("local");
+      }
+    };
+
+    void hydrate();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!remoteReady.current) return;
+    setSyncStatus("syncing");
+    const timer = window.setTimeout(() => {
+      void saveRemoteOperationalTruthWorkspace(workspace)
+        .then(() => setSyncStatus("synced"))
+        .catch(() => setSyncStatus("error"));
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [workspace]);
 
   const persist = (next: OperationalTruthWorkspace) => {
     setWorkspace(next);
@@ -877,7 +927,9 @@ export default function OperationalTruthPage() {
           <div className="mx-auto max-w-6xl">{content()}</div>
 
           <div className="mx-auto mt-8 max-w-6xl rounded-xl border border-dashed border-border bg-card/50 px-4 py-3 text-[11px] leading-5 text-muted-foreground">
-            <span className="font-semibold text-foreground">Workspace storage:</span> investigation records are currently saved in this browser for this signed-in account. They are not yet synchronised across devices. Evidence entries store source details and summaries; direct file ingestion and live system connections are not enabled in this release.
+            <span className="font-semibold text-foreground">Workspace storage:</span>{" "}
+            {syncStatus === "synced" ? "Operational records are synchronised with the secure Appwrite workspace." : syncStatus === "syncing" ? "Synchronising operational records…" : syncStatus === "connecting" ? "Connecting to the secure operational workspace…" : syncStatus === "error" ? "Remote synchronisation failed. Your latest changes remain saved in this browser; check the function deployment and retry." : "The remote workspace is unavailable. Your records remain saved in this browser and will be synchronised after the connection is restored."}
+            {" "}Evidence entries currently store source details and summaries; direct file ingestion and live system connections are not enabled in this release.
           </div>
         </main>
       </div>
