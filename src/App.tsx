@@ -5,8 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import OperationalTruthPage from "./pages/OperationalTruthPage";
-import AuthPage from "./pages/AuthPage";
-import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
 import ApiKeysPage from "./pages/ApiKeysPage";
 import DipaPage from "./pages/DipaPage";
@@ -47,7 +45,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/auth" element={<Navigate to="/" replace />} />
           <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
 
           {/* Admin console — gated by hasAdminAccess() inside AdminLayout, not by user auth */}
@@ -80,7 +78,7 @@ const App = () => (
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<OperationalTruthPage />} />
             <Route path="/operational-truth" element={<OperationalTruthPage />} />
-            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/chat" element={<Navigate to="/" replace />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/saved-runs" element={<SavedRunsPage />} />
             <Route path="/developer" element={<DeveloperPage />} />
