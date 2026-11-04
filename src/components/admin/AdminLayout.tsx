@@ -60,6 +60,7 @@ export function AdminLayout() {
           <div className="text-sm text-muted-foreground">Dipa Administration · {user.name}</div>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="ghost" onClick={() => navigate("/chat")}><MessageSquare className="mr-1 h-4 w-4" /> Chat</Button>
+            <Button size="sm" variant="ghost" onClick={() => navigate("/developer")}>Developer API</Button>
             <Button size="sm" variant="ghost" onClick={() => navigate("/")}><Home className="mr-1 h-4 w-4" /> Operational Truth</Button>
             <Button size="sm" variant="ghost" onClick={() => navigate("/")}><LogOut className="mr-1 h-4 w-4" /> Exit admin</Button>
           </div>
