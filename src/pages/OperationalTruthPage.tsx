@@ -488,7 +488,7 @@ export default function OperationalTruthPage() {
         userId: user?.id,
         messages: [
           {
-            role: "system",
+            role: "user",
             content: [
               "You are an evidence-review assistant inside an Operational Truth workbench.",
               "Review only the supplied records. Do not invent sources, events, numbers, people, causes, motives, or missing facts.",
@@ -496,9 +496,9 @@ export default function OperationalTruthPage() {
               "Do not accuse a person or organisation. Do not present an AI interpretation as a verified finding.",
               "Use the headings: What the records show; Agreements and conflicts; What remains unverified; Evidence needed next; Suggested checks.",
               "State plainly when the available evidence is insufficient. Keep every conclusion traceable to the supplied record titles.",
+              "\n\nRecords:\n" + JSON.stringify(context, null, 2),
             ].join(" "),
           },
-          { role: "user", content: JSON.stringify(context, null, 2) },
         ],
         onDelta: (chunk) => {
           response += chunk;
