@@ -4,7 +4,6 @@ import {
   Trash2,
   MessageSquare,
   MoreVertical,
-  Settings,
   User,
   History,
   X,
@@ -14,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import type { ChatSession } from "@/services/chatSessionService";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
 
 interface ChatSidebarProps {
   sessions: ChatSession[];
@@ -27,7 +25,7 @@ interface ChatSidebarProps {
   onClose?: () => void;
 }
 
-type SidebarView = "icons" | "history" | "settings";
+type SidebarView = "icons" | "history";
 
 export function ChatSidebar({
   sessions,
@@ -43,7 +41,6 @@ export function ChatSidebar({
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
-  const navigate = useNavigate();
 
   const toggleView = (v: SidebarView) => setView((cur) => (cur === v ? "icons" : v));
 
@@ -87,15 +84,6 @@ export function ChatSidebar({
 
         <div className="flex-1" />
 
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={() => navigate("/settings")}
-          title="Settings"
-          className="h-9 w-9 rounded-xl"
-        >
-          <Settings className="w-5 h-5" />
-        </Button>
 
         {onClose && (
           <Button
@@ -220,27 +208,7 @@ export function ChatSidebar({
             </>
           )}
 
-          {view === "settings" && (
-            <>
-              <div className="px-3 py-3 border-b border-sidebar-border">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Settings
-                </h2>
-              </div>
-              <div className="flex-1 p-3 space-y-2">
-                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground">
-                  <User className="w-4 h-4 opacity-60" />
-                  <div className="text-left">
-                    <div className="font-medium text-xs">Profile</div>
-                    <div className="text-[11px] text-muted-foreground">Account & preferences</div>
-                  </div>
-                </button>
-                <div className="px-3 py-3 text-xs text-muted-foreground leading-relaxed">
-                  Sign in to save chats across devices and customize your experience.
-                </div>
-              </div>
-            </>
-          )}
+}
         </div>
       )}
     </aside>
