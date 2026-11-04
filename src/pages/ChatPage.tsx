@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home, Settings, Key, Bot } from "lucide-react";
+import { Moon, Sun, Menu, Home, Key } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -26,7 +26,6 @@ import {
 import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
-import SettingsPage from "@/pages/SettingsPage";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
 import { useNavigate } from "react-router-dom";
 
@@ -310,16 +309,6 @@ export default function ChatPage() {
 
           <div className="flex items-center gap-1">
             <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => navigate("/dipa")}
-              title="Dipa Coder — Amineva Coding Agent"
-              className="rounded-xl gap-1 h-8 px-2 text-[11px] font-medium"
-            >
-              <Bot className="w-4 h-4" />
-              <span className="hidden sm:inline">Dipa Coder</span>
-            </Button>
-            <Button
               size="icon"
               variant="ghost"
               onClick={handleGoHome}
@@ -336,15 +325,6 @@ export default function ChatPage() {
               className="rounded-xl"
             >
               <Key className="w-4 h-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => navigate("/settings")}
-              title="Settings"
-              className="rounded-xl"
-            >
-              <Settings className="w-4 h-4" />
             </Button>
             <Button
               size="icon"
