@@ -241,6 +241,15 @@ async function ensureColumn(tableId, column) {
     if (current.type && current.type !== column.type) {
       throw new Error(`Schema conflict: ${tableId}.${column.key} is ${current.type}, expected ${column.type}. No existing data was changed.`);
     }
+    if (current.status && current.status !== "available") {
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const ready = await getOrNull(`${base}/${encodeURIComponent(column.key)}`);
+        if (ready?.status === "available") return;
+        if (ready?.status === "failed") throw new Error(`Appwrite failed to create ${tableId}.${column.key}`);
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      throw new Error(`Timed out waiting for ${tableId}.${column.key} to become available.`);
+    }
     return;
   }
 
