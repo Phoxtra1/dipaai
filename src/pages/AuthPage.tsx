@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,8 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
+  const isAdminLogin = location.pathname.startsWith("/admin/login");
   const [searchParams] = useSearchParams();
   const nextPath = searchParams.get("next") === "/admin" ? "/admin" : "/";
 
@@ -50,12 +52,10 @@ export default function AuthPage() {
         <div className="flex flex-col items-center mb-8">
           <DipaIcon src="/dipa-icon.png" size="lg" className="mb-4" />
           <h1 className="text-3xl font-bold tracking-tight text-foreground text-center">
-            {isLogin ? "Welcome back" : "Create an account"}
+            {isAdminLogin ? "Administrator sign in" : isLogin ? "Welcome back" : "Create an account"}
           </h1>
           <p className="text-muted-foreground mt-2 text-center">
-            {isLogin
-              ? "Enter your credentials to access Dipa."
-              : "Join the next-generation SI ecosystem."}
+            {isAdminLogin ? "Sign in with an authorised administrator account." : isLogin ? "Enter your credentials to access Dipa." : "Join the next-generation SI ecosystem."}
           </p>
         </div>
 
@@ -106,23 +106,21 @@ export default function AuthPage() {
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>
-                  {isLogin ? "Sign In" : "Sign Up"}
+                  {isAdminLogin ? "Sign in to administration" : isLogin ? "Sign In" : "Sign Up"}
                   <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
-            <button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-primary font-medium hover:underline focus:outline-none"
-            >
-              {isLogin ? "Sign up" : "Sign in"}
-            </button>
-          </div>
+          {!isAdminLogin && (
+            <div className="mt-6 text-center text-sm text-muted-foreground">
+              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-primary font-medium hover:underline focus:outline-none">
+                {isLogin ? "Sign up" : "Sign in"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
