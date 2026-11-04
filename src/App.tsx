@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import HomePage from "./pages/HomePage";
+import OperationalTruthPage from "./pages/OperationalTruthPage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
@@ -78,7 +78,8 @@ const App = () => (
           </Route>
 
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<OperationalTruthPage />} />
+            <Route path="/operational-truth" element={<OperationalTruthPage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/saved-runs" element={<SavedRunsPage />} />
