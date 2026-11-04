@@ -8,6 +8,7 @@ import OperationalTruthPage from "./pages/OperationalTruthPage";
 import ChatPage from "./pages/ChatPage";
 import AuthPage from "./pages/AuthPage";
 import DeveloperPage from "./pages/DeveloperPage";
+import ApiKeysPage from "./pages/ApiKeysPage";
 import ComparePage from "./pages/ComparePage";
 import SavedRunsPage from "./pages/SavedRunsPage";
 import NotFound from "./pages/NotFound";
@@ -84,7 +85,7 @@ const App = () => (
             <Route path="/compare" element={<Navigate to="/admin/compare" replace />} />
             <Route path="/saved-runs" element={<Navigate to="/admin/saved-runs" replace />} />
             <Route path="/developer" element={<DeveloperPage />} />
-            <Route path="/api-keys" element={<Navigate to="/developer" replace />} />
+            <Route path="/api-keys" element={<ApiKeysPage />} />
             <Route path="/dipa" element={<Navigate to="/admin/dipa" replace />} />
             <Route path="/settings" element={<Navigate to="/admin/settings" replace />} />
           </Route>
