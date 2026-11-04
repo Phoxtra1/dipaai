@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { AdminSidebar } from "./AdminSidebar";
 import { Button } from "@/components/ui/button";
-import { Home, MessageSquare, LogOut, ShieldAlert } from "lucide-react";
-import { fetchRoles, refreshSession, type User } from "@/services/authFrontendService";
+import { Home, MessageSquare, ShieldAlert } from "lucide-react";
+import { fetchRoles, logout, refreshSession, type User } from "@/services/authFrontendService";
 import { resolveAdminRole, type AdminRole } from "@/services/adminRoleService";
 
 export function AdminLayout() {
@@ -46,7 +46,14 @@ export function AdminLayout() {
           <ShieldAlert className="mx-auto mb-4 h-10 w-10 text-destructive" />
           <h1 className="text-xl font-semibold">Administrator access required</h1>
           <p className="mt-2 text-sm text-muted-foreground">This area is restricted to authorised Dipa administrators. Public users cannot access administration tools.</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2"><Button variant="outline" onClick={() => navigate("/")}>Return to Dipa</Button><Button onClick={() => navigate("/admin/login?next=/admin")}>Administrator sign in</Button></div>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <Button variant="outline" onClick={() => navigate("/")}>Return to Dipa</Button>
+            {user ? (
+              <Button onClick={async () => { await logout(); navigate("/admin/login?next=/admin"); }}>Sign out and switch account</Button>
+            ) : (
+              <Button onClick={() => navigate("/admin/login?next=/admin")}>Administrator sign in</Button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -62,7 +69,6 @@ export function AdminLayout() {
             <Button size="sm" variant="ghost" onClick={() => navigate("/chat")}><MessageSquare className="mr-1 h-4 w-4" /> Chat</Button>
             <Button size="sm" variant="ghost" onClick={() => navigate("/developer")}>Developer API</Button>
             <Button size="sm" variant="ghost" onClick={() => navigate("/")}><Home className="mr-1 h-4 w-4" /> Operational Truth</Button>
-            <Button size="sm" variant="ghost" onClick={() => navigate("/")}><LogOut className="mr-1 h-4 w-4" /> Exit admin</Button>
           </div>
         </header>
         <main className="flex-1 min-w-0 overflow-y-auto">
