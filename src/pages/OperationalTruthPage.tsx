@@ -904,8 +904,11 @@ export default function OperationalTruthPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden max-w-[180px] truncate text-xs text-muted-foreground md:inline">Welcome, {user?.name || "User"}</span>
-          <span className="hidden max-w-[220px] truncate text-xs text-muted-foreground md:inline">{user?.name ? `Welcome, ${user.name}` : "Guest workspace · no account required"}</span>
+          <nav className="flex items-center gap-2">
+            <a href="/chat" className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Chat</a>
+            <a href="/developer" className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Developer API</a>
+          </nav>
+          <span className="hidden max-w-[220px] truncate text-xs text-muted-foreground md:inline">Guest workspace · no account required</span>
         </div>
       </header>
 
