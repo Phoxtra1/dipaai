@@ -284,9 +284,6 @@ export default function DeveloperPage() {
           <Button size="sm" variant="ghost" className="rounded-lg" onClick={reset} disabled={streaming || !messages.length}>
             <RotateCcw className="w-4 h-4" />
           </Button>
-          <Button size="sm" variant="outline" className="rounded-lg" onClick={() => navigate("/compare")}>
-            <Sparkles className="w-4 h-4 mr-1" /> Compare tiers
-          </Button>
         </div>
       </header>
 
