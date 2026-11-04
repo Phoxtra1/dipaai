@@ -12,7 +12,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { getCurrentUser } from "@/services/authFrontendService";
+import { refreshSession } from "@/services/authFrontendService";
 import {
   listKeys, createKey, revokeKey, deleteKey, revealSecretOnce, canReveal,
   rotateKey, KEY_ENVS,
@@ -29,7 +29,7 @@ import {
 
 export default function ApiKeysPage() {
   const navigate = useNavigate();
-  const [signedIn] = useState(() => Boolean(getCurrentUser()));
+  const [signedIn, setSignedIn] = useState(false);
   const [keys, setKeys] = useState<DipaApiKey[]>([]);
   const [source, setSource] = useState<KeySource>("appwrite");
   const [loading, setLoading] = useState(true);
@@ -68,7 +68,15 @@ export default function ApiKeysPage() {
     }
   };
 
-  useEffect(() => { if (signedIn) load(); else setLoading(false); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    refreshSession().then((user) => {
+      if (cancelled) return;
+      if (user) { setSignedIn(true); void load(); }
+      else setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const usage = usages;
   const totals = useMemo(() => usage.reduce(
