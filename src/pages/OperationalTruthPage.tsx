@@ -12,7 +12,6 @@ import {
   FolderOpen,
   Home,
   ListChecks,
-  MessageSquareText,
   Plus,
   Search,
   ShieldAlert,
