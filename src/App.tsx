@@ -45,7 +45,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/auth" element={<Navigate to="/" replace />} />
+          <Route path="/auth" element={<AuthPage />} />
           <Route path="/admin/login" element={<AuthPage />} />
           <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
 

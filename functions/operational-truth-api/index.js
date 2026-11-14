@@ -5,6 +5,7 @@ const TABLES = {
   actions: "ot_actions",
   reviews: "ot_reviews",
   audit: "ot_audit_events",
+  conversation: "ot_conversation_messages",
 };
 
 const MAX_ITEMS = {
@@ -127,9 +128,15 @@ function appwriteContext(req) {
   const databaseId = process.env.APPWRITE_DATABASE_ID || "";
   const jwt = req.headers?.["x-appwrite-user-jwt"];
   const userId = req.headers?.["x-appwrite-user-id"];
+  const inspection = process.env.OPERATIONAL_TRUTH_MODE === "inspection";
+  const runtimeKey = req.headers?.["x-appwrite-key"];
 
   if (!endpoint || !projectId || !databaseId) {
     throw new HttpError(503, "Operational Truth storage is not configured on this function.");
+  }
+  if (inspection) {
+    if (!runtimeKey) throw new HttpError(503, "Shared inspection storage is not configured on this function.");
+    return { endpoint, projectId, databaseId, key: runtimeKey, userId: "inspection-workspace", inspection: true };
   }
   if (!jwt || !userId) {
     throw new HttpError(401, "Sign in to access Operational Truth.");
@@ -138,13 +145,16 @@ function appwriteContext(req) {
   return { endpoint, projectId, databaseId, jwt, userId };
 }
 
+function accessHeaders(context) {
+  return { "X-Appwrite-Project": context.projectId, ...(context.key ? { "X-Appwrite-Key": context.key } : { "X-Appwrite-JWT": context.jwt }) };
+}
+
 async function appwriteRequest(context, method, path, body) {
   const response = await fetch(`${context.endpoint}${path}`, {
     method,
     headers: {
       "Content-Type": "application/json",
-      "X-Appwrite-Project": context.projectId,
-      "X-Appwrite-JWT": context.jwt,
+      ...accessHeaders(context),
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
@@ -179,10 +189,7 @@ async function listOwnedRows(context, tableId) {
     url.searchParams.append("queries[]", query("offset", null, [offset]));
     const response = await fetch(url, {
       method: "GET",
-      headers: {
-        "X-Appwrite-Project": context.projectId,
-        "X-Appwrite-JWT": context.jwt,
-      },
+      headers: accessHeaders(context),
     });
     const raw = await response.text();
     let payload = {};
@@ -203,6 +210,8 @@ async function listOwnedRows(context, tableId) {
 }
 
 async function writeRow(context, tableId, recordId, data, existing, audit = false) {
+  // Full snapshots must not roll back a newer edit from another device.
+  if (existing && data.updated_at && existing.updated_at && new Date(data.updated_at) < new Date(existing.updated_at)) return false;
   if (!changed(existing, data)) return false;
   const path = `${tablePath(context, tableId)}/${encodeURIComponent(recordId)}`;
   if (existing) {
@@ -211,7 +220,7 @@ async function writeRow(context, tableId, recordId, data, existing, audit = fals
     await appwriteRequest(context, "POST", tablePath(context, tableId), {
       rowId: recordId,
       data,
-      permissions: rowPermissions(context.userId, audit),
+      permissions: context.inspection ? [] : rowPermissions(context.userId, audit),
     });
   }
   return true;
@@ -233,7 +242,7 @@ async function appendAudit(context, event) {
   await appwriteRequest(context, "POST", tablePath(context, TABLES.audit), {
     rowId: eventId,
     data,
-    permissions: rowPermissions(context.userId, true),
+    permissions: context.inspection ? [] : rowPermissions(context.userId, true),
   });
 }
 
@@ -426,6 +435,12 @@ async function saveWorkspace(context, workspace) {
   for (const [key, items] of Object.entries(all)) {
     if (items.length > MAX_ITEMS[key]) throw new HttpError(413, `Too many ${key} records in one workspace save.`);
   }
+  const evidenceOwners = new Map(all.evidence.map((record) => [record.id, record.investigationId]));
+  for (const finding of all.findings) {
+    if (finding.evidenceIds.some((id) => evidenceOwners.get(id) !== finding.investigationId)) {
+      throw new HttpError(400, "Linked evidence must belong to the same investigation as its finding.");
+    }
+  }
   for (const key of ["evidence", "findings", "actions", "reviews"]) {
     for (const record of all[key]) {
       if (!caseIds.has(record.investigationId)) {
@@ -543,9 +558,33 @@ function parseBody(req) {
   return {};
 }
 
+async function readConversation(context) {
+  const rows = await listOwnedRows(context, TABLES.conversation);
+  return rows.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map((row) => ({ id: row.$id, role: row.role, parts: parseJson(row.parts_json, []) }));
+}
+
+async function saveConversation(context, body) {
+  if (!Array.isArray(body.messages) || body.messages.length > 500) throw new HttpError(400, "A conversation must contain no more than 500 messages.");
+  const validated = body.messages.map((message) => {
+    const id = safeId(message.id, "Message ID");
+    if (!["user", "assistant"].includes(message.role)) throw new HttpError(400, "Invalid conversation role.");
+    if (!Array.isArray(message.parts) || !message.parts.length || message.parts.some((part) => part.type !== "text" || typeof part.text !== "string")) throw new HttpError(400, "Conversation messages require text parts.");
+    const parts = message.parts.map((part) => ({ type: "text", text: requiredText(part.text, "Message text", 100000) }));
+    return { id, role: message.role, parts };
+  });
+  const existing = new Set((await listOwnedRows(context, TABLES.conversation)).map((row) => row.$id));
+  for (const message of validated) {
+    if (existing.has(message.id)) continue;
+    await writeRow(context, TABLES.conversation, message.id, { owner_id: context.userId, role: message.role, parts_json: JSON.stringify(message.parts), created_at: new Date().toISOString() }, null);
+  }
+  return readConversation(context);
+}
+
 export default async ({ req, res, log, error }) => {
   try {
     const context = appwriteContext(req);
+    if (req.path === "/conversation" && req.method === "GET") return res.json({ success: true, data: await readConversation(context) });
+    if (req.path === "/conversation" && req.method === "POST") return res.json({ success: true, data: await saveConversation(context, parseBody(req)) });
     if (req.method === "GET" && (req.path === "/workspace" || req.path === "/workspace/")) {
       return res.json({ success: true, data: await readWorkspace(context) });
     }
