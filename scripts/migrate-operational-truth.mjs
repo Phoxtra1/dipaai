@@ -32,6 +32,12 @@ const headers = {
 
 const tables = [
   {
+    id: "ot_conversation_messages",
+    name: "OT Dipa Conversation",
+    columns: [string("owner_id", 36, true), string("role", 20, true), mediumtext("parts_json", true), datetime("created_at", true)],
+    indexes: [{ key: "idx_owner_created", columns: ["owner_id", "created_at"], orders: ["ASC", "ASC"] }],
+  },
+  {
     id: "ot_investigations",
     name: "OT Investigations",
     columns: [

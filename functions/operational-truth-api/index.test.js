@@ -134,3 +134,86 @@ test("creates an investigation with user-scoped row permissions and an audit eve
     globalThis.fetch = originalFetch;
   }
 });
+
+test("inspection access selects a fixed shared workspace, never a browser-supplied owner", async () => {
+  const originalFetch = globalThis.fetch;
+  process.env.OPERATIONAL_TRUTH_MODE = "inspection";
+  const requests = [];
+  globalThis.fetch = async (url, init) => { requests.push({ url: String(url), init }); return mockResponse({ rows: [] }); };
+  try {
+    const req = makeRequest({ authenticated: false });
+    req.headers = { "x-appwrite-key": "runtime-test-key", "x-appwrite-user-id": "attacker-chosen-owner" };
+    const res = makeResponse();
+    await handler({ req, res, log() {}, error() {} });
+    assert.equal(res.statusCode, 200);
+    assert.ok(requests.every((r) => r.url.includes("inspection-workspace")));
+    assert.ok(requests.every((r) => !r.url.includes("attacker-chosen-owner")));
+  } finally { globalThis.fetch = originalFetch; delete process.env.OPERATIONAL_TRUTH_MODE; }
+});
+
+test("inspection mode fails closed without a runtime server key", async () => {
+  process.env.OPERATIONAL_TRUTH_MODE = "inspection";
+  try {
+    const res = makeResponse();
+    await handler({ req: makeRequest({ authenticated: false }), res, log() {}, error() {} });
+    assert.equal(res.statusCode, 503);
+  } finally { delete process.env.OPERATIONAL_TRUTH_MODE; }
+});
+
+test("rejects linking a finding to evidence outside its investigation", async () => {
+  const res = makeResponse();
+  await handler({ req: makeRequest({ method: "POST", bodyJson: { investigations: [{ id: "case-1", title: "Review", question: "What happened?", createdAt: 1, updatedAt: 1, findings: [{ id: "finding-1", statement: "Not verified", evidenceIds: ["missing-evidence"], createdAt: 1 }] }] } }), res, log() {}, error() {} });
+  assert.equal(res.statusCode, 400);
+});
+
+test("saves completed conversation parts as owner-scoped rows", async () => {
+  const originalFetch = globalThis.fetch;
+  const writes = [];
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method === "POST") { writes.push(JSON.parse(init.body)); return mockResponse({ $id: "message-1" }, 201); }
+    return mockResponse({ rows: [] });
+  };
+  try {
+    const res = makeResponse();
+    await handler({ req: makeRequest({ method: "POST", path: "/conversation", bodyJson: { messages: [{ id: "message-1", role: "user", parts: [{ type: "text", text: "What is unverified?" }] }] } }), res, log() {}, error() {} });
+    assert.equal(res.statusCode, 200);
+    assert.equal(writes[0].data.owner_id, "user-123");
+    assert.deepEqual(JSON.parse(writes[0].data.parts_json), [{ type: "text", text: "What is unverified?" }]);
+    assert.ok(writes[0].permissions.includes('read("user:user-123")'));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("readback restores an investigation with its evidence and linked finding", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const path = new URL(url).pathname;
+    const rows = path.includes("ot_investigations") ? [{ $id: "case-1", title: "Delivery check", question: "Do records agree?", status: "under_review", created_at: "2026-11-14T09:00:00Z", updated_at: "2026-11-14T10:00:00Z" }]
+      : path.includes("ot_evidence") ? [{ $id: "evidence-1", investigation_id: "case-1", title: "Delivery note", summary: "12 recorded, 10 received", created_at: "2026-11-14T09:01:00Z" }]
+      : path.includes("ot_findings") ? [{ $id: "finding-1", investigation_id: "case-1", statement: "Two units unreconciled", status: "unverified", evidence_ids_json: '["evidence-1"]', created_at: "2026-11-14T09:02:00Z" }] : [];
+    return mockResponse({ rows });
+  };
+  try {
+    const res = makeResponse();
+    await handler({ req: makeRequest(), res, log() {}, error() {} });
+    assert.equal(res.body.data.investigations[0].title, "Delivery check");
+    assert.equal(res.body.data.investigations[0].evidence[0].summary, "12 recorded, 10 received");
+    assert.deepEqual(res.body.data.investigations[0].findings[0].evidenceIds, ["evidence-1"]);
+    assert.equal(res.body.data.investigations[0].findings[0].status, "unverified");
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("retrying a completed conversation save does not duplicate existing messages", async () => {
+  const originalFetch = globalThis.fetch;
+  let writes = 0;
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method === "POST") writes += 1;
+    return mockResponse({ rows: [{ $id: "message-1", role: "user", parts_json: '[{"type":"text","text":"What is missing?"}]', created_at: "2026-11-14T09:00:00Z" }] });
+  };
+  try {
+    const res = makeResponse();
+    await handler({ req: makeRequest({ method: "POST", path: "/conversation", bodyJson: { messages: [{ id: "message-1", role: "user", parts: [{ type: "text", text: "What is missing?" }] }] } }), res, log() {}, error() {} });
+    assert.equal(res.statusCode, 200);
+    assert.equal(writes, 0);
+    assert.equal(res.body.data.length, 1);
+  } finally { globalThis.fetch = originalFetch; }
+});

@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@/services/authFrontendService";
+import type { UIMessage } from "ai";
 
 export type InvestigationCategory =
   | "Record reconciliation"
@@ -86,8 +86,7 @@ export interface OperationalTruthWorkspace {
 const STORAGE_PREFIX = "dipa_operational_truth_v1";
 
 function storageKey(): string {
-  const userId = getCurrentUser()?.id || "local";
-  return `${STORAGE_PREFIX}:${userId}`;
+  return `${STORAGE_PREFIX}:local`;
 }
 
 export function loadOperationalTruthWorkspace(): OperationalTruthWorkspace {
@@ -143,6 +142,7 @@ import { functions } from "@/integrations/appwrite/client";
 
 const OPERATIONAL_TRUTH_FUNCTION_ID = "operational-truth-api";
 let remoteSaveQueue: Promise<void> = Promise.resolve();
+let conversationSaveQueue: Promise<void> = Promise.resolve();
 
 type FunctionEnvelope<T> = {
   success: boolean;
@@ -154,11 +154,11 @@ type FunctionEnvelope<T> = {
 async function executeOperationalTruth<T>(
   path: string,
   method: ExecutionMethod,
-  workspace?: OperationalTruthWorkspace,
+  body?: unknown,
 ): Promise<FunctionEnvelope<T>> {
   const execution = await functions.createExecution({
     functionId: OPERATIONAL_TRUTH_FUNCTION_ID,
-    body: workspace ? JSON.stringify(workspace) : "",
+    body: body ? JSON.stringify(body) : "",
     async: false,
     xpath: path,
     method,
@@ -194,8 +194,7 @@ export async function loadRemoteOperationalTruthWorkspace(): Promise<Operational
 export function saveRemoteOperationalTruthWorkspace(
   workspace: OperationalTruthWorkspace,
 ): Promise<void> {
-  // Serialize full-snapshot writes so a slower earlier request cannot overwrite
-  // a newer workspace snapshot.
+  // Serialize writes; the function merges individual records across devices.
   remoteSaveQueue = remoteSaveQueue
     .catch(() => undefined)
     .then(async () => {
@@ -206,4 +205,17 @@ export function saveRemoteOperationalTruthWorkspace(
       );
     });
   return remoteSaveQueue;
+}
+
+export async function loadOperationalConversation(): Promise<UIMessage[]> {
+  const result = await executeOperationalTruth<UIMessage[]>("/conversation", ExecutionMethod.GET);
+  if (!Array.isArray(result.data)) throw new Error("Dipa conversation storage returned invalid messages.");
+  return result.data;
+}
+
+export function saveOperationalConversation(messages: UIMessage[]): Promise<void> {
+  conversationSaveQueue = conversationSaveQueue.catch(() => undefined).then(async () => {
+    await executeOperationalTruth("/conversation", ExecutionMethod.POST, { messages });
+  });
+  return conversationSaveQueue;
 }
