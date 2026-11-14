@@ -1,0 +1,5 @@
+# Architecture rules
+- Keep Operational Truth persistence in Appwrite TablesDB behind the `operational-truth-api` Appwrite Function; server credentials must never reach the browser.
+- During account-free inspection, use a fixed server-selected shared workspace identity; never accept client-supplied owner IDs or grant public access to account tables.
+- The welcome screen is presentation only, not authorization; administrator routes retain independent role verification.
+- Keep the compact contextual conversation in AI Elements and persist completed UIMessage parts in Appwrite; reuse the existing model transport without changing its routing.
