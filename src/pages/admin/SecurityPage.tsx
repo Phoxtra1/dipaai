@@ -1,5 +1,5 @@
 import { PageHeader, Section, StatTile, DataTable, StatusPill } from "@/components/admin/AdminPrimitives";
-import { ADMIN_ROLES } from "@/services/adminRoleService";
+import { ADMIN_ROLE_LABELS } from "@/services/adminRoleService";
 
 export default function SecurityPage() {
   const authLogs = [
@@ -19,7 +19,7 @@ export default function SecurityPage() {
     <>
       <PageHeader title="Security Center" description="RBAC, sessions, API keys, and security signals." />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-        <StatTile label="Roles" value={ADMIN_ROLES.length} />
+        <StatTile label="Roles" value={Object.keys(ADMIN_ROLE_LABELS).length} />
         <StatTile label="Active sessions" value="1,284" />
         <StatTile label="API keys" value="42" />
         <StatTile label="Critical alerts (24h)" value="1" tone="warn" />

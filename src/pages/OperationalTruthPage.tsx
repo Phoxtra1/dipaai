@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   Activity,
   ArrowRight,
@@ -22,16 +22,16 @@ import {
   X,
 } from "lucide-react";
 import { DipaIcon } from "@/components/DipaIcon";
+import { DipaContextPanel } from "@/components/DipaContextPanel";
+import { useOperationalWorkspace } from "@/hooks/useOperationalWorkspace";
+import { Button } from "@/components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
 import { sendMessage } from "@/services/aiService";
 import { getSelectedModel } from "@/services/settingsService";
 import { APP_VERSION } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import {
   createInvestigation,
-  loadOperationalTruthWorkspace,
-  saveOperationalTruthWorkspace,
-  loadRemoteOperationalTruthWorkspace,
-  saveRemoteOperationalTruthWorkspace,
   type ActionStatus,
   type EvidenceItem,
   type EvidenceQuality,
@@ -197,12 +197,8 @@ function StatusTag({ status, children }: { status: FindingStatus | ActionStatus 
 }
 
 export default function OperationalTruthPage() {
-  // Temporary public mode: do not reuse a cached Appwrite identity. All guest
-  // work stays local until sign-in and shared workspace access are re-enabled.
-  const user: { id: string; name: string; email: string } | null = null;
-  const [workspace, setWorkspace] = useState<OperationalTruthWorkspace>(loadOperationalTruthWorkspace);
-  const [syncStatus, setSyncStatus] = useState<"connecting" | "synced" | "local" | "guest" | "syncing" | "error">(user?.id ? "connecting" : "guest");
-  const remoteReady = useRef(false);
+  const { workspace, persist, syncStatus, syncError, retrySync } = useOperationalWorkspace();
+  const navigate = useNavigate();
   const [view, setView] = useState<View>("overview");
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [caseTab, setCaseTab] = useState<CaseTab>("summary");
@@ -251,66 +247,6 @@ export default function OperationalTruthPage() {
   const itemsToVerify = allFindings.filter((item) => item.status !== "supported").length;
   const actionsAwaitingOutcome = allActions.filter((item) => item.status === "completed").length;
   const conflictingFindings = allFindings.filter((item) => item.status === "conflicting").length;
-
-  useEffect(() => {
-    let cancelled = false;
-    remoteReady.current = false;
-
-    // Public guest sessions have no Appwrite user JWT. Keep their records in
-    // this browser and do not call the user-scoped persistence function.
-    if (!user?.id) {
-      setSyncStatus("guest");
-      return () => { cancelled = true; };
-    }
-
-    const hydrate = async () => {
-      try {
-        const remote = await loadRemoteOperationalTruthWorkspace();
-        if (cancelled) return;
-
-        const local = loadOperationalTruthWorkspace();
-        const merged = new Map(remote.investigations.map((item) => [item.id, item]));
-        for (const item of local.investigations) {
-          const current = merged.get(item.id);
-          if (!current || item.updatedAt > current.updatedAt) merged.set(item.id, item);
-        }
-        const next: OperationalTruthWorkspace = {
-          investigations: [...merged.values()].sort((a, b) => b.updatedAt - a.updatedAt),
-          updatedAt: Date.now(),
-        };
-
-        setWorkspace(next);
-        saveOperationalTruthWorkspace(next);
-        remoteReady.current = true;
-        setSyncStatus("synced");
-      } catch {
-        if (cancelled) return;
-        remoteReady.current = true;
-        setSyncStatus("local");
-      }
-    };
-
-    void hydrate();
-    return () => { cancelled = true; };
-  }, [user?.id]);
-
-  useEffect(() => {
-    if (!user?.id || !remoteReady.current) return;
-    setSyncStatus("syncing");
-    const timer = window.setTimeout(() => {
-      void saveRemoteOperationalTruthWorkspace(workspace)
-        .then(() => setSyncStatus("synced"))
-        .catch(() => setSyncStatus("error"));
-    }, 700);
-    return () => window.clearTimeout(timer);
-  }, [workspace, user?.id]);
-
-  const persist = (next: OperationalTruthWorkspace) => {
-    setWorkspace(next);
-    if (!saveOperationalTruthWorkspace(next)) {
-      toast.error("Could not save this workspace in the browser. Export your records or free up storage space.");
-    }
-  };
 
   const updateCase = (id: string, updater: (item: Investigation) => Investigation) => {
     const next = {
@@ -489,7 +425,6 @@ export default function OperationalTruthPage() {
         appVersion: APP_VERSION,
         userPlan: "free",
         platform: "web",
-        userId: user?.id,
         messages: [
           {
             role: "user",
@@ -497,7 +432,7 @@ export default function OperationalTruthPage() {
               "You are an evidence-review assistant inside an Operational Truth workbench.",
               "Review only the supplied records. Do not invent sources, events, numbers, people, causes, motives, or missing facts.",
               "Separate what a source explicitly records from interpretation. Identify corroboration, contradictions, gaps, date/scope mismatches, and records that may be outdated.",
-              "Do not accuse a person or organisation. Do not present an AI interpretation as a verified finding.",
+              "Do not accuse a person or organisation. Do not present an SI interpretation as a verified finding.",
               "Use the headings: What the records show; Agreements and conflicts; What remains unverified; Evidence needed next; Suggested checks.",
               "State plainly when the available evidence is insufficient. Keep every conclusion traceable to the supplied record titles.",
               "\n\nRecords:\n" + JSON.stringify(context, null, 2),
@@ -905,10 +840,10 @@ export default function OperationalTruthPage() {
         </div>
         <div className="flex items-center gap-2">
           <nav className="flex items-center gap-2">
-            <a href="/chat" className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Chat</a>
-            <a href="/developer" className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted">Developer API</a>
+            <Button asChild size="sm" variant="outline" className="text-xs"><Link to="/developer">Developer API</Link></Button>
+            <Button size="sm" variant="ghost" className="text-xs" onClick={() => { sessionStorage.removeItem("dipa_inspection_entered"); navigate("/"); window.location.reload(); }}>Welcome</Button>
           </nav>
-          <span className="hidden max-w-[220px] truncate text-xs text-muted-foreground md:inline">Guest workspace · no account required</span>
+          <span className="hidden max-w-[220px] truncate text-xs text-muted-foreground md:inline">Shared inspection workspace</span>
         </div>
       </header>
 
@@ -922,18 +857,22 @@ export default function OperationalTruthPage() {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8">
           <div className="mb-5 flex gap-1 overflow-x-auto pb-1 lg:hidden">{navigation.map((item) => { const Icon = item.icon; return <button key={item.id} onClick={() => { setView(item.id); setActiveCaseId(null); }} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${view === item.id ? "bg-primary/10 text-primary" : "bg-card text-muted-foreground"}`}><Icon className="h-3.5 w-3.5" />{item.label}</button>; })}</div>
 
           <div className="mx-auto max-w-6xl">{content()}</div>
 
           <div className="mx-auto mt-8 max-w-6xl rounded-xl border border-dashed border-border bg-card/50 px-4 py-3 text-[11px] leading-5 text-muted-foreground">
             <span className="font-semibold text-foreground">Workspace storage:</span>{" "}
-            {syncStatus === "synced" ? "Operational records are synchronised with the secure Appwrite workspace." : syncStatus === "syncing" ? "Synchronising operational records…" : syncStatus === "connecting" ? "Connecting to the secure operational workspace…" : syncStatus === "guest" ? "Public guest access is enabled. No sign-in or account is required. Records are saved only in this browser on this device; remote account synchronisation is paused." : syncStatus === "error" ? "Remote synchronisation failed. Your latest changes remain saved in this browser; check the function deployment and retry." : "The remote workspace is unavailable. Your records remain saved in this browser and will be synchronised after the connection is restored."}
+            <span role="status">{syncStatus === "synced" ? "Saved in Appwrite · shared across devices." : syncStatus === "syncing" ? "Saving to Appwrite…" : syncStatus === "connecting" ? "Connecting to Appwrite…" : "Not saved to cloud · changes remain on this device."}</span>
+            {syncStatus === "error" && <><p className="mt-1 text-destructive">{syncError}</p><Button variant="outline" size="sm" className="mt-2" onClick={() => { void retrySync(); }}>Retry cloud save</Button></>}
+            <p className="mt-2">Shared public inspection only. Do not add confidential records.</p>
             {" "}Evidence entries currently store source details and summaries; direct file ingestion and live system connections are not enabled in this release.
           </div>
         </main>
       </div>
+
+      <DipaContextPanel workspace={workspace} investigation={activeCase} blocked={modal !== null} />
 
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) resetModal(); }}>
