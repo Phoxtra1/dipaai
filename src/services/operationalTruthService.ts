@@ -142,6 +142,7 @@ import { functions } from "@/integrations/appwrite/client";
 
 const OPERATIONAL_TRUTH_FUNCTION_ID = "operational-truth-api";
 let remoteSaveQueue: Promise<void> = Promise.resolve();
+let conversationSaveQueue: Promise<void> = Promise.resolve();
 
 type FunctionEnvelope<T> = {
   success: boolean;
@@ -212,6 +213,9 @@ export async function loadOperationalConversation(): Promise<UIMessage[]> {
   return result.data;
 }
 
-export async function saveOperationalConversation(messages: UIMessage[]): Promise<void> {
-  await executeOperationalTruth("/conversation", ExecutionMethod.POST, { messages });
+export function saveOperationalConversation(messages: UIMessage[]): Promise<void> {
+  conversationSaveQueue = conversationSaveQueue.catch(() => undefined).then(async () => {
+    await executeOperationalTruth("/conversation", ExecutionMethod.POST, { messages });
+  });
+  return conversationSaveQueue;
 }

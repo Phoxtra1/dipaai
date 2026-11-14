@@ -43,7 +43,6 @@ import {
   type InvestigationStatus,
   type OperationalAction,
   type OperationalFinding,
-  type OperationalTruthWorkspace,
 } from "@/services/operationalTruthService";
 
 type View = "overview" | "investigations" | "evidence" | "verification" | "actions";

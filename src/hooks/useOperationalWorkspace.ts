@@ -34,7 +34,8 @@ export function useOperationalWorkspace() {
     } catch (error) {
       if (mounted.current) {
         setSyncStatus("error");
-        setSyncError(error instanceof Error ? error.message : "Cloud storage is unavailable.");
+        const message = error instanceof Error ? error.message : "Cloud storage is unavailable.";
+        setSyncError(/paused/i.test(message) ? "Appwrite is paused. Cloud saves will resume after the project is restored." : message);
       }
     } finally { busy.current = false; }
   }, []);
@@ -62,7 +63,7 @@ export function useOperationalWorkspace() {
     dirty.current = true;
     setWorkspace(updated);
     setSyncStatus("syncing");
-    saveOperationalTruthWorkspace(updated);
+    if (!saveOperationalTruthWorkspace(updated)) setSyncError("This device cannot save a local draft. Keep this page open until the cloud save succeeds.");
   }, []);
   return { workspace, persist, syncStatus, syncError, retrySync: sync };
 }

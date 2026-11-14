@@ -30,7 +30,12 @@ export function DipaContextPanel({ workspace, investigation, blocked }: { worksp
   const sending = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
 
-  const focus = () => { panel.current?.querySelector("textarea")?.focus(); };
+  const focus = () => {
+    const active = document.activeElement;
+    const otherInput = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement;
+    if (document.querySelector('[aria-modal="true"]') || document.querySelector('.fixed.inset-0.z-50') || (otherInput && !panel.current?.contains(active))) return;
+    panel.current?.querySelector("textarea")?.focus();
+  };
   const updateMessages = (next: UIMessage[]) => {
     latest.current = next;
     if (mounted.current) setMessages(next);
@@ -103,8 +108,9 @@ export function DipaContextPanel({ workspace, investigation, blocked }: { worksp
       if (!response.trim()) throw new Error("Dipa returned no text. Your question has been kept.");
       const completed: UIMessage[] = [...beforeResponse, { id: responseId, role: "assistant", parts: [{ type: "text", text: response }] }];
       updateMessages(completed);
-      await saveHistory(completed);
       if (mounted.current) setStatus("ready");
+      focus();
+      await saveHistory(completed);
     } catch (caught) {
       if (mounted.current) {
         setStatus("error");
@@ -115,8 +121,8 @@ export function DipaContextPanel({ workspace, investigation, blocked }: { worksp
   };
 
   return <>
-    {!open && <Button onClick={() => setOpen(true)} className="fixed bottom-5 right-5 z-40 h-12 gap-3 shadow-lg" aria-label="Open Dipa panel"><img src={dipaIcon} alt="" className="size-7 object-contain" />Ask Dipa<MessageSquare className="size-4" /></Button>}
-    {open && <div ref={panel} hidden={blocked} role="dialog" aria-label="Dipa investigation panel" className="fixed bottom-4 right-4 z-40 flex h-[min(620px,calc(100dvh-2rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl">
+    {!open && !blocked && <Button onClick={() => setOpen(true)} className="fixed bottom-5 right-5 z-40 h-12 gap-3 shadow-lg" aria-label="Open Dipa panel"><img src={dipaIcon} alt="" className="size-7 object-contain" />Ask Dipa<MessageSquare className="size-4" /></Button>}
+    {open && !blocked && <div ref={panel} role="dialog" aria-label="Dipa investigation panel" className="fixed bottom-4 right-4 z-40 flex h-[min(620px,calc(100dvh-2rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl">
       <header className="flex shrink-0 items-center justify-between border-b border-border p-4">
         <div className="flex min-w-0 items-center gap-3"><img src={dipaIcon} alt="" className="size-8 object-contain" /><div><h2 className="text-sm font-semibold">Dipa</h2><p className="text-[11px] text-muted-foreground">Operational insights · SI</p></div></div>
         <Button variant="ghost" size="icon-sm" onClick={() => setOpen(false)} aria-label="Close Dipa panel" title="Close"><X /></Button>
