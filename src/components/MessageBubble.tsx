@@ -78,9 +78,9 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
               </div>
             )}
             {isCoding && (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-accent border border-border w-fit">
-                <Code2 className="w-3.5 h-3.5 text-accent-foreground" />
-                <span className="text-[10px] font-semibold text-accent-foreground tracking-wide uppercase">Coding Mode</span>
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-background border border-border w-fit">
+                <Code2 className="w-3.5 h-3.5 text-foreground" />
+                <span className="text-[10px] font-semibold text-foreground tracking-wide uppercase">Coding Mode</span>
               </div>
             )}
           </div>
