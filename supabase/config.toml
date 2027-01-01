@@ -11,3 +11,9 @@ verify_jwt = true
 
 [functions.admin-gateway]
 verify_jwt = true
+
+[functions.admin-authorize]
+verify_jwt = true
+
+[functions.api-key-manager]
+verify_jwt = true

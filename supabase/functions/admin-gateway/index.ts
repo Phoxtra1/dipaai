@@ -22,10 +22,11 @@ serve(async (req) => {
     const authorization = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const gatewayUrl = Deno.env.get("DIPA_GATEWAY_URL");
     const gatewayKey = Deno.env.get("DIPA_GATEWAY_KEY");
 
-    if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !supabaseKey) {
+    if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !supabaseKey || !serviceKey) {
       return new Response(JSON.stringify({ error: "Administrator sign-in required." }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -42,7 +43,10 @@ serve(async (req) => {
       });
     }
 
-    const { data: roles, error: roleError } = await userClient
+    const serviceClient = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: roles, error: roleError } = await serviceClient
       .from("user_roles").select("role").eq("user_id", authData.user.id);
     if (roleError || !roles?.some((row) => row.role === "admin")) {
       return new Response(JSON.stringify({ error: "Platform administrator access required." }), {

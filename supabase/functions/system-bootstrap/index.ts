@@ -36,14 +36,9 @@ serve(async (req) => {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const { data: profile, error: profileError } = await userClient
-      .from("profiles").select("plan").eq("user_id", authData.user.id).maybeSingle();
-    if (profileError) {
-      return new Response(JSON.stringify({ error: "Could not verify account permissions." }), {
-        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const userPlan = profile?.plan ?? "free";
+    // Keep all accounts on free entitlements until server-managed
+    // subscription records are integrated; profiles.plan is user-editable.
+    const userPlan = "free";
 
     // 1. Version validation
     const version = validateVersion(appVersion, platform);

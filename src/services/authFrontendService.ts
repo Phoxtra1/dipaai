@@ -46,7 +46,8 @@ export async function register(name:string,email:string,password:string):Promise
  const user=toUser(data.user);cacheUser(user);return {user,token:data.session.access_token};
 }
 export async function logout():Promise<void>{await supabase.auth.signOut().catch(()=>undefined);cacheUser(null)}
-export async function fetchRoles(userId:string):Promise<string[]>{
- const {data,error}=await supabase.from("user_roles").select("role").eq("user_id",userId);
- return error||!data?[]:data.map(row=>String(row.role));
+export async function fetchRoles(_userId:string):Promise<string[]>{
+ const {data,error}=await supabase.functions.invoke("admin-authorize",{body:{}});
+ if(error||!Array.isArray(data?.roles))return [];
+ return data.roles.map((role:unknown)=>String(role));
 }

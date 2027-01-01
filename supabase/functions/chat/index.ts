@@ -130,15 +130,10 @@ serve(async (req) => {
       });
     }
     const user = authData.user;
-    const { data: profile, error: profileError } = await userClient
-      .from("profiles").select("plan").eq("user_id", user.id).maybeSingle();
-    if (profileError) {
-      console.error("profile lookup failed", profileError);
-      return new Response(JSON.stringify({ error: "Dipa could not verify your account permissions." }), {
-        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const userPlan = profile?.plan ?? "free";
+    // Subscription records are not provisioned yet. Keep all accounts on
+    // free entitlements until a server-owned billing source is integrated.
+    // Never trust the user-editable profiles.plan field.
+    const userPlan = "free";
 
     // 1. Kill switch — overrides everything
     if (KILL_SWITCH.aiSystemDisabled) {
