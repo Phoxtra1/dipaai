@@ -12,7 +12,7 @@ import { gatewayFailure } from "../_shared/gatewayFailure.ts";
 const BodySchema = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(32000) })).min(1).max(100),
   appVersion: z.string().max(30).default(APP_VERSION),
-  platform: z.enum(["web", "pwa", "android", "ios"]).default("web"),
+  platform: z.enum(["web", "pwa", "android", "ios"]).default("web"),\n  mode: z.enum(["chat", "code"]).default("chat"),
 });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -101,7 +101,7 @@ serve(async (req) => {
   try {
     const parsed = BodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: "Provide 1–100 messages with valid roles and non-empty content, up to 32,000 characters each." }, 400);
-    const { messages, appVersion, platform } = parsed.data;
+    const { messages, appVersion, platform, mode } = parsed.data;
     const authorization = req.headers.get("Authorization");
     if (!authorization?.startsWith("Bearer ")) return json({ error: "Please sign in to use Dipa." }, 401);
     const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -113,7 +113,7 @@ serve(async (req) => {
     if (validateVersion(appVersion, platform).blockAI) return json({ error: "Please update Dipa to continue." }, 426);
     const selection = getModelForUser("free", data.user.id);
     const model = selection.providerModel;
-    const requestMessages = [{ role: "system" as const, content: SYSTEM_PROMPT }, ...messages];
+    const codeModePrompt = `\\n\\nCODE WORKSPACE MODE\\nThe user has explicitly selected Code mode. Act as a senior software engineer and collaborative coding partner. For each task: first clarify the goal and inspect any supplied code or error context; identify assumptions and risks; propose a concise implementation plan; then produce precise, maintainable code and explain exactly where it belongs. For debugging, isolate likely root causes, distinguish confirmed findings from hypotheses, and give reproducible verification steps. For architecture work, consider repository structure, dependencies, security, data flow, tests and deployment implications. When a task spans multiple files, organize the response by file path and keep changes internally consistent. Never claim to have opened, edited, run, tested, committed, pushed or deployed a project unless an actual connected tool performed that action. If repository access or execution is unavailable, state the limitation and provide the next concrete step. Do not invent test results, APIs, file contents or project state.\\n`;\n    const requestMessages = [{ role: "system" as const, content: SYSTEM_PROMPT + (mode === "code" ? codeModePrompt : "") }, ...messages];
     const started = Date.now();
     // Model selection remains server-owned; literal slugs select each SDK contract.
     const stream = await (model === "google/gemini-3.1-flash-lite"
