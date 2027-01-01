@@ -165,8 +165,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
               <Volume2 className="w-3 h-3" />
             </button>
           )}
-            </span>
-          )}
         </div>
       </div>
     </div>
