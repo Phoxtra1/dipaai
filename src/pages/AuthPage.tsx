@@ -18,7 +18,7 @@ export default function AuthPage() {
   const location = useLocation();
   const isAdminLogin = location.pathname.startsWith("/admin/login");
   const [searchParams] = useSearchParams();
-  const nextPath = searchParams.get("next") === "/admin" ? "/admin" : "/";
+  const nextPath = isAdminLogin ? "/admin" : (searchParams.get("next") || "/dashboard");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
