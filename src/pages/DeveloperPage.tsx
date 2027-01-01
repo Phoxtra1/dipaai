@@ -29,7 +29,7 @@ type TurnMeta = {
   provider?: string | null;
   model?: string | null;
   transport: "gateway" | "edge";
-  requestPayload?: any;
+  requestPayload?: unknown;
   responseSnippet?: string;
 };
 
@@ -191,13 +191,14 @@ export default function DeveloperPage() {
           },
         });
       }
-    } catch (e: any) {
-      if (e?.name === "AbortError") {
+    } catch (e: unknown) {
+      const error = e instanceof Error ? e : new Error("Request failed");
+      if (error.name === "AbortError") {
         appendDelta("\n\n_[stopped]_");
       } else if (e instanceof GatewayNotConfiguredError) {
         toast.error("The platform gateway is not connected. Contact the platform administrator.");
       } else {
-        toast.error(e?.message ?? "Request failed");
+        toast.error(error.message);
       }
       setStreaming(false);
     } finally {

@@ -97,8 +97,8 @@ export default function ApiKeysPage() {
       setNewName("");
       setKeys((prev) => [key, ...prev]);
       toast.success("Dipa API key created");
-    } catch (e: any) {
-      toast.error(e?.message || "Could not create key");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Could not create key");
     } finally {
       setCreating(false);
     }

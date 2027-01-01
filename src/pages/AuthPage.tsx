@@ -37,8 +37,8 @@ export default function AuthPage() {
         toast.success("Account created successfully!");
       }
       navigate(nextPath, { replace: true });
-    } catch (err: any) {
-      toast.error(err.message || "Authentication failed");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setIsLoading(false);
     }

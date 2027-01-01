@@ -16,13 +16,15 @@ async function adminHeaders(): Promise<Record<string, string>> {
 }
 
 export type GwMessage = { role: "system" | "user" | "assistant" | "tool"; content: string };
+type TokenUsage = { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+type ChatResponsePayload = { model?: string; choices?: Array<{ message?: { content?: string }; delta?: { content?: string; tool_calls?: unknown[] } }>; usage?: TokenUsage };
 export type ChatCompletionOptions = {
   model: string; messages: GwMessage[]; temperature?: number; max_tokens?: number; top_p?: number;
-  response_format?: { type: "json_object" | "text" }; tools?: any[]; stream?: boolean; apiKey?: string;
-  signal?: AbortSignal; onDelta?: (chunk: string) => void; onToolCall?: (call: any) => void;
+  response_format?: { type: "json_object" | "text" }; tools?: unknown[]; stream?: boolean; apiKey?: string;
+  signal?: AbortSignal; onDelta?: (chunk: string) => void; onToolCall?: (call: unknown) => void;
   onDone?: (meta: { provider?: string | null; model?: string | null; latencyMs: number; promptTokens?: number; completionTokens?: number; totalTokens?: number }) => void;
 };
-export type ChatCompletionResult = { content: string; provider: string | null; model: string | null; latencyMs: number; promptTokens?: number; completionTokens?: number; totalTokens?: number; raw?: any };
+export type ChatCompletionResult = { content: string; provider: string | null; model: string | null; latencyMs: number; promptTokens?: number; completionTokens?: number; totalTokens?: number; raw?: unknown };
 export class GatewayNotConfiguredError extends Error {
   constructor() { super("The platform gateway is not connected by the administrator."); this.name = "GatewayNotConfiguredError"; }
 }
@@ -49,7 +51,7 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatC
   const provider = response.headers.get("X-AI-Provider");
   const modelHeader = response.headers.get("X-AI-Model");
   if (!stream) {
-    const json = await response.json();
+    const json = await response.json() as ChatResponsePayload;
     const content = json.choices?.[0]?.message?.content ?? "";
     const usage = json.usage ?? {};
     const meta = { provider, model: modelHeader ?? json.model ?? opts.model, latencyMs: Math.round(performance.now() - started), promptTokens: usage.prompt_tokens, completionTokens: usage.completion_tokens, totalTokens: usage.total_tokens };
@@ -58,7 +60,7 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatC
   const reader = response.body?.getReader();
   if (!reader) throw new Error("Gateway stream unavailable.");
   const decoder = new TextDecoder();
-  let buffer = "", content = "", usage: any = null, streamModel: string | null = null;
+  let buffer = "", content = "", usage: TokenUsage | null = null, streamModel: string | null = null;
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -68,13 +70,13 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatC
       const item = line.trim(); if (!item.startsWith("data:")) continue;
       const payload = item.slice(5).trim(); if (payload === "[DONE]") continue;
       try {
-        const json = JSON.parse(payload);
+        const json = JSON.parse(payload) as ChatResponsePayload;
         if (json.model && !streamModel) streamModel = json.model;
         if (json.usage) usage = json.usage;
         const choice = json.choices?.[0], delta = choice?.delta?.content;
         if (delta) { content += delta; opts.onDelta?.(delta); }
         const calls = choice?.delta?.tool_calls;
-        if (calls && opts.onToolCall) calls.forEach((call: any) => opts.onToolCall?.(call));
+        if (calls && opts.onToolCall) calls.forEach((call) => opts.onToolCall?.(call));
       } catch { /* ignore malformed stream frames */ }
     }
   }
@@ -94,9 +96,9 @@ async function safeGet<T>(path: string): Promise<T | null> {
 }
 export const gatewayApi = {
   health: () => safeGet<{ status: string; workers: number; queueDepth: number; uptimeSeconds: number }>("/admin/health"),
-  usage: (range = "24h") => safeGet<any>(`/admin/usage?range=${encodeURIComponent(range)}`),
-  requests: (limit = 50) => safeGet<any[]>(`/admin/requests?limit=${limit}`),
-  models: () => safeGet<any[]>("/v1/models"),
+  usage: (range = "24h") => safeGet<unknown>(`/admin/usage?range=${encodeURIComponent(range)}`),
+  requests: (limit = 50) => safeGet<unknown[]>(`/admin/requests?limit=${limit}`),
+  models: () => safeGet<unknown[]>("/v1/models"),
 };
 /** Privileged WebSocket credentials are never placed in the browser. */
-export function openMetricsSocket(_onTick: (tick: any) => void, _onStatus?: (s: "connecting" | "open" | "closed" | "error") => void): (() => void) | null { return null; }
+export function openMetricsSocket(_onTick: (tick: unknown) => void, _onStatus?: (s: "connecting" | "open" | "closed" | "error") => void): (() => void) | null { return null; }

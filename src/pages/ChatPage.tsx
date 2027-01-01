@@ -193,8 +193,8 @@ export default function ChatPage() {
             imageUrl,
           };
           setMessages((prev) => [...prev, assistantMsg]);
-        } catch (err: any) {
-          toast.error(err.message || "Failed to generate image");
+        } catch (err: unknown) {
+          toast.error(err instanceof Error ? err.message : "Failed to generate image");
         } finally {
           setIsLoading(false);
         }
@@ -238,9 +238,9 @@ export default function ChatPage() {
           appVersion: APP_VERSION,
           platform: window.matchMedia?.("(display-mode: standalone)")?.matches ? "pwa" : "web",
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         setIsLoading(false);
-        toast.error(err.message || "Failed to get response");
+        toast.error(err instanceof Error ? err.message : "Failed to get response");
       }
     },
     [messages, isLoading]
