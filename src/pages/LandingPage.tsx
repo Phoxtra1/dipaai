@@ -1,17 +1,74 @@
-import { ArrowRight, BrainCircuit, Bot, FileText, Image as ImageIcon, Search, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Moon, Sun } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { DipaIcon } from "@/components/DipaIcon";
-const services = [
- { icon: BrainCircuit, title: "Dipa Assistant", description: "Ask questions, explore ideas and get help with everyday work.", status: "Available" },
- { icon: Search, title: "Research & Intelligence", description: "Research, analysis and structured insights.", status: "Coming soon" },
- { icon: FileText, title: "Writing & Documents", description: "Develop and refine professional written work.", status: "Coming soon" },
- { icon: ImageIcon, title: "Creative Studio", description: "AI-powered visual creation and creative workflows.", status: "Coming soon" },
- { icon: Bot, title: "AI Agents", description: "Specialised AI agents for guided, multi-step work.", status: "Coming soon" },
-];
+
+const THEME_KEY = "dipa_theme";
+
 export default function LandingPage() {
- const navigate=useNavigate();
- return <div className="min-h-screen bg-background text-foreground"><header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5"><div className="flex items-center gap-3"><DipaIcon src="/dipa-icon.png" size="sm"/><div><div className="text-xl font-bold">Dipa AI</div><div className="text-[10px] font-semibold tracking-[0.2em] text-muted-foreground">BY AMINEVA GLOBAL</div></div></div><div className="flex gap-3"><Button variant="ghost" onClick={()=>navigate("/auth")}>Sign in</Button><Button onClick={()=>navigate("/auth?mode=signup")}>Get started <ArrowRight className="ml-2 h-4 w-4"/></Button></div></header>
- <main className="mx-auto max-w-7xl px-6 pb-20"><section className="relative overflow-hidden rounded-[2rem] border border-border bg-card px-7 py-16 text-center md:px-16 md:py-24"><div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl"/><div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-orange-500/10 blur-3xl"/><div className="relative mx-auto max-w-3xl"><div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Sparkles className="h-7 w-7"/></div><p className="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-primary">One platform. Multiple AI services.</p><h1 className="text-4xl font-bold leading-tight tracking-tight md:text-6xl">Make more possible with <span className="text-primary">Dipa AI.</span></h1><p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">A growing platform of intelligent services designed to help you think, create, research and get work done.</p><div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row"><Button size="lg" onClick={()=>navigate("/auth?mode=signup")}>Explore Dipa <ArrowRight className="ml-2 h-4 w-4"/></Button><Button size="lg" variant="outline" onClick={()=>navigate("/auth")}>Sign in to your account</Button></div></div></section>
- <section className="pt-16"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Explore the platform</p><h2 className="mt-2 text-3xl font-bold">AI services for different kinds of work</h2><p className="mt-3 max-w-2xl text-muted-foreground">Start with Dipa Assistant and discover additional specialised services as they become available.</p><div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.map(s=>{const Icon=s.icon;return <article key={s.title} className="rounded-2xl border border-border bg-card p-6"><div className="mb-5 flex items-center justify-between"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5"/></div><span className="text-xs text-muted-foreground">{s.status}</span></div><h3 className="text-lg font-semibold">{s.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{s.description}</p></article>})}</div></section></main><footer className="border-t border-border px-6 py-7 text-center text-sm text-muted-foreground">Dipa AI · An Amineva Global product</footer></div>;
+  const navigate = useNavigate();
+  const [isDark, setIsDark] = useState(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved ? saved === "dark" : document.documentElement.classList.contains("dark");
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+  }, [isDark]);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+  };
+
+  return (
+    <div className="flex min-h-[100svh] flex-col overflow-hidden bg-background text-foreground">
+      <header className="mx-auto flex h-[68px] w-full max-w-7xl shrink-0 items-center justify-between px-5 sm:px-8">
+        <button type="button" onClick={() => navigate("/")} className="flex items-center gap-2.5" aria-label="Dipa home">
+          <DipaIcon src="/dipa-icon.png" size="sm" />
+          <span className="text-lg font-semibold tracking-tight">Dipa</span>
+        </button>
+        <div className="flex items-center gap-2">
+          <Button size="icon" variant="ghost" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} title={isDark ? "Light theme" : "Dark theme"}>
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>Sign in</Button>
+          <Button size="sm" onClick={() => navigate("/auth?mode=signup")}>Get started <ArrowRight className="ml-1.5 h-4 w-4" /></Button>
+        </div>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-5 py-7 sm:px-8">
+        <section className="relative flex w-full max-w-7xl items-center justify-center overflow-hidden rounded-[1.75rem] border border-border bg-card px-6 py-12 text-center sm:px-12 md:min-h-[min(680px,calc(100svh-142px))] md:py-16">
+          <div className="pointer-events-none absolute -left-28 -top-32 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-36 -right-24 h-96 w-96 rounded-full bg-orange-500/15 blur-3xl" />
+          <div className="relative mx-auto max-w-4xl">
+            <div className="mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
+              <DipaIcon src="/dipa-icon.png" size="md" />
+            </div>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-primary sm:text-sm">Think clearly. Move forward.</p>
+            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-7xl">
+              One conversation.<br className="hidden sm:block" /> <span className="text-primary">More possibilities.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              Dipa helps you investigate questions, research information, analyse evidence, solve problems, develop professional documents and bring creative ideas to life — all through one intelligent chat.
+            </p>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-muted-foreground">
+              Start with a question, a challenge or a task. Explain what you need, and work through it with Dipa.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button size="lg" onClick={() => navigate("/auth?mode=signup")}>Start with Dipa <ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <Button size="lg" variant="outline" onClick={() => navigate("/auth")}>Sign in to your account</Button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="flex h-[52px] shrink-0 items-center justify-center border-t border-border px-5 text-xs text-muted-foreground">
+        Dipa <span className="mx-1.5 text-primary">·</span> By Amineva Global
+      </footer>
+    </div>
+  );
 }
