@@ -23,11 +23,11 @@ interface PromptItem {
 }
 
 const CATEGORY_STYLES: Record<string, { bg: string; text: string; border: string; dot: string }> = {
-  business: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400", border: "border-amber-500/25", dot: "bg-amber-500" },
-  tech: { bg: "bg-sky-500/10", text: "text-sky-600 dark:text-sky-400", border: "border-sky-500/25", dot: "bg-sky-500" },
-  writing: { bg: "bg-violet-500/10", text: "text-violet-600 dark:text-violet-400", border: "border-violet-500/25", dot: "bg-violet-500" },
-  planning: { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500/25", dot: "bg-emerald-500" },
-  image: { bg: "bg-rose-500/10", text: "text-rose-600 dark:text-rose-400", border: "border-rose-500/25", dot: "bg-rose-500" },
+  business: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  tech: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  writing: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  planning: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  image: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
 };
 
 const SUGGESTED_PROMPTS: PromptItem[] = [
@@ -172,7 +172,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
                     setInput(label);
                     textareaRef.current?.focus();
                   }}
-                  className={`shrink-0 px-3 py-1.5 rounded-full border ${style.border} ${style.bg} text-xs ${style.text} hover:brightness-110 hover:shadow-sm transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
+                  className={`shrink-0 px-3 py-1.5 rounded-full border ${style.border} ${style.bg} text-xs ${style.text} hover:bg-accent hover:text-accent-foreground hover:border-accent transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${style.dot} shrink-0`} />
                   {label}
