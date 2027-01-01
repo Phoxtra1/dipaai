@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { MessageBubble } from "@/components/MessageBubble";
 import { DipaIcon } from "@/components/DipaIcon";
 import type { ChatMessage } from "@/services/aiService";
-import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck, Briefcase, History } from "lucide-react";
+import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck, Briefcase, History, Search } from "lucide-react";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
@@ -13,6 +13,7 @@ interface ChatWindowProps {
 }
 
 const capabilities = [
+  { icon: Search, label: "Investigations", desc: "Examine claims, timelines & evidence", prompt: "Help me structure an investigation. I will provide the question, context and available evidence; distinguish verified facts, claims, inferences and unanswered questions." },
   { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic", prompt: "Help me research and analyze the latest trends in artificial intelligence" },
   { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings", prompt: "Analyze this data and provide key insights and recommendations" },
   { icon: FileText, label: "Content Creation", desc: "Write publication-ready content", prompt: "Write a professional article about digital transformation in modern businesses" },
