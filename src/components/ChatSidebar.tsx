@@ -83,6 +83,13 @@ export function ChatSidebar({
         <button type="button" onClick={onSavedRuns} className={navItem}>
           <Bookmark className="h-4 w-4 text-muted-foreground" /> Saved runs
         </button>
+        <div className="px-3 pb-1 pt-3 text-xs font-medium text-muted-foreground">Developer</div>
+        <button type="button" onClick={onDeveloper} className={navItem}>
+          <Code2 className="h-4 w-4 text-muted-foreground" /> Developer playground
+        </button>
+        <button type="button" onClick={onApiKeys} className={navItem}>
+          <KeyRound className="h-4 w-4 text-muted-foreground" /> API keys
+        </button>
       </nav>
 
       <div className="mx-4 border-t border-sidebar-border" />
@@ -152,13 +159,6 @@ export function ChatSidebar({
           </ul>
         )}
 
-        <div className="mb-2 mt-5 px-3 text-xs font-medium text-muted-foreground">Developer</div>
-        <button type="button" onClick={onDeveloper} className={navItem}>
-          <Code2 className="h-4 w-4 text-muted-foreground" /> Developer playground
-        </button>
-        <button type="button" onClick={onApiKeys} className={navItem}>
-          <KeyRound className="h-4 w-4 text-muted-foreground" /> API keys
-        </button>
       </div>
 
       <div className="shrink-0 border-t border-sidebar-border p-2">
