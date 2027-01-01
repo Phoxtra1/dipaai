@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { applyTheme, getPreferences } from "./services/settingsService";
 
 import HomePage from "./pages/HomePage";
+import LandingPage from "./pages/LandingPage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
@@ -57,6 +58,7 @@ const App = () => {
       <Sonner />
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/admin/login" element={<AuthPage />} />
           <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
@@ -90,8 +92,8 @@ const App = () => {
           </Route>
 
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/dashboard" element={<Navigate to="/" replace />} />
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/dashboard" element={<Navigate to="/home" replace />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/images" element={<ImagesPage />} />
