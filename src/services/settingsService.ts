@@ -48,6 +48,7 @@ export type Theme = "system" | "light" | "dark";
 export type Density = "comfortable" | "compact";
 export type Language = "en" | "ak-GH";
 export type Voice = "alloy" | "echo" | "onyx" | "sage" | "nova";
+export type MediaWatermark = "visible" | "subtle" | "off";
 
 export interface Preferences {
   theme: Theme;
@@ -62,9 +63,18 @@ export interface Preferences {
   notifications: boolean;
   nickname: string;
   customInstructions: string;
+  avatarStyle: string;
+  mediaWatermark: MediaWatermark;
+  developerMode: boolean;
+  browserAccess: boolean;
+  safeSearch: boolean;
+  taskAutoRun: boolean;
+  defaultTaskRepo: string;
+  importedMemories: string[];
 }
 
 const PREFS_KEY = "dipa_preferences";
+const THEME_KEY = "dipa_theme";
 const DEFAULTS: Preferences = {
   theme: "system",
   density: "comfortable",
@@ -78,7 +88,28 @@ const DEFAULTS: Preferences = {
   notifications: false,
   nickname: "",
   customInstructions: "",
+  avatarStyle: "primary",
+  mediaWatermark: "visible",
+  developerMode: false,
+  browserAccess: true,
+  safeSearch: true,
+  taskAutoRun: false,
+  defaultTaskRepo: "amineva/dipa-gateway",
+  importedMemories: [],
 };
+
+export function applyTheme(theme: Theme): void {
+  const prefersDark =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  const isDark = theme === "dark" || (theme === "system" && prefersDark);
+  document.documentElement.classList.toggle("dark", isDark);
+  if (theme === "system") {
+    localStorage.removeItem(THEME_KEY);
+  } else {
+    localStorage.setItem(THEME_KEY, theme);
+  }
+}
 
 export function getPreferences(): Preferences {
   try {
@@ -90,5 +121,8 @@ export function getPreferences(): Preferences {
 export function updatePreferences(patch: Partial<Preferences>): Preferences {
   const next = { ...getPreferences(), ...patch };
   localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+  if (patch.theme) {
+    applyTheme(patch.theme);
+  }
   return next;
 }

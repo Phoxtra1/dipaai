@@ -145,7 +145,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
   };
 
   return (
-    <div className="border-t border-border bg-card">
+    <div className="bg-background">
       {/* Suggested prompts carousel */}
       {showSuggestions && !input.trim() && (
         <div className="relative px-2 pt-2 animate-fade-in">
@@ -153,7 +153,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
             size="icon"
             variant="ghost"
             onClick={() => scrollCarousel("left")}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/80 backdrop-blur-sm shadow-sm border border-border"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/90 backdrop-blur-sm shadow-sm"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </Button>
@@ -172,7 +172,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
                     setInput(label);
                     textareaRef.current?.focus();
                   }}
-                  className={`shrink-0 px-3 py-1.5 rounded-full border ${style.border} ${style.bg} text-xs ${style.text} hover:brightness-110 hover:shadow-sm transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
+                  className={`shrink-0 px-3 py-1.5 rounded-full ${style.bg} text-xs ${style.text} hover:brightness-110 hover:shadow-sm transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${style.dot} shrink-0`} />
                   {label}
@@ -184,7 +184,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
             size="icon"
             variant="ghost"
             onClick={() => scrollCarousel("right")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/80 backdrop-blur-sm shadow-sm border border-border"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/90 backdrop-blur-sm shadow-sm"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </Button>
@@ -212,7 +212,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
         </div>
       )}
 
-      <div className="flex items-end gap-2 p-3">
+      <div className="flex items-end gap-2 p-3 max-w-4xl w-full mx-auto">
         <input
           ref={fileInputRef}
           type="file"
@@ -240,7 +240,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
           placeholder="Ask Dipa anything..."
           rows={1}
           disabled={disabled}
-          className="flex-1 resize-none bg-muted text-foreground rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground min-h-[44px] max-h-[120px] transition-all duration-300"
+          className="flex-1 resize-none bg-card shadow-sm text-foreground rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 placeholder:text-muted-foreground min-h-[44px] max-h-[120px] transition-all duration-300"
           style={{ fieldSizing: "content" } as any}
         />
 

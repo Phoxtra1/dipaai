@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { applyTheme, getPreferences } from "./services/settingsService";
 
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
@@ -12,6 +14,11 @@ import DipaPage from "./pages/DipaPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
 import SavedRunsPage from "./pages/SavedRunsPage";
+import LibraryPage from "./pages/LibraryPage";
+import ImagesPage from "./pages/ImagesPage";
+import ScheduledPage from "./pages/ScheduledPage";
+import CustomizePage from "./pages/CustomizePage";
+import NotebookPage from "./pages/NotebookPage";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 
@@ -39,7 +46,12 @@ import DipaAdminPage from "./pages/admin/DipaAdminPage";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  useEffect(() => {
+    applyTheme(getPreferences().theme);
+  }, []);
+
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -79,6 +91,11 @@ const App = () => (
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/chat" element={<ChatPage />} />
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/images" element={<ImagesPage />} />
+            <Route path="/scheduled" element={<ScheduledPage />} />
+            <Route path="/customize" element={<CustomizePage />} />
+            <Route path="/notebooks/:id" element={<NotebookPage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/saved-runs" element={<SavedRunsPage />} />
             <Route path="/developer" element={<DeveloperPage />} />
@@ -91,6 +108,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
