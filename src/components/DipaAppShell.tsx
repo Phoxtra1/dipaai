@@ -515,42 +515,6 @@ export function DipaAppShell({
               />
             </PopoverContent>
           </Popover>
-
-          {/* Terminal toggle item in sidebar */}
-          {isCollapsed && !isMobile ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={() => setTerminalOpen((v) => !v)}
-                  aria-label="Terminal"
-                  className={cn(
-                    "w-full h-9 flex items-center justify-center rounded-xl transition-colors",
-                    terminalOpen
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
-                  )}
-                >
-                  <Terminal className="w-[17px] h-[17px] shrink-0 opacity-85" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Terminal (Ctrl+`)</TooltipContent>
-            </Tooltip>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setTerminalOpen((v) => !v)}
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition-colors text-left",
-                terminalOpen
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
-              )}
-            >
-              <Terminal className="w-[17px] h-[17px] shrink-0 opacity-85" />
-              <span>Terminal</span>
-            </button>
-          )}
         </nav>
 
         {/* Notebooks section */}
@@ -803,16 +767,16 @@ export function DipaAppShell({
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {children}
         </div>
-
-        {/* Antigravity-style bottom Terminal panel */}
-        <DipaTerminalPanel
-          open={terminalOpen}
-          onClose={() => setTerminalOpen(false)}
-          activityLogs={activityLogs}
-          onLog={addLog}
-          onWorkspaceChange={refreshWorkspace}
-        />
       </div>
+
+      {/* Antigravity-style right-side vertical Terminal panel */}
+      <DipaTerminalPanel
+        open={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+        activityLogs={activityLogs}
+        onLog={addLog}
+        onWorkspaceChange={refreshWorkspace}
+      />
 
       {/* Settings Dialogs */}
       <SettingsDialogs
