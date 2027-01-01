@@ -22,7 +22,7 @@ export function ChatWindow({ messages, isLoading, ttsLang, userName, onCapabilit
   const bottomRef = useRef<HTMLDivElement>(null);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isLoading]);
 
-  const firstName = userName?.trim().split(/\\s+/)[0];
+  const firstName = userName?.trim().split(/\s+/)[0];
 
   return (
     <div className="flex-1 overflow-y-auto chat-scroll px-4 py-6 sm:px-6">
