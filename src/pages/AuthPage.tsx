@@ -9,7 +9,7 @@ import { login, register } from "@/services/authFrontendService";
 import { DipaIcon } from "@/components/DipaIcon";
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(() => new URLSearchParams(window.location.search).get("mode") !== "signup");
   const [isLoading, setIsLoading] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,7 +18,7 @@ export default function AuthPage() {
   const location = useLocation();
   const isAdminLogin = location.pathname.startsWith("/admin/login");
   const [searchParams] = useSearchParams();
-  const nextPath = searchParams.get("next") === "/admin" ? "/admin" : "/";
+  const nextPath = isAdminLogin ? "/admin" : (searchParams.get("next") || "/dashboard");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,15 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { WelcomeCover } from "@/components/WelcomeCover";
-import { isAuthenticated } from "@/services/authFrontendService";
+import { refreshSession } from "@/services/authFrontendService";
 
-/** Public product routes do not require an account during the preview period. */
-export const AUTH_GATE_ENABLED = false;
-
+/** Customer workspaces require a validated Appwrite session. */
 export function ProtectedRoute() {
   const location = useLocation();
-  const [entered, setEntered] = useState(() => sessionStorage.getItem("dipa_inspection_entered") === "true");
-  if (AUTH_GATE_ENABLED && !isAuthenticated()) return <Navigate to={`/auth?next=${encodeURIComponent(location.pathname)}`} replace />;
-  if (!AUTH_GATE_ENABLED && !entered) return <WelcomeCover onEnter={() => { sessionStorage.setItem("dipa_inspection_entered", "true"); setEntered(true); }} />;
+  const [checking, setChecking] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    refreshSession().then((user) => {
+      if (active) {
+        setAuthenticated(Boolean(user));
+        setChecking(false);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  if (checking) {
+    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Checking your Dipa session…</div>;
+  }
+  if (!authenticated) {
+    return <Navigate to={`/auth?next=${encodeURIComponent(location.pathname)}`} replace state={{ from: location }} />;
+  }
   return <Outlet />;
 }
