@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, MicOff, Paperclip, ChevronLeft, ChevronRight } from "lucide-react";
+import { Send, Mic, MicOff, Paperclip, ChevronLeft, ChevronRight, Code2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   startSpeechRecognition,
@@ -13,6 +13,8 @@ interface ChatInputProps {
   externalInput?: string;
   onExternalInputConsumed?: () => void;
   showSuggestions?: boolean;
+  mode?: "chat" | "code";
+  onModeChange?: (mode: "chat" | "code") => void;
 }
 
 const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
@@ -53,7 +55,7 @@ const SUGGESTED_PROMPTS: PromptItem[] = [
   { label: "Generate an image of an enchanted forest with glowing fireflies", category: "image" },
 ];
 
-export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false, mode = "chat", onModeChange }: ChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
@@ -145,7 +147,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
   };
 
   return (
-    <div className="border-t border-border bg-card">
+    <div className="border-t border-border bg-card px-3 pb-3 pt-2 sm:px-5">
       {/* Suggested prompts carousel */}
       {showSuggestions && !input.trim() && (
         <div className="relative px-2 pt-2 animate-fade-in">
@@ -212,7 +214,13 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
         </div>
       )}
 
-      <div className="flex items-end gap-2 p-3">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-background p-2 shadow-sm transition-colors focus-within:border-accent">
+        <div className="flex items-center gap-1 px-1 pb-1.5">
+          <button type="button" onClick={() => onModeChange?.("chat")} aria-pressed={mode === "chat"} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${mode === "chat" ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent hover:text-accent-foreground"}`}><MessageSquare className="h-3.5 w-3.5" />Chat</button>
+          <button type="button" onClick={() => onModeChange?.("code")} aria-pressed={mode === "code"} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${mode === "code" ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent hover:text-accent-foreground"}`}><Code2 className="h-3.5 w-3.5" />Code</button>
+          {mode === "code" && <span className="ml-2 text-[11px] text-muted-foreground">Coding assistance · step-by-step</span>}
+        </div>
+        <div className="flex items-end gap-2">
         <input
           ref={fileInputRef}
           type="file"
@@ -237,10 +245,10 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Dipa anything..."
+          placeholder={mode === "code" ? "Describe the code, bug or project you want to work on..." : "Ask Dipa anything..."}
           rows={1}
           disabled={disabled}
-          className="flex-1 resize-none bg-muted text-foreground rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground min-h-[44px] max-h-[120px] transition-all duration-300"
+          className="flex-1 resize-none bg-transparent text-foreground rounded-xl px-3 py-3 text-sm focus:outline-none placeholder:text-muted-foreground min-h-[44px] max-h-[180px] transition-all duration-200"
           style={{ fieldSizing: "content" } as any}
         />
 
@@ -265,6 +273,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
         >
           <Send className="w-4 h-4" />
         </Button>
+      </div>
       </div>
     </div>
   );
