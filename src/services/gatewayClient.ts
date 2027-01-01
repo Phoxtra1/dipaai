@@ -105,7 +105,7 @@ async function safeGet<T>(path: string): Promise<T | null> {
   } catch { return null; }
 }
 export const gatewayApi = {
-  health: () => safeGet<{ status: string; workers: number; queueDepth: number; uptimeSeconds: number }>("/admin/health"),
+  health: () => safeGet<{ status: string; service?: string; workers: number | null; queueDepth: number | null; uptimeSeconds: number | null }>("/admin/health"),
   usage: (range = "24h") => safeGet<GatewayUsage>(`/admin/usage?range=${encodeURIComponent(range)}`),
   requests: (limit = 50) => safeGet<unknown[]>(`/admin/requests?limit=${limit}`),
   models: () => safeGet<unknown[]>("/v1/models"),

@@ -35,10 +35,10 @@ export function exportMetricsCsv(m: DashboardMetrics) {
     ["traffic", "requests 24h", m.totalRequests24h],
     ["traffic", "monthly requests", m.monthlyRequests],
     ["traffic", "avg response (ms)", m.avgResponseMs],
-    ["traffic", "active sessions", m.activeSessions],
+    ["traffic", "active sessions", m.source === "cloud" ? "Not measured" : m.activeSessions],
     ["traffic", "error rate (%)", m.errorRatePct],
     ["cost", "tokens today", m.tokensToday],
-    ["cost", "estimated cost (USD)", m.estimatedCostUSD.toFixed(2)],
+    ["cost", "estimated cost (USD)", m.source === "cloud" ? "Not measured" : m.estimatedCostUSD.toFixed(2)],
     ["capacity", "active providers", m.activeProviders],
     ["capacity", "active models", m.activeModels],
   ];
@@ -85,10 +85,10 @@ export function exportMetricsPdf(m: DashboardMetrics) {
   ${tile("Avg response", `${m.avgResponseMs} ms`)}
   ${tile("Error rate", `${m.errorRatePct}%`)}
   ${tile("Tokens today", m.tokensToday.toLocaleString())}
-  ${tile("Estimated cost", `$${m.estimatedCostUSD.toFixed(2)}`)}
+  ${tile("Estimated cost", m.source === "cloud" ? "Not measured" : `$${m.estimatedCostUSD.toFixed(2)}`)}
   ${tile("Queue depth", String(m.queueDepth ?? "—"))}
   ${tile("Workers", String(m.workers ?? "—"))}
-  ${tile("Active sessions", m.activeSessions.toLocaleString())}
+  ${tile("Active sessions", m.source === "cloud" ? "Not measured" : m.activeSessions.toLocaleString())}
   ${tile("Active models", String(m.activeModels))}
 </div>
 <h2>Requests — last 24h</h2>

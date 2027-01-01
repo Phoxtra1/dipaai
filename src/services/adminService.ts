@@ -132,7 +132,7 @@ export interface DashboardMetrics {
   workers?: number;
   uptimeSeconds?: number;
   /** Where the numbers came from: live gateway, simulated fallback, or gateway offline. */
-  source?: "gateway" | "simulated" | "offline";
+  source?: "gateway" | "cloud" | "simulated" | "offline";
   fetchedAt?: number;
 }
 
@@ -198,21 +198,17 @@ export const adminService = {
    * to simulated telemetry so the console never blanks out.
    */
   async getDashboardMetrics(): Promise<DashboardMetrics> {
-    const fallback = simulatedDashboard();
-
-    if (!isGatewayConfigured()) return fallback;
+    if (!isGatewayConfigured()) throw new Error("Dipa is not connected to Lovable Cloud.");
 
     const [health, usage] = await Promise.all([gatewayApi.health(), gatewayApi.usage("24h")]);
-    if (!health && !usage) {
-      return { ...fallback, source: "offline", health: "unknown", gatewayStatus: "down", fetchedAt: Date.now() };
-    }
+    if (!health || !usage) throw new Error("Cloud operations metrics are unavailable. Please retry.");
 
     const status = normalizeHealth(health?.status);
     return {
       health: status,
       gatewayStatus: status,
-      activeProviders: usage?.activeProviders ?? fallback.activeProviders,
-      activeModels: usage?.activeModels ?? fallback.activeModels,
+      activeProviders: usage?.activeProviders ?? (usage.activeModels ? 1 : 0),
+      activeModels: usage?.activeModels ?? 0,
       requestsPerMin: usage?.requestsPerMin ?? 0,
       totalRequests24h: usage?.totalRequests24h ?? usage?.requests ?? 0,
       avgResponseMs: usage?.avgResponseMs ?? 0,
@@ -225,10 +221,10 @@ export const adminService = {
       alerts: usage?.alerts ?? [],
       componentUsage: usage?.componentUsage ?? [],
       requestsTimeline: usage?.requestsTimeline ?? [],
-      queueDepth: health?.queueDepth,
-      workers: health?.workers,
-      uptimeSeconds: health?.uptimeSeconds,
-      source: "gateway",
+      queueDepth: health?.queueDepth ?? undefined,
+      workers: health?.workers ?? undefined,
+      uptimeSeconds: health?.uptimeSeconds ?? undefined,
+      source: health.service === "Lovable Cloud" ? "cloud" : "gateway",
       fetchedAt: Date.now(),
     };
   },

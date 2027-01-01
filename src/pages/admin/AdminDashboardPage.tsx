@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded-full border border-border text-muted-foreground">
               <Radio className={`w-3 h-3 ${live ? "text-emerald-500 animate-pulse" : "text-muted-foreground"}`} />
-              {m.source === "gateway" ? "live gateway" : m.source === "offline" ? "gateway offline" : "simulated telemetry"}
+              {m.source === "cloud" ? "Lovable Cloud activity" : m.source === "gateway" ? "live gateway" : "gateway offline"}
               {lastTick && <span>· {new Date(lastTick).toLocaleTimeString()}</span>}
             </span>
             <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => setLive((v) => !v)}>
@@ -142,9 +142,9 @@ export default function AdminDashboardPage() {
         <StatTile label="Requests / min" value={m.requestsPerMin.toLocaleString()} tone="good" />
         <StatTile label="Total Requests (24h)" value={m.totalRequests24h.toLocaleString()} />
         <StatTile label="Avg Response" value={`${m.avgResponseMs} ms`} />
-        <StatTile label="Active Sessions" value={m.activeSessions.toLocaleString()} />
+        <StatTile label="Active Sessions" value={m.source === "cloud" ? "—" : m.activeSessions.toLocaleString()} />
         <StatTile label="Tokens Today" value={m.tokensToday.toLocaleString()} />
-        <StatTile label="Estimated Cost" value={`$${m.estimatedCostUSD.toFixed(2)}`} />
+        <StatTile label="Estimated Cost" value={m.source === "cloud" ? "—" : `$${m.estimatedCostUSD.toFixed(2)}`} />
         <StatTile
           label="Error Rate"
           value={`${m.errorRatePct}%`}
