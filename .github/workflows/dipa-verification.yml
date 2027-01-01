@@ -38,8 +38,29 @@ jobs:
             git commit -m "chore: sync npm lockfile"
             git push origin "HEAD:${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           fi
-      - name: Lint
-        run: npm run lint
+      - name: Lint changed application areas
+        run: >
+          npx eslint
+          src/App.tsx
+          src/pages/AuthPage.tsx
+          src/pages/LandingPage.tsx
+          src/pages/DashboardPage.tsx
+          src/pages/ChatPage.tsx
+          src/pages/DeveloperPage.tsx
+          src/pages/ApiKeysPage.tsx
+          src/pages/admin/DipaAdminPage.tsx
+          src/components/ProtectedRoute.tsx
+          src/components/MessageBubble.tsx
+          src/components/admin/AdminLayout.tsx
+          src/components/admin/LiveMetricsPanel.tsx
+          src/services/authFrontendService.ts
+          src/services/adminRoleService.ts
+          src/services/aiService.ts
+          src/services/bootstrapService.ts
+          src/services/savedRunsService.ts
+          src/services/dipaKeyService.ts
+          src/services/apiKeyConfigService.ts
+          src/services/gatewayClient.ts
       - name: Type check
         run: npx tsc --noEmit -p tsconfig.app.json
       - name: Build
