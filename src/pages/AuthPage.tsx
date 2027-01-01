@@ -18,8 +18,8 @@ export default function AuthPage() {
   const location = useLocation();
   const isAdminLogin = location.pathname.startsWith("/admin/login");
   const [searchParams] = useSearchParams();
-  const requestedNext = searchParams.get("next") || "/chat";
-  const nextPath = isAdminLogin ? "/admin" : requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.startsWith("/admin") ? requestedNext : "/chat";
+  const requestedNext = searchParams.get("next") || "/home";
+  const nextPath = isAdminLogin ? "/admin" : requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.startsWith("/admin") ? requestedNext : "/home";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +52,13 @@ export default function AuthPage() {
 
       <div className="w-full max-w-md z-10">
         <div className="flex flex-col items-center mb-8">
-          <DipaIcon src="/dipa-icon.png" size="lg" className="mb-4" />
+          {isAdminLogin ? (
+            <DipaIcon src="/dipa-icon.png" size="lg" className="mb-4" />
+          ) : (
+            <button type="button" onClick={() => navigate("/")} aria-label="Return to Dipa homepage" className="mb-4 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+              <DipaIcon src="/dipa-icon.png" size="lg" />
+            </button>
+          )}
           <h1 className="text-3xl font-bold tracking-tight text-foreground text-center">
             {isAdminLogin ? "Administrator sign in" : isLogin ? "Welcome back" : "Create an account"}
           </h1>
