@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home, Key } from "lucide-react";
+import { Moon, Sun, Menu, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -131,7 +131,7 @@ export default function ChatPage() {
   const navigate = useNavigate();
 
   const handleGoHome = () => {
-    navigate("/");
+    navigate("/dashboard");
   };
 
   const handleSelectSession = (id: string) => {
@@ -304,15 +304,6 @@ export default function ChatPage() {
               className="rounded-xl"
             >
               <Home className="w-4 h-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => navigate("/developer")}
-              title="Dipa SI API"
-              className="rounded-xl"
-            >
-              <Key className="w-4 h-4" />
             </Button>
             <Button
               size="icon"
