@@ -151,7 +151,7 @@ export default function ApiKeysPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="h-14 border-b border-border flex items-center gap-3 px-4">
-        <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}>
+        <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/chat")}>
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <div className="flex items-center gap-2">
