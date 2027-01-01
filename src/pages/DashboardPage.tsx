@@ -42,7 +42,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2.5"><DipaIcon src="/dipa-icon.png" size="sm" /><span className="text-lg font-semibold">Dipa</span></div>
         <div className="flex items-center gap-2">
           <span className="hidden text-sm text-muted-foreground sm:inline">{user?.name || "Welcome"}</span>
-          <Button size="icon" variant="ghost" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}>{isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
+          <Button size="icon" variant="ghost" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} title={isDark ? "Light theme" : "Dark theme"}>{isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
           <Button size="icon" variant="ghost" aria-label="Sign out" onClick={signOut}><LogOut className="h-4 w-4" /></Button>
         </div>
       </header>
