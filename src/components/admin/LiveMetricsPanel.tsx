@@ -84,7 +84,7 @@ export function LiveMetricsPanel({ onSample }: { onSample?: (t: Tick) => void } 
 
   return (
     <Section
-      title="Live Metrics (WebSocket)"
+      title="Gateway Metrics Preview"
       right={
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
           {connected ? <Wifi className="w-3.5 h-3.5 text-emerald-500" /> : <WifiOff className="w-3.5 h-3.5 text-red-500" />}
@@ -121,7 +121,7 @@ export function LiveMetricsPanel({ onSample }: { onSample?: (t: Tick) => void } 
         ))}
       </div>
       <div className="text-[10px] text-muted-foreground mt-2">
-        Streaming live · updates every ~1.5s · set <code>VITE_DIPA_GATEWAY_WS</code> to point at the Python gateway.
+        Preview telemetry is simulated until the administrator enables the secure metrics feed.
       </div>
     </Section>
   );

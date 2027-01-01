@@ -1,190 +1,39 @@
-import { chatCompletion, isGatewayConfigured, getGatewayConfig } from "@/services/gatewayClient";
-
-export type AIProvider = "pro" | "fallback" | undefined;
-
-
-export interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  timestamp: number;
-  provider?: AIProvider;
-  imageUrl?: string;
+import { supabase } from "@/integrations/supabase/client";
+export type AIProvider="dipa"|undefined;
+export interface ChatMessage{id:string;role:"user"|"assistant";content:string;timestamp:number;provider?:AIProvider;imageUrl?:string}
+const STORAGE_KEY="dipa_chat_history";
+export function loadChatHistory():ChatMessage[]{try{const s=localStorage.getItem(STORAGE_KEY);return s?JSON.parse(s):[]}catch{return []}}
+export function saveChatHistory(messages:ChatMessage[]){localStorage.setItem(STORAGE_KEY,JSON.stringify(messages))}
+export function clearChatHistory(){localStorage.removeItem(STORAGE_KEY)}
+const SUPABASE_URL=import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+export const DEFAULT_DIPA_MODEL="dipa";
+async function sessionHeaders():Promise<Record<string,string>>{
+ const {data,error}=await supabase.auth.getSession();
+ if(error||!data.session?.access_token)throw new Error("Please sign in again to continue.");
+ return {"Content-Type":"application/json",Authorization:`Bearer ${data.session.access_token}`,apikey:SUPABASE_PUBLISHABLE_KEY};
 }
-
-const STORAGE_KEY = "dipa_chat_history";
-
-/* -----------------------------
-   Chat History (Local Storage)
--------------------------------- */
-
-export function loadChatHistory(): ChatMessage[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
-  } catch {
-    return [];
-  }
+/** Customer AI requests are routed through the authenticated hosted service.
+ * The browser never selects a provider, underlying model, plan or user identity.
+ */
+export async function sendMessage({messages,onDelta,onDone,appVersion,platform}:{
+ messages:{role:"user"|"assistant";content:string}[];model?:string;
+ onDelta:(text:string)=>void;onDone:(provider?:AIProvider)=>void;
+ appVersion?:string;userPlan?:string;platform?:string;userId?:string;
+}):Promise<void>{
+ if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY)throw new Error("Dipa is not connected to its cloud service yet.");
+ const headers=await sessionHeaders();
+ const resp=await fetch(`${SUPABASE_URL}/functions/v1/chat`,{method:"POST",headers,body:JSON.stringify({messages,appVersion,platform})});
+ if(!resp.ok){const payload=await resp.json().catch(()=>null);if(resp.status===401||resp.status===403)throw new Error("Your session has expired. Please sign in again.");if(resp.status===402)throw new Error("Your current usage allowance has been reached.");if(resp.status===429)throw new Error("Dipa is receiving too many requests. Please try again shortly.");throw new Error(payload?.error||"Dipa is temporarily unavailable. Please try again.")}
+ const reader=resp.body?.getReader();if(!reader)throw new Error("Dipa did not return a response stream.");
+ const decoder=new TextDecoder();let buffer="";
+ while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop()||"";for(const line of lines){const t=line.trim();if(!t.startsWith("data: "))continue;const payload=t.slice(6);if(payload==="[DONE]")continue;try{const json=JSON.parse(payload),delta=json.choices?.[0]?.delta?.content;if(delta)onDelta(delta)}catch{/* malformed stream frame */}}}
+ onDone("dipa");
 }
-
-export function saveChatHistory(messages: ChatMessage[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-}
-
-export function clearChatHistory(): void {
-  localStorage.removeItem(STORAGE_KEY);
-}
-
-/* -----------------------------
-   Endpoints
--------------------------------- */
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-/** Default Dipa model tier used by the chat interface. */
-export const DEFAULT_DIPA_MODEL = "di-pro";
-
-/* -----------------------------
-   Send Message (Dipa gateway first, hosted failover second)
--------------------------------- */
-
-export async function sendMessage({
-  messages,
-  model,
-  onDelta,
-  onDone,
-  appVersion,
-  userPlan,
-  platform,
-  userId,
-}: {
-  messages: { role: "user" | "assistant"; content: string }[];
-  model?: string;
-  onDelta: (text: string) => void;
-  onDone: (provider?: AIProvider) => void;
-  appVersion?: string;
-  userPlan?: string;
-  platform?: string;
-  userId?: string;
-}): Promise<void> {
-  // 1) Real Dipa model through the Python gateway when configured.
-  if (isGatewayConfigured()) {
-    await chatCompletion({
-      model: model || DEFAULT_DIPA_MODEL,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      stream: true,
-      onDelta,
-    });
-    onDone("pro");
-    return;
-  }
-
-  // 2) Hosted failover so the interface keeps working before the gateway is live.
-  const resp = await fetch(`${SUPABASE_URL}/functions/v1/chat`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      apikey: SUPABASE_ANON_KEY,
-    },
-    body: JSON.stringify({ messages, model, appVersion, userPlan, platform, userId }),
-  });
-
-
-  if (!resp.ok) {
-    const errorData = await resp.json().catch(() => null);
-    const msg = errorData?.error || `Request failed (${resp.status})`;
-
-    if (resp.status === 402) {
-      throw new Error("SI credits are exhausted. Please add credits in Workspace Usage and try again.");
-    }
-
-    if (resp.status === 429) {
-      const isGlobalRateLimit = String(msg).toLowerCase().includes("all providers rate limited");
-      throw new Error(
-        isGlobalRateLimit
-          ? "All SI providers are currently limited. Please wait a minute and try again."
-          : "Too many requests right now. Please wait a moment and try again."
-      );
-    }
-
-    throw new Error(msg);
-  }
-
-  const provider = (resp.headers.get("X-AI-Provider") as AIProvider) || undefined;
-  const reader = resp.body?.getReader();
-  if (!reader) throw new Error("No response stream");
-
-  const decoder = new TextDecoder();
-  let buffer = "";
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() || "";
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || !trimmed.startsWith("data: ")) continue;
-      const payload = trimmed.slice(6);
-      if (payload === "[DONE]") continue;
-
-      try {
-        const json = JSON.parse(payload);
-        const delta = json.choices?.[0]?.delta?.content;
-        if (delta) onDelta(delta);
-      } catch {
-        // skip malformed chunks
-      }
-    }
-  }
-
-  onDone(provider);
-}
-
-/* -----------------------------
-   Generate Image (Dipa gateway first, hosted failover second)
--------------------------------- */
-
-export async function generateImage(prompt: string): Promise<string> {
-  const cfg = getGatewayConfig();
-  if (cfg.url) {
-    const gw = await fetch(`${cfg.url}/v1/images/generations`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(cfg.key ? { Authorization: `Bearer ${cfg.key}` } : {}),
-      },
-      body: JSON.stringify({ prompt, model: "di-image", n: 1 }),
-    });
-    if (gw.ok) {
-      const json = await gw.json();
-      const item = json.data?.[0];
-      const url = item?.url || (item?.b64_json ? `data:image/png;base64,${item.b64_json}` : null);
-      if (url) return url;
-    }
-  }
-
-  const resp = await fetch(`${SUPABASE_URL}/functions/v1/generate-image`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      apikey: SUPABASE_ANON_KEY,
-    },
-    body: JSON.stringify({ prompt }),
-  });
-
-
-  if (!resp.ok) {
-    const errorData = await resp.json().catch(() => null);
-    throw new Error(errorData?.error || `Image generation failed (${resp.status})`);
-  }
-
-  const data = await resp.json();
-  return data.imageUrl;
+export async function generateImage(prompt:string):Promise<string>{
+ if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY)throw new Error("Dipa is not connected to its cloud service yet.");
+ const headers=await sessionHeaders();
+ const response=await fetch(`${SUPABASE_URL}/functions/v1/generate-image`,{method:"POST",headers,body:JSON.stringify({prompt})});
+ if(!response.ok){const payload=await response.json().catch(()=>null);if(response.status===401||response.status===403)throw new Error("Your session has expired. Please sign in again.");throw new Error(payload?.error||"Image creation is temporarily unavailable.")}
+ const data=await response.json();if(!data.imageUrl)throw new Error("Dipa could not create an image from that prompt.");return data.imageUrl;
 }

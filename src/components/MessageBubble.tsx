@@ -1,5 +1,5 @@
 import ReactMarkdown from "react-markdown";
-import { Volume2, Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
+import { Volume2, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
 import { speakText } from "@/services/speechService";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
@@ -164,18 +164,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             >
               <Volume2 className="w-3 h-3" />
             </button>
-          )}
-
-
-
-          {!isUser && message.provider && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] opacity-40 select-none" title={message.provider === "pro" ? "OpenAI Pro" : "Fallback model"}>
-              {message.provider === "pro" ? (
-                <><Zap className="w-2.5 h-2.5" /> Pro</>
-              ) : (
-                <><Sparkles className="w-2.5 h-2.5" /> Lite</>
-              )}
-            </span>
           )}
         </div>
       </div>

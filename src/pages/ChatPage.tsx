@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home, Key } from "lucide-react";
+import { Moon, Sun, Menu, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
@@ -7,7 +7,6 @@ import { ChatSidebar } from "@/components/ChatSidebar";
 import { DipaIcon } from "@/components/DipaIcon";
 import {
   type ChatMessage,
-  type AIProvider,
   sendMessage,
   generateImage,
 } from "@/services/aiService";
@@ -23,7 +22,6 @@ import {
   getSession,
   renameSession,
 } from "@/services/chatSessionService";
-import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
@@ -86,7 +84,7 @@ export default function ChatPage() {
 
   // Fetch bootstrap config at startup
   useEffect(() => {
-    fetchBootstrapConfig("free").then((config) => {
+    fetchBootstrapConfig().then((config) => {
       setBootstrapConfig(config);
       if (!config.systemStatus.operational) {
         toast.error(config.systemStatus.message);
@@ -133,7 +131,7 @@ export default function ChatPage() {
   const navigate = useNavigate();
 
   const handleGoHome = () => {
-    navigate("/");
+    navigate("/dashboard");
   };
 
   const handleSelectSession = (id: string) => {
@@ -195,8 +193,8 @@ export default function ChatPage() {
             imageUrl,
           };
           setMessages((prev) => [...prev, assistantMsg]);
-        } catch (err: any) {
-          toast.error(err.message || "Failed to generate image");
+        } catch (err: unknown) {
+          toast.error(err instanceof Error ? err.message : "Failed to generate image");
         } finally {
           setIsLoading(false);
         }
@@ -235,24 +233,14 @@ export default function ChatPage() {
 
         await sendMessage({
           messages: allMessages,
-          model: getSelectedModel(),
           onDelta: upsertAssistant,
-          onDone: (provider?: AIProvider) => {
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, provider } : m
-              )
-            );
-            setIsLoading(false);
-          },
+          onDone: () => setIsLoading(false),
           appVersion: APP_VERSION,
-          userPlan: "free",
           platform: window.matchMedia?.("(display-mode: standalone)")?.matches ? "pwa" : "web",
-          userId: localStorage.getItem("dipa_user_id") ?? undefined,
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         setIsLoading(false);
-        toast.error(err.message || "Failed to get response");
+        toast.error(err instanceof Error ? err.message : "Failed to get response");
       }
     },
     [messages, isLoading]
@@ -316,15 +304,6 @@ export default function ChatPage() {
               className="rounded-xl"
             >
               <Home className="w-4 h-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => navigate("/developer")}
-              title="Dipa SI API"
-              className="rounded-xl"
-            >
-              <Key className="w-4 h-4" />
             </Button>
             <Button
               size="icon"

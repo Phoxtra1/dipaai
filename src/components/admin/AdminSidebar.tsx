@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Brain, Server, Plug, Cpu, Network, FileText, Wrench,
-  Route, Boxes, MessageSquare, Database, BarChart3, Activity, ShieldCheck,
+  Route, Boxes, MessageSquare, Database, BarChart3, Activity, ShieldCheck, KeyRound,
   ToggleLeft, ClipboardList, Settings, Bot,
 } from "lucide-react";
 import { canAccess, type AdminRole, type AdminSection } from "@/services/adminRoleService";
@@ -16,6 +16,7 @@ const NAV: { to: string; label: string; icon: any; section: AdminSection; group:
   { to: "/admin/prompts", label: "Prompt Library", icon: FileText, section: "prompts", group: "Intelligence" },
   { to: "/admin/tools", label: "Tool Registry", icon: Wrench, section: "tools", group: "Intelligence" },
   { to: "/admin/api", label: "API Management", icon: Route, section: "api", group: "Intelligence" },
+  { to: "/admin/api-keys", label: "API Keys", icon: KeyRound, section: "api", group: "Intelligence" },
   { to: "/admin/components", label: "Platform Components", icon: Boxes, section: "components", group: "Applications" },
   { to: "/admin/dipa-chat", label: "Chat Administration", icon: MessageSquare, section: "dipa_chat", group: "Applications" },
   { to: "/admin/dipa", label: "Dipa Coder", icon: Bot, section: "dipa", group: "Applications" },

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.98.0";
 import { validateVersion } from "../_shared/versionControl.ts";
 import { getModelForUser, type ModelSelection } from "../_shared/modelRouter.ts";
 import { getFeatureFlags } from "../_shared/featureManager.ts";
@@ -94,26 +95,45 @@ serve(async (req) => {
 
   // Health check endpoint
   if (req.method === "GET") {
-    const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY");
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const provider = OPENAI_API_KEY ? "openai" : LOVABLE_API_KEY ? "lovable" : "none";
-    return new Response(
-      JSON.stringify({ status: provider !== "none" ? "ok" : "no_key", provider }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    const configured = Boolean(Deno.env.get("OPENAI_API_KEY") || Deno.env.get("LOVABLE_API_KEY"));
+    return new Response(JSON.stringify({ status: configured ? "ok" : "unavailable" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {
     // ─── CONTROL LAYER: runs before any AI request ───
 
     const body = await req.json();
-    const {
-      messages,
-      appVersion = APP_VERSION,
-      userPlan = "free",
-      platform = "web",
-      userId,
-    } = body;
+    const { messages, appVersion = APP_VERSION, platform = "web" } = body;
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return new Response(JSON.stringify({ error: "A conversation is required." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const authorization = req.headers.get("Authorization");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !supabaseKey) {
+      return new Response(JSON.stringify({ error: "Please sign in to use Dipa." }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userClient = createClient(supabaseUrl, supabaseKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: authData, error: authError } = await userClient.auth.getUser();
+    if (authError || !authData.user) {
+      return new Response(JSON.stringify({ error: "Your session is invalid or has expired." }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const user = authData.user;
+    // Subscription records are not provisioned yet. Keep all accounts on
+    // free entitlements until a server-owned billing source is integrated.
+    // Never trust the user-editable profiles.plan field.
+    const userPlan = "free";
 
     // 1. Kill switch — overrides everything
     if (KILL_SWITCH.aiSystemDisabled) {
@@ -136,7 +156,7 @@ serve(async (req) => {
     }
 
     // 3. Model routing (server decides model, not client)
-    const modelSelection: ModelSelection = getModelForUser(userPlan, userId);
+    const modelSelection: ModelSelection = getModelForUser(userPlan, user.id);
 
     // 4. Feature flags
     const _featureFlags = getFeatureFlags(userPlan);
@@ -209,7 +229,6 @@ serve(async (req) => {
     const FAILOVER_STATUSES = new Set([429, 402, 500, 502, 503]);
 
     let response: Response | null = null;
-    let usedProvider = providers[0].label;
 
     for (const prov of providers) {
       console.log(`[control] Plan=${userPlan} Model=${modelSelection.internalModel} Provider=${prov.name} ProviderModel=${prov.model}`);
@@ -245,7 +264,6 @@ serve(async (req) => {
       }
 
       if (response.ok) {
-        usedProvider = prov.label;
         break;
       }
 
@@ -274,10 +292,7 @@ serve(async (req) => {
       headers: {
         ...corsHeaders,
         "Content-Type": "text/event-stream",
-        "X-AI-Provider": usedProvider,
-        "X-AI-Model": modelSelection.internalModel,
-        ...(modelSelection.experiment ? { "X-Experiment": modelSelection.experiment } : {}),
-        ...(modelSelection.variant ? { "X-Variant": modelSelection.variant } : {}),
+        "Cache-Control": "no-cache",
       },
     });
   } catch (e) {
