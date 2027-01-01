@@ -233,6 +233,7 @@ export default function ChatPage() {
 
         await sendMessage({
           messages: allMessages,
+          mode: chatMode,
           onDelta: upsertAssistant,
           onDone: () => setIsLoading(false),
           appVersion: APP_VERSION,
@@ -243,7 +244,7 @@ export default function ChatPage() {
         toast.error(err instanceof Error ? err.message : "Failed to get response");
       }
     },
-    [messages, isLoading]
+    [messages, isLoading, chatMode]
   );
 
   return (
