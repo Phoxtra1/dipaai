@@ -79,7 +79,7 @@ export default function ChatPage() {
   });
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [prefillInput, setPrefillInput] = useState("");
+  const [prefillInput, setPrefillInput] = useState(() => new URLSearchParams(window.location.search).get("prompt") ?? "");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
   
 
