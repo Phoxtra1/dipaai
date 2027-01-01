@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bot, Send, GitBranch, GitPullRequest, Loader2, CheckCircle2, XCircle,
   Trash2, Home, ArrowLeft, Sparkles, Cpu,
@@ -50,11 +50,13 @@ function getStepStatus(stepId: number, task: DipaTask): "idle" | "running" | "co
 
 export default function DipaPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const initialPrompt = (location.state as { initialPrompt?: string } | null)?.initialPrompt ?? "";
   const [tasks, setTasks] = useState<DipaTask[]>(listTasks());
   const [activeId, setActiveId] = useState<string | null>(tasks[0]?.id ?? null);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(() => (initialPrompt ? initialPrompt.slice(0, 60) : ""));
   const [repo, setRepo] = useState("amineva/dipa-gateway");
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [streaming, setStreaming] = useState(false);
   const [output, setOutput] = useState("");
   const [gwLive, setGwLive] = useState(false);

@@ -1,10 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
-import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
-import { ChatSidebar } from "@/components/ChatSidebar";
-import { getCurrentUser, logout } from "@/services/authFrontendService";
+import { DipaAppShell } from "@/components/DipaAppShell";
 import {
   type ChatMessage,
   sendMessage,
@@ -16,19 +13,14 @@ import {
   createSession,
   updateSession,
   deleteSession,
-  deleteAllSessions,
   getActiveSessionId,
   setActiveSessionId,
   getSession,
-  renameSession,
 } from "@/services/chatSessionService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
-import { useNavigate } from "react-router-dom";
-
-
-const THEME_KEY = "dipa_theme";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const IMAGE_KEYWORDS = [
   "generate an image",
@@ -72,16 +64,12 @@ export default function ChatPage() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [chatMode, setChatMode] = useState<"chat" | "code">("chat");
-  const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved !== null) return saved === "dark";
-    return document.documentElement.classList.contains("dark");
-  });
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [prefillInput, setPrefillInput] = useState(() => new URLSearchParams(window.location.search).get("prompt") ?? "");
+  const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initialPromptHandled = useRef<string | null>(null);
   
 
   // Fetch bootstrap config at startup
@@ -100,11 +88,6 @@ export default function ChatPage() {
     });
   }, []);
 
-  // Apply persisted theme on mount
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-  }, []);
-
   const refreshSessions = () => setSessions(loadSessions());
 
   useEffect(() => {
@@ -114,34 +97,18 @@ export default function ChatPage() {
     }
   }, [messages, activeId]);
 
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-  };
-
   const handleNewChat = () => {
     const session = createSession();
     setActiveId(session.id);
     setActiveSessionId(session.id);
     setMessages([]);
     refreshSessions();
-    setSidebarOpen(false);
-  };
-
-  const navigate = useNavigate();
-
-  const handleSignOut = async () => {
-    await logout();
-    navigate("/auth", { replace: true });
   };
 
   const handleSelectSession = (id: string) => {
     setActiveId(id);
     setActiveSessionId(id);
     setMessages(getSession(id)?.messages ?? []);
-    setSidebarOpen(false);
   };
 
   const handleDeleteSession = (id: string) => {
@@ -156,18 +123,6 @@ export default function ChatPage() {
     }
     refreshSessions();
     toast.success("Chat deleted");
-  };
-
-  const handleDeleteAll = () => {
-    deleteAllSessions();
-    refreshSessions();
-    handleNewChat();
-    toast.success("All chats cleared");
-  };
-
-  const handleRename = (id: string, newTitle: string) => {
-    renameSession(id, newTitle);
-    refreshSessions();
   };
 
   const handleSend = useCallback(
@@ -250,75 +205,56 @@ export default function ChatPage() {
     [messages, isLoading, chatMode]
   );
 
+  // Auto-send initial prompt passed from HomePage hero composer
+  useEffect(() => {
+    const state = location.state as { initialPrompt?: string } | null;
+    const initial = state?.initialPrompt?.trim();
+    if (initial && initialPromptHandled.current !== initial) {
+      initialPromptHandled.current = initial;
+      const latestId = getActiveSessionId();
+      if (latestId && latestId !== activeId) {
+        setActiveId(latestId);
+        setMessages([]);
+      }
+      navigate(location.pathname, { replace: true, state: null });
+      handleSend(initial);
+    }
+  }, [location.state, location.pathname, activeId, navigate, handleSend]);
+
   return (
-    <div className="relative h-dvh overflow-hidden flex transition-all duration-300 ease-in-out">
-      {/* Sidebar */}
-      <div
-        className={`
-          fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 ease-in-out
-          md:relative md:translate-x-0 md:z-auto
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-        `}
-      >
-        <ChatSidebar
-          sessions={sessions}
-          activeId={activeId}
-          userName={user?.name || "Dipa account"}
-          userEmail={user?.email}
-          isDark={isDark}
-          onSelect={handleSelectSession}
-          onNew={handleNewChat}
-          onDelete={handleDeleteSession}
-          onDeleteAll={handleDeleteAll}
-          onRename={handleRename}
-          onClose={() => setSidebarOpen(false)}
-          onCompare={() => { navigate("/compare"); setSidebarOpen(false); }}
-          onSavedRuns={() => { navigate("/saved-runs"); setSidebarOpen(false); }}
-          onDeveloper={() => { navigate("/developer"); setSidebarOpen(false); }}
-          onApiKeys={() => { navigate("/api-keys"); setSidebarOpen(false); }}
-          onSettings={() => { navigate("/settings"); setSidebarOpen(false); }}
-          onToggleTheme={toggleTheme}
-          onSignOut={handleSignOut}
-        />
-      </div>
+    <DipaAppShell
+      onNewChat={handleNewChat}
+      sessionsOverride={sessions}
+      activeSessionId={activeId}
+      onSelectSession={handleSelectSession}
+      onDeleteSession={handleDeleteSession}
+      headerLeft={
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-sm font-medium text-foreground truncate">
+            {sessions.find((s) => s.id === activeId)?.title || "Dipa Chat"}
+          </span>
+        </div>
+      }
+    >
+      <SystemStatusBanner config={bootstrapConfig} />
 
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/80 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Main chat area */}
-      <div className="flex flex-col flex-1 min-w-0">
-        {/* Header */}
-        <header className="flex h-[60px] items-center gap-3 border-b border-border/70 bg-background/90 px-4">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="rounded-xl md:hidden"
-            title="Open navigation"
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <div className="min-w-0">
-            <div className="truncate text-sm font-medium text-foreground">
-              {sessions.find((session) => session.id === activeId)?.title || "New chat"}
-            </div>
-            <div className="text-[10px] text-muted-foreground">Amineva Intelligence</div>
-          </div>
-        </header>
-
-        <SystemStatusBanner config={bootstrapConfig} />
-
-        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} userName={user?.name} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
-        <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={false} mode={chatMode} onModeChange={setChatMode} />
-        <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
-          Powered by <span className="font-semibold text-foreground">Amineva</span>
-        </footer>
-
-      </div>
-    </div>
+      <ChatWindow
+        messages={messages}
+        isLoading={isLoading}
+        ttsLang={ttsLang}
+        onCapabilityClick={(prompt) => setPrefillInput(prompt)}
+        onRetry={(content) => handleSend(content)}
+      />
+      <ChatInput
+        onSend={handleSend}
+        disabled={isLoading}
+        externalInput={prefillInput}
+        onExternalInputConsumed={() => setPrefillInput("")}
+        showSuggestions={messages.length === 0}
+      />
+      <footer className="text-center py-1.5 text-[11px] text-muted-foreground bg-background">
+        Powered by <span className="font-semibold text-foreground">Amineva</span>
+      </footer>
+    </DipaAppShell>
   );
 }

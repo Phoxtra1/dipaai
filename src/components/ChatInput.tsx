@@ -147,7 +147,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
   };
 
   return (
-    <div className="border-t border-border bg-card px-3 pb-3 pt-2 sm:px-5">
+    <div className="bg-background">
       {/* Suggested prompts carousel */}
       {showSuggestions && !input.trim() && (
         <div className="relative px-2 pt-2 animate-fade-in">
@@ -155,7 +155,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
             size="icon"
             variant="ghost"
             onClick={() => scrollCarousel("left")}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/80 backdrop-blur-sm shadow-sm border border-border"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/90 backdrop-blur-sm shadow-sm"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </Button>
@@ -174,7 +174,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
                     setInput(label);
                     textareaRef.current?.focus();
                   }}
-                  className={`shrink-0 px-3 py-1.5 rounded-full border ${style.border} ${style.bg} text-xs ${style.text} hover:bg-accent hover:text-accent-foreground hover:border-accent transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
+                  className={`shrink-0 px-3 py-1.5 rounded-full ${style.bg} text-xs ${style.text} hover:brightness-110 hover:shadow-sm transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${style.dot} shrink-0`} />
                   {label}
@@ -186,7 +186,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
             size="icon"
             variant="ghost"
             onClick={() => scrollCarousel("right")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/80 backdrop-blur-sm shadow-sm border border-border"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/90 backdrop-blur-sm shadow-sm"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </Button>
@@ -214,13 +214,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
         </div>
       )}
 
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-background p-2 shadow-sm transition-colors focus-within:border-accent">
-        <div className="flex items-center gap-1 px-1 pb-1.5">
-          <button type="button" onClick={() => onModeChange?.("chat")} aria-pressed={mode === "chat"} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${mode === "chat" ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent hover:text-accent-foreground"}`}><MessageSquare className="h-3.5 w-3.5" />Chat</button>
-          <button type="button" onClick={() => onModeChange?.("code")} aria-pressed={mode === "code"} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${mode === "code" ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent hover:text-accent-foreground"}`}><Code2 className="h-3.5 w-3.5" />Code</button>
-          {mode === "code" && <span className="ml-2 text-[11px] text-muted-foreground">Coding assistance · step-by-step</span>}
-        </div>
-        <div className="flex items-end gap-2">
+      <div className="flex items-end gap-2 p-3 max-w-4xl w-full mx-auto">
         <input
           ref={fileInputRef}
           type="file"
@@ -248,7 +242,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
           placeholder={mode === "code" ? "Describe the code, bug or project you want to work on..." : "Ask Dipa anything..."}
           rows={1}
           disabled={disabled}
-          className="flex-1 resize-none bg-transparent text-foreground rounded-xl px-3 py-3 text-sm focus:outline-none placeholder:text-muted-foreground min-h-[44px] max-h-[180px] transition-all duration-200"
+          className="flex-1 resize-none bg-card shadow-sm text-foreground rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 placeholder:text-muted-foreground min-h-[44px] max-h-[120px] transition-all duration-300"
           style={{ fieldSizing: "content" } as any}
         />
 

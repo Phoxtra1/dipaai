@@ -47,18 +47,44 @@ export function ChatWindow({ messages, isLoading, ttsLang, userName, onCapabilit
               ))}
             </div>
           </div>
-        )}
-        {messages.map((msg) => <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} onRetry={onRetry} />)}
-        {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
-          <div className="mb-4 flex items-end gap-2 animate-fade-in">
-            <div className="rounded-2xl border border-border bg-background px-4 py-3 text-foreground">
-              <div className="flex items-center gap-2">
-                <div className="flex gap-1">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-foreground" />
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-foreground [animation-delay:200ms]" />
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-foreground [animation-delay:400ms]" />
-                </div>
-                <span className="text-xs text-muted-foreground">Dipa is thinking…</span>
+
+          <p className="text-sm text-muted-foreground max-w-md mb-8 leading-relaxed">
+            Your intelligent companion for research, writing, data analysis,
+            planning, and everything in between. Ask me anything.
+          </p>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-lg w-full">
+            {capabilities.map(({ icon: Icon, label, desc, prompt }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => prompt && onCapabilityClick?.(prompt)}
+                className="group flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-card shadow-sm text-left transition-all duration-300 ease-out hover:bg-primary/5 hover:shadow-md hover:-translate-y-0.5 active:scale-95 active:transition-all active:duration-100 cursor-pointer"
+              >
+                <Icon className="w-5 h-5 text-primary transition-transform duration-300 group-hover:scale-110" />
+                <span className="text-xs font-semibold text-foreground">{label}</span>
+                <span className="text-[10px] text-muted-foreground leading-tight">{desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {messages.map((msg) => (
+        <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} onRetry={onRetry} />
+      ))}
+
+      {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
+        <div className="flex justify-start mb-3 items-end gap-2 animate-fade-in">
+          <div className="shrink-0">
+            <DipaIcon src="/dipa-icon.png" size="sm" className="animate-[bounce_1.4s_ease-in-out_infinite]" />
+          </div>
+          <div className="bg-chat-ai text-chat-ai-foreground px-4 py-3 rounded-2xl rounded-bl-md">
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1">
+                <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite]" />
+                <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.2s]" />
+                <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.4s]" />
               </div>
             </div>
           </div>
