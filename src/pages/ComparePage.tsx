@@ -129,7 +129,7 @@ export default function ComparePage() {
     <div className="min-h-dvh flex flex-col bg-background">
       <header className="h-14 border-b border-border bg-card/60 backdrop-blur flex items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}><ArrowLeft className="w-4 h-4 mr-1" /> Back</Button>
+          <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/chat")}><ArrowLeft className="w-4 h-4 mr-1" /> Back</Button>
           <div>
             <div className="text-sm font-semibold">Model Comparison</div>
             <div className="text-[11px] text-muted-foreground">Run one prompt across every Dipa tier, side by side.</div>
