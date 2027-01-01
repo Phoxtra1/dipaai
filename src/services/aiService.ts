@@ -18,13 +18,13 @@ async function sessionHeaders():Promise<Record<string,string>>{
  * The browser never selects a provider, underlying model, plan or user identity.
  */
 export async function sendMessage({messages,onDelta,onDone,appVersion,platform}:{
- messages:{role:"user"|"assistant";content:string}[];model?:string;
+ messages:{role:"user"|"assistant";content:string}[];model?:string;mode?:"chat"|"code";
  onDelta:(text:string)=>void;onDone:(provider?:AIProvider)=>void;
  appVersion?:string;userPlan?:string;platform?:string;userId?:string;
 }):Promise<void>{
  if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY)throw new Error("Dipa is not connected to its cloud service yet.");
  const headers=await sessionHeaders();
- const resp=await fetch(`${SUPABASE_URL}/functions/v1/chat`,{method:"POST",headers,body:JSON.stringify({messages,appVersion,platform})});
+ const resp=await fetch(`${SUPABASE_URL}/functions/v1/chat`,{method:"POST",headers,body:JSON.stringify({messages,appVersion,platform,mode:mode??"chat"})});
  if(!resp.ok){const payload=await resp.json().catch(()=>null);if(resp.status===401||resp.status===403)throw new Error("Your session has expired. Please sign in again.");if(resp.status===402)throw new Error("Your current usage allowance has been reached.");if(resp.status===429)throw new Error("Dipa is receiving too many requests. Please try again shortly.");throw new Error(payload?.error||"Dipa is temporarily unavailable. Please try again.")}
  await consumeCloudStream(resp,(frame)=>{
   const choices=frame.choices as Array<{delta?:{content?:string};finish_reason?:string}>|undefined;
