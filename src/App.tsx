@@ -9,8 +9,9 @@ import { applyTheme, getPreferences } from "./services/settingsService";
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
+import AuthPage from "./pages/AuthPage";
 import DeveloperPage from "./pages/DeveloperPage";
-import DipaPage from "./pages/DipaPage";
+import ApiKeysPage from "./pages/ApiKeysPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
 import SavedRunsPage from "./pages/SavedRunsPage";
@@ -21,7 +22,6 @@ import CustomizePage from "./pages/CustomizePage";
 import NotebookPage from "./pages/NotebookPage";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-
 import { AdminLayout } from "./components/admin/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import DiAiPage from "./pages/admin/DiAiPage";
@@ -43,7 +43,6 @@ import AuditPage from "./pages/admin/AuditPage";
 import SystemSettingsPage from "./pages/admin/SystemSettingsPage";
 import AccessDeniedPage from "./pages/admin/AccessDeniedPage";
 import DipaAdminPage from "./pages/admin/DipaAdminPage";
-
 const queryClient = new QueryClient();
 
 const App = () => {

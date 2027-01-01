@@ -37,7 +37,7 @@ export default function DipaAdminPage() {
             <Button size="sm" variant="outline" className="rounded-lg" onClick={refresh}>
               <RefreshCw className="w-4 h-4 mr-1" /> Refresh
             </Button>
-            <Button size="sm" className="rounded-lg" onClick={() => navigate("/dipa")}>
+            <Button size="sm" className="rounded-lg" onClick={() => navigate("/admin/dipa")}>
               <Bot className="w-4 h-4 mr-1" /> Open Dipa workspace
             </Button>
           </div>

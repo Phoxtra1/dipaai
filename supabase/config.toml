@@ -1,13 +1,19 @@
 project_id = "fbmpissxqkgryyovofxo"
 
 [functions.chat]
-verify_jwt = false
+verify_jwt = true
 
 [functions.system-bootstrap]
-verify_jwt = false
+verify_jwt = true
 
 [functions.generate-image]
-verify_jwt = false
+verify_jwt = true
 
-[functions.moderate-content]
-verify_jwt = false
+[functions.admin-gateway]
+verify_jwt = true
+
+[functions.admin-authorize]
+verify_jwt = true
+
+[functions.api-key-manager]
+verify_jwt = true

@@ -1,7 +1,7 @@
-# Odeneho AI Assistant — Developer Documentation
+# Odeneho SI Assistant — Developer Documentation
 
 ## Overview
-Odeneho is a professional, general-purpose AI assistant built with React + TypeScript, powered by Lovable Cloud (Supabase Edge Functions) and the Lovable AI Gateway. It supports text/voice input, TTS in English and Twi, multi-session chat history, dark/light themes, and is PWA-installable.
+Odeneho is a professional, general-purpose SI assistant built with React + TypeScript, powered by Lovable Cloud (Supabase Edge Functions) and the Lovable SI Gateway. It supports text/voice input, TTS in English and Twi, multi-session chat history, dark/light themes, and is PWA-installable.
 
 ---
 
@@ -9,7 +9,7 @@ Odeneho is a professional, general-purpose AI assistant built with React + TypeS
 
 ```
 ┌──────────────┐     ┌────────────────────────┐     ┌──────────────────────┐
-│   Frontend   │────▶│  Supabase Edge Function │────▶│  Lovable AI Gateway  │
+│   Frontend   │────▶│  Supabase Edge Function │────▶│  Lovable SI Gateway  │
 │  (React App) │◀────│   /functions/v1/chat    │◀────│  (Gemini / GPT-5)    │
 └──────────────┘     └────────────────────────┘     └──────────────────────┘
 ```
@@ -25,7 +25,7 @@ Odeneho is a professional, general-purpose AI assistant built with React + TypeS
 | `src/services/aiService.ts` | Streaming API client for the edge function |
 | `src/services/chatSessionService.ts` | Multi-session localStorage management |
 | `src/services/speechService.ts` | Speech-to-text and text-to-speech |
-| `supabase/functions/chat/index.ts` | Edge function — proxies to AI gateway |
+| `supabase/functions/chat/index.ts` | Edge function — proxies to SI gateway |
 
 ---
 
@@ -35,7 +35,7 @@ Odeneho is a professional, general-purpose AI assistant built with React + TypeS
 The app uses a Supabase Edge Function (`chat`) that:
 1. Receives `{ messages }` from the frontend
 2. Adds a system prompt
-3. Forwards to Lovable AI Gateway with streaming enabled
+3. Forwards to Lovable SI Gateway with streaming enabled
 4. Streams SSE tokens back to the client
 
 **No API key configuration needed** — `LOVABLE_API_KEY` is auto-provisioned.
@@ -78,7 +78,7 @@ app.post("/api/ask", async (req, res) => {
       messages: [
         {
           role: "system",
-          content: `You are Odeneho, a world-class AI assistant created by Amineva...`,
+          content: `You are Odeneho, a world-class SI assistant created by Amineva...`,
         },
         ...messages,
       ],
@@ -149,7 +149,7 @@ npx tsx server.ts
 
 ## Future Update Guide
 
-### Adding a New AI Model
+### Adding a New SI Model
 1. Open `supabase/functions/chat/index.ts`
 2. Change the `model` field in the request body
 3. Available models: `google/gemini-3-flash-preview`, `google/gemini-2.5-pro`, `openai/gpt-5`, `openai/gpt-5-mini`
@@ -186,3 +186,47 @@ Edit `supabase/functions/chat/index.ts` → the `system` message content.
 2. Serve `dist/` with any static hosting (Vercel, Netlify, etc.)
 3. Run `server.ts` on your backend (see Manual Backend Setup above)
 4. Update `CHAT_URL` in `aiService.ts` to your server's URL
+
+
+## Operational Truth Infrastructure — Appwrite schema
+
+Operational Truth uses the existing Appwrite TablesDB project and database configured by the application. It does not require a new Supabase project or a second backend.
+
+### Tables created
+
+| Table ID | Purpose |
+| --- | --- |
+| `ot_investigations` | Investigation question, category, scope and status |
+| `ot_evidence` | Source register, dates, quality, summaries and optional future file references |
+| `ot_findings` | Evidence-linked assessment and verification status |
+| `ot_actions` | Corrective action owner, due date, completion and outcome record |
+| `ot_reviews` | Dipa's advisory evidence-review output and source snapshot |
+| `ot_audit_events` | Append-only event history for material case changes |
+
+Each table includes `owner_id` and indexes for owner/case/status filtering. Row security is enabled. The table-level permission grants authenticated users the ability to create rows; individual rows must be created with row-level read/update/delete permissions for their owner. Audit-event rows should be created with read permission only, so ordinary users cannot edit or delete historical events.
+
+### Run the migration
+
+1. Confirm the Appwrite project and database used by the existing application are available.
+2. Create a server API key in the same Appwrite project with `databases.read` and `databases.write` scopes. Do not put this key in a `VITE_*` variable or commit it.
+3. Set `APPWRITE_API_KEY`. If the application's existing endpoint, project ID or database ID differ from the defaults, also set `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID` and `APPWRITE_DATABASE_ID`.
+4. Run:
+
+```bash
+npm run migrate:operational-truth
+```
+
+The migration is idempotent: it creates missing OTI tables, columns and indexes, and does not delete existing application tables or rows. It stops if it detects an existing column with an incompatible type.
+
+### Security and data handling
+
+- Do not grant table-level read, update or delete access to all users.
+- Keep row security enabled on all six tables.
+- Every normal OTI row must carry the authenticated Appwrite user ID in `owner_id` and row permissions restricted to that user.
+- Audit events are append-only from the application: users may read their own events but should not be granted row update/delete permissions.
+- Never put an Appwrite server API key in browser code, frontend environment variables or repository history.
+- The migration creates database structure only. It does not migrate browser-local investigation data, configure Storage buckets, or enable document ingestion.
+
+### Current application boundary
+
+The current OTI UI stores evidence metadata and user-entered summaries. It does not yet extract content from PDFs or office documents, connect to third-party operational systems, or provide organisation/team sharing. Those capabilities require separate workflow and access-control design.

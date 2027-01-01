@@ -4,7 +4,6 @@ import { ChatInput } from "@/components/ChatInput";
 import { DipaAppShell } from "@/components/DipaAppShell";
 import {
   type ChatMessage,
-  type AIProvider,
   sendMessage,
   generateImage,
 } from "@/services/aiService";
@@ -18,7 +17,6 @@ import {
   setActiveSessionId,
   getSession,
 } from "@/services/chatSessionService";
-import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
@@ -49,6 +47,7 @@ function isImageRequest(text: string): boolean {
 }
 
 export default function ChatPage() {
+  const user = getCurrentUser();
   const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
   const [activeId, setActiveId] = useState<string | null>(() => {
     const stored = getActiveSessionId();
@@ -75,7 +74,7 @@ export default function ChatPage() {
 
   // Fetch bootstrap config at startup
   useEffect(() => {
-    fetchBootstrapConfig("free").then((config) => {
+    fetchBootstrapConfig().then((config) => {
       setBootstrapConfig(config);
       if (!config.systemStatus.operational) {
         toast.error(config.systemStatus.message);
@@ -152,8 +151,8 @@ export default function ChatPage() {
             imageUrl,
           };
           setMessages((prev) => [...prev, assistantMsg]);
-        } catch (err: any) {
-          toast.error(err.message || "Failed to generate image");
+        } catch (err: unknown) {
+          toast.error(err instanceof Error ? err.message : "Failed to generate image");
         } finally {
           setIsLoading(false);
         }
@@ -192,27 +191,18 @@ export default function ChatPage() {
 
         await sendMessage({
           messages: allMessages,
-          model: getSelectedModel(),
+          mode: chatMode,
           onDelta: upsertAssistant,
-          onDone: (provider?: AIProvider) => {
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, provider } : m
-              )
-            );
-            setIsLoading(false);
-          },
+          onDone: () => setIsLoading(false),
           appVersion: APP_VERSION,
-          userPlan: "free",
           platform: window.matchMedia?.("(display-mode: standalone)")?.matches ? "pwa" : "web",
-          userId: localStorage.getItem("dipa_user_id") ?? undefined,
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         setIsLoading(false);
-        toast.error(err.message || "Failed to get response");
+        toast.error(err instanceof Error ? err.message : "Failed to get response");
       }
     },
-    [messages, isLoading]
+    [messages, isLoading, chatMode]
   );
 
   // Auto-send initial prompt passed from HomePage hero composer

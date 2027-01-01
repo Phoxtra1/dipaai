@@ -5,7 +5,7 @@ export default function MemoryPage() {
     <>
       <PageHeader
         title="Memory Management"
-        description="Session, persistent, and cached memory across all AI components. Ready for vector database integration."
+        description="Session, persistent, and cached memory across all SI components. Ready for vector database integration."
       />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <StatTile label="Active sessions" value="1,284" />

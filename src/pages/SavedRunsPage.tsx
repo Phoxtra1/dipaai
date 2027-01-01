@@ -25,7 +25,7 @@ export default function SavedRunsPage() {
   return (
     <div className="min-h-dvh flex flex-col bg-background">
       <header className="h-14 border-b border-border bg-card/60 backdrop-blur flex items-center px-4 gap-2">
-        <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}>
+        <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/chat")}>
           <ArrowLeft className="w-4 h-4 mr-1" /> Back
         </Button>
         <div>

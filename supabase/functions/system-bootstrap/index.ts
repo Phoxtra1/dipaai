@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.98.0";
 import { validateVersion } from "../_shared/versionControl.ts";
-import { getModelForUser } from "../_shared/modelRouter.ts";
 import { getFeatureFlags } from "../_shared/featureManager.ts";
 import { KILL_SWITCH, APP_VERSION } from "../_shared/systemConfig.ts";
 
@@ -17,18 +17,33 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const {
-      appVersion = APP_VERSION,
-      userPlan = "free",
-      platform = "web",
-      userId,
-    } = body;
+    const { appVersion = APP_VERSION, platform = "web" } = body;
+    const authorization = req.headers.get("Authorization");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!authorization?.startsWith("Bearer ") || !supabaseUrl || !supabaseKey) {
+      return new Response(JSON.stringify({ error: "Please sign in to continue." }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userClient = createClient(supabaseUrl, supabaseKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: authData, error: authError } = await userClient.auth.getUser();
+    if (authError || !authData.user) {
+      return new Response(JSON.stringify({ error: "Your session is invalid or has expired." }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // Keep all accounts on free entitlements until server-managed
+    // subscription records are integrated; profiles.plan is user-editable.
+    const userPlan = "free";
 
     // 1. Version validation
     const version = validateVersion(appVersion, platform);
 
     // 2. Model routing
-    const model = getModelForUser(userPlan, userId);
 
     // 3. Feature flags
     const featureFlags = getFeatureFlags(userPlan);
@@ -46,11 +61,6 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         version,
-        model: {
-          assigned: model.internalModel,
-          experiment: model.experiment ?? null,
-          variant: model.variant ?? null,
-        },
         featureFlags,
         systemStatus,
       }),

@@ -1,0 +1,25 @@
+{
+  "name": "Think Smarter with Dipa",
+  "short_name": "Dipa",
+  "description": "Professional SI platform powered by Amineva",
+  "theme_color": "#0b93f6",
+  "background_color": "#0a0a0a",
+  "display": "standalone",
+  "orientation": "any",
+  "start_url": "/",
+  "scope": "/",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/dipa-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/dipa-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import ReactMarkdown from "react-markdown";
-import { Volume2, Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
+import { Volume2, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
 import { speakText } from "@/services/speechService";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
@@ -14,7 +14,7 @@ const BUSINESS_DOC_KEYWORDS = [
   "business overview", "funding requirements", "financial projections",
 ];
 
-const CODE_KEYWORDS = [
+const CDI_KEYWORDS = [
   "```", "function ", "const ", "import ", "export ", "class ",
   "def ", "return ", "console.log", "print(", "async ", "await ",
   "<div", "</div>", "interface ", "type ",
@@ -29,7 +29,7 @@ function detectBusinessDocMode(msg: ChatMessage): boolean {
 function detectCodingMode(msg: ChatMessage): boolean {
   if (msg.role !== "assistant") return false;
   const content = msg.content;
-  const matchCount = CODE_KEYWORDS.filter((kw) => content.includes(kw)).length;
+  const matchCount = CDI_KEYWORDS.filter((kw) => content.includes(kw)).length;
   return matchCount >= 2;
 }
 
@@ -78,9 +78,9 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
               </div>
             )}
             {isCoding && (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-accent border border-border w-fit">
-                <Code2 className="w-3.5 h-3.5 text-accent-foreground" />
-                <span className="text-[10px] font-semibold text-accent-foreground tracking-wide uppercase">Coding Mode</span>
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-background border border-border w-fit">
+                <Code2 className="w-3.5 h-3.5 text-foreground" />
+                <span className="text-[10px] font-semibold text-foreground tracking-wide uppercase">Coding Mode</span>
               </div>
             )}
           </div>
@@ -164,18 +164,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             >
               <Volume2 className="w-3 h-3" />
             </button>
-          )}
-
-
-
-          {!isUser && message.provider && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] opacity-40 select-none" title={message.provider === "pro" ? "OpenAI Pro" : "Fallback model"}>
-              {message.provider === "pro" ? (
-                <><Zap className="w-2.5 h-2.5" /> Pro</>
-              ) : (
-                <><Sparkles className="w-2.5 h-2.5" /> Lite</>
-              )}
-            </span>
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Check, Sparkles, Zap, Feather, Brain, Code,
+  ArrowLeft, Check, Sparkles, Zap, Feather, Brain, Code, KeyRound,
   Sliders, Palette, Mic, Globe, Database, Bell, ShieldCheck, User, Info, Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { toast } from "sonner";
 
 interface SettingsPageProps { onBack?: () => void }
 
-type Category = "general" | "model" | "personalization" | "speech" | "data" | "notifications" | "security" | "developer" | "about";
+type Category = "general" | "model" | "personalization" | "speech" | "data" | "notifications" | "security" | "developer" | "api" | "about";
 
 const CATEGORIES: { id: Category; label: string; icon: typeof Sliders }[] = [
   { id: "general", label: "General", icon: Sliders },
@@ -24,7 +24,8 @@ const CATEGORIES: { id: Category; label: string; icon: typeof Sliders }[] = [
   { id: "data", label: "Data controls", icon: Database },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Security", icon: ShieldCheck },
-  { id: "developer", label: "Dipa AI API", icon: Code },
+  { id: "developer", label: "Developer mode", icon: Code },
+  { id: "api", label: "API keys", icon: KeyRound },
   { id: "about", label: "About", icon: Info },
 ];
 
@@ -62,7 +63,7 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
             const Icon = c.icon;
             const active = cat === c.id;
             return (
-              <button key={c.id} onClick={() => c.id === "developer" ? navigate("/developer") : setCat(c.id)}
+              <button key={c.id} onClick={() => { if (c.id === "developer") navigate("/developer"); else if (c.id === "api") navigate("/api-keys"); else setCat(c.id); }}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
                   active ? "bg-muted text-foreground font-medium" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 }`}>
@@ -202,7 +203,7 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
               <div className="rounded-xl border border-border bg-card p-5 space-y-2 text-sm">
                 <p><span className="font-semibold">Dipa</span> — Think Smarter</p>
                 <p className="text-muted-foreground">Powered by <span className="font-semibold text-foreground">Amineva</span></p>
-                <p className="text-muted-foreground text-xs pt-2">Dipa AI Gateway · v3.0</p>
+                <p className="text-muted-foreground text-xs pt-2">Dipa SI Gateway · v3.0</p>
               </div>
             </Section>
           )}

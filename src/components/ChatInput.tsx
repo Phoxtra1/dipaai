@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, MicOff, Paperclip, ChevronLeft, ChevronRight } from "lucide-react";
+import { Send, Mic, MicOff, Paperclip, ChevronLeft, ChevronRight, Code2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   startSpeechRecognition,
@@ -13,6 +13,8 @@ interface ChatInputProps {
   externalInput?: string;
   onExternalInputConsumed?: () => void;
   showSuggestions?: boolean;
+  mode?: "chat" | "code";
+  onModeChange?: (mode: "chat" | "code") => void;
 }
 
 const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
@@ -23,11 +25,11 @@ interface PromptItem {
 }
 
 const CATEGORY_STYLES: Record<string, { bg: string; text: string; border: string; dot: string }> = {
-  business: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400", border: "border-amber-500/25", dot: "bg-amber-500" },
-  tech: { bg: "bg-sky-500/10", text: "text-sky-600 dark:text-sky-400", border: "border-sky-500/25", dot: "bg-sky-500" },
-  writing: { bg: "bg-violet-500/10", text: "text-violet-600 dark:text-violet-400", border: "border-violet-500/25", dot: "bg-violet-500" },
-  planning: { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500/25", dot: "bg-emerald-500" },
-  image: { bg: "bg-rose-500/10", text: "text-rose-600 dark:text-rose-400", border: "border-rose-500/25", dot: "bg-rose-500" },
+  business: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  tech: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  writing: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  planning: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
+  image: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
 };
 
 const SUGGESTED_PROMPTS: PromptItem[] = [
@@ -53,7 +55,7 @@ const SUGGESTED_PROMPTS: PromptItem[] = [
   { label: "Generate an image of an enchanted forest with glowing fireflies", category: "image" },
 ];
 
-export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false, mode = "chat", onModeChange }: ChatInputProps) {
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
@@ -237,7 +239,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Dipa anything..."
+          placeholder={mode === "code" ? "Describe the code, bug or project you want to work on..." : "Ask Dipa anything..."}
           rows={1}
           disabled={disabled}
           className="flex-1 resize-none bg-card shadow-sm text-foreground rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 placeholder:text-muted-foreground min-h-[44px] max-h-[120px] transition-all duration-300"
@@ -265,6 +267,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
         >
           <Send className="w-4 h-4" />
         </Button>
+      </div>
       </div>
     </div>
   );

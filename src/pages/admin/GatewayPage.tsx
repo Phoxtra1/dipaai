@@ -21,8 +21,8 @@ export default function GatewayPage() {
   return (
     <>
       <PageHeader
-        title="ODE AI Gateway"
-        description="Central request router and orchestration layer for every AI-powered application."
+        title="Dipa SI Gateway"
+        description="Central request router and orchestration layer for every SI-powered application."
         actions={
           <>
             <Button size="sm" variant="outline" className="rounded-lg" onClick={() => toast.success("Gateway healthcheck triggered")}><RotateCw className="w-4 h-4 mr-1" /> Healthcheck</Button>

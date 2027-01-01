@@ -1,46 +1,51 @@
 import { useEffect, useRef } from "react";
 import { MessageBubble } from "@/components/MessageBubble";
-import { DipaIcon } from "@/components/DipaIcon";
 import type { ChatMessage } from "@/services/aiService";
-import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck, Briefcase, History } from "lucide-react";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
   isLoading: boolean;
   ttsLang: "en-US" | "ak-GH";
+  userName?: string;
   onCapabilityClick?: (prompt: string) => void;
   onRetry?: (content: string) => void;
 }
 
-const capabilities = [
-  { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic", prompt: "Help me research and analyze the latest trends in artificial intelligence" },
-  { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings", prompt: "Analyze this data and provide key insights and recommendations" },
-  { icon: FileText, label: "Content Creation", desc: "Write publication-ready content", prompt: "Write a professional article about digital transformation in modern businesses" },
-  { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision", prompt: "Help me create a detailed weekly schedule for a product launch" },
-  { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals", prompt: "I need help creating a business plan for my startup" },
-  { icon: History, label: "History & Knowledge", desc: "Explore the history of mankind & civilizations", prompt: "Tell me about the most significant events in the history of mankind" },
+const starters = [
+  { label: "Explore an idea", prompt: "Help me explore and develop an idea." },
+  { label: "Research a topic", prompt: "Help me research a topic and assess the most important findings." },
+  { label: "Analyse information", prompt: "Help me analyse this information and identify useful insights." },
+  { label: "Create something", prompt: "Help me plan and create something. Ask me for any essential details." },
 ];
 
-export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, onRetry }: ChatWindowProps) {
+export function ChatWindow({ messages, isLoading, ttsLang, userName, onCapabilityClick, onRetry }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isLoading]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+  const firstName = userName?.trim().split(/\s+/)[0];
 
   return (
-    <div className="flex-1 overflow-y-auto chat-scroll p-4">
-      {messages.length === 0 && (
-        <div className="flex flex-col items-center justify-center h-full text-center px-4">
-          <div className="w-24 h-24 mb-6 rounded-full bg-primary/10 flex items-center justify-center shadow-lg">
-            <DipaIcon src="/dipa-192.png" size="md" />
-          </div>
-
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-5 h-5 text-primary" />
-            <h2 className="text-2xl font-bold text-foreground tracking-tight">
-              Dipa
+    <div className="flex-1 overflow-y-auto chat-scroll px-4 py-6 sm:px-6">
+      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center">
+        {messages.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Amineva Intelligence</p>
+            <h2 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+              {firstName ? `Welcome back, ${firstName}.` : "Welcome to Dipa."}
             </h2>
+            <p className="mt-3 text-base text-muted-foreground sm:text-lg">What would you like to work on today?</p>
+            <div className="mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-2">
+              {starters.map(({ label, prompt }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => onCapabilityClick?.(prompt)}
+                  className="rounded-full border border-border/80 px-4 py-2 text-xs text-muted-foreground transition-colors hover:border-accent/70 hover:bg-accent/10 hover:text-foreground sm:text-sm"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <p className="text-sm text-muted-foreground max-w-md mb-8 leading-relaxed">
@@ -81,13 +86,11 @@ export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, on
                 <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.2s]" />
                 <span className="w-2 h-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.4s]" />
               </div>
-              <span className="text-xs text-muted-foreground italic">Dipa is thinking…</span>
             </div>
           </div>
-        </div>
-      )}
-
-      <div ref={bottomRef} />
+        )}
+        <div ref={bottomRef} />
+      </div>
     </div>
   );
 }
