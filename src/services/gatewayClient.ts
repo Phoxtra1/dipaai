@@ -18,6 +18,16 @@ async function adminHeaders(): Promise<Record<string, string>> {
 export type GwMessage = { role: "system" | "user" | "assistant" | "tool"; content: string };
 type TokenUsage = { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
 type ChatResponsePayload = { model?: string; choices?: Array<{ message?: { content?: string }; delta?: { content?: string; tool_calls?: unknown[] } }>; usage?: TokenUsage };
+type GatewayUsage = {
+  activeProviders?: number; activeModels?: number; requestsPerMin?: number;
+  totalRequests24h?: number; requests?: number; avgResponseMs?: number;
+  activeSessions?: number; dailyRequests?: number; monthlyRequests?: number;
+  tokensToday?: number; totalTokens?: number; estimatedCostUSD?: number;
+  costUsd?: number; errorRatePct?: number;
+  alerts?: { id: string; severity: "info" | "warning" | "critical"; title: string; detail: string; createdAt: string }[];
+  componentUsage?: { component: string; requests: number }[];
+  requestsTimeline?: { t: string; requests: number }[];
+};
 export type ChatCompletionOptions = {
   model: string; messages: GwMessage[]; temperature?: number; max_tokens?: number; top_p?: number;
   response_format?: { type: "json_object" | "text" }; tools?: unknown[]; stream?: boolean; apiKey?: string;
@@ -96,7 +106,7 @@ async function safeGet<T>(path: string): Promise<T | null> {
 }
 export const gatewayApi = {
   health: () => safeGet<{ status: string; workers: number; queueDepth: number; uptimeSeconds: number }>("/admin/health"),
-  usage: (range = "24h") => safeGet<unknown>(`/admin/usage?range=${encodeURIComponent(range)}`),
+  usage: (range = "24h") => safeGet<GatewayUsage>(`/admin/usage?range=${encodeURIComponent(range)}`),
   requests: (limit = 50) => safeGet<unknown[]>(`/admin/requests?limit=${limit}`),
   models: () => safeGet<unknown[]>("/v1/models"),
 };
