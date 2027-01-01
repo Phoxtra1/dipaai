@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { DipaIcon } from "@/components/DipaIcon";
@@ -16,6 +16,13 @@ export default function LandingPage() {
   const [lineIndex, setLineIndex] = useState(0);
   const [typedLine, setTypedLine] = useState("");
   const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme !== null) {
+      document.documentElement.classList.toggle("dark", savedTheme === "dark");
+    }
+  }, []);
 
   useEffect(() => {
     const line = INTRO_LINES[lineIndex];
@@ -61,10 +68,6 @@ export default function LandingPage() {
 
       <main className="flex min-h-0 flex-1 items-center justify-center px-5 py-3 sm:px-8 text-center">
           <div className="mx-auto flex w-full max-w-4xl flex-col items-center">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-background shadow-sm sm:mb-6 sm:h-14 sm:w-14">
-              <DipaIcon src="/dipa-icon.png" size="md" />
-            </div>
-
             <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
               Amineva intelligence
             </p>
@@ -73,10 +76,6 @@ export default function LandingPage() {
               {typedLine}
               <span className="ml-1 inline-block h-[0.82em] w-[2px] translate-y-[0.06em] animate-pulse bg-foreground" aria-hidden="true" />
             </h1>
-
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:mt-5 sm:text-base sm:leading-7 md:text-lg">
-              A general-purpose intelligence foundation built to understand, reason, create and help solve problems across domains — with a future that can extend beyond screens into connected systems and machines.
-            </p>
 
             <form onSubmit={startWithPrompt} className="mt-7 w-full max-w-2xl sm:mt-9">
               <label htmlFor="dipa-home-prompt" className="sr-only">What would you like Dipa to help with?</label>
@@ -90,7 +89,7 @@ export default function LandingPage() {
                   className="h-11 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-base"
                 />
                 <Button type="submit" className="h-11 shrink-0 rounded-xl px-4 sm:px-5">
-                  Talk to Dipa <ArrowUpRight className="ml-1.5 h-4 w-4" />
+                  Talk to Dipa
                 </Button>
               </div>
               <p className="mt-3 text-[11px] text-muted-foreground sm:text-xs">
@@ -110,7 +109,7 @@ export default function LandingPage() {
           </div>
       </main>
 
-      <footer className="flex h-10 shrink-0 items-center justify-center border-t border-border px-5 text-[11px] text-muted-foreground">
+      <footer className="flex h-10 shrink-0 items-center justify-center px-5 text-[11px] text-muted-foreground">
         © {new Date().getFullYear()} Amineva Global. All rights reserved.
       </footer>
     </div>
