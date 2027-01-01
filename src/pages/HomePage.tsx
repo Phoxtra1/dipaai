@@ -158,10 +158,10 @@ export default function HomePage() {
     <DipaAppShell>
       {/* Subtle theme-native ambient glow */}
       <div
-        className="pointer-events-none fixed inset-0 md:left-[248px] opacity-80 dark:opacity-100"
+        className="pointer-events-none absolute inset-0 opacity-80 dark:opacity-100"
         style={{
           background:
-            "radial-gradient(62% 48% at 52% 46%, hsl(var(--primary) / 0.14) 0%, hsl(var(--primary) / 0.04) 45%, transparent 78%)",
+            "radial-gradient(62% 48% at 50% 46%, hsl(var(--accent) / 0.08) 0%, hsl(var(--primary) / 0.04) 45%, transparent 78%)",
         }}
       />
 
