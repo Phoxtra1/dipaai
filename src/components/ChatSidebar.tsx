@@ -51,7 +51,7 @@ export function ChatSidebar({
   };
 
   const navItem = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60";
-  const firstName = userName.trim().split(/\\s+/)[0] || "Account";
+  const firstName = userName.trim().split(/\s+/)[0] || "Account";
 
   return (
     <aside className="flex h-full w-[272px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar-background text-sidebar-foreground">
