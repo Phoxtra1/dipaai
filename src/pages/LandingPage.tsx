@@ -18,6 +18,13 @@ export default function LandingPage() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme !== null) {
+      document.documentElement.classList.toggle("dark", savedTheme === "dark");
+    }
+  }, []);
+
+  useEffect(() => {
     const line = INTRO_LINES[lineIndex];
     let delay = deleting ? 34 : 72;
 
