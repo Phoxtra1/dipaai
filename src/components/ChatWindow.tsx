@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { MessageBubble } from "@/components/MessageBubble";
 import { DipaIcon } from "@/components/DipaIcon";
 import type { ChatMessage } from "@/services/aiService";
-import { Sparkles, BookOpen, BarChart3, FileText, CalendarCheck, Briefcase, History } from "lucide-react";
+import { ArrowUpRight, BarChart3, BookOpen, Code2, FileText, Lightbulb } from "lucide-react";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
@@ -12,79 +12,41 @@ interface ChatWindowProps {
   onRetry?: (content: string) => void;
 }
 
-const capabilities = [
-  { icon: BookOpen, label: "Research & Analysis", desc: "Deep-dive into any topic", prompt: "Help me research and analyze the latest trends in artificial intelligence" },
-  { icon: BarChart3, label: "Data Insights", desc: "Interpret reports & findings", prompt: "Analyze this data and provide key insights and recommendations" },
-  { icon: FileText, label: "Content Creation", desc: "Write publication-ready content", prompt: "Write a professional article about digital transformation in modern businesses" },
-  { icon: CalendarCheck, label: "Planning & Scheduling", desc: "Organize your day with precision", prompt: "Help me create a detailed weekly schedule for a product launch" },
-  { icon: Briefcase, label: "Business Documentation", desc: "Generate business plans, pitch decks & proposals", prompt: "I need help creating a business plan for my startup" },
-  { icon: History, label: "History & Knowledge", desc: "Explore the history of mankind & civilizations", prompt: "Tell me about the most significant events in the history of mankind" },
+const starters = [
+  { icon: BookOpen, label: "Research a topic", prompt: "Help me research a topic thoroughly, assess reliable sources and summarize the key findings." },
+  { icon: BarChart3, label: "Understand some data", prompt: "Help me interpret this data, identify patterns and explain the most important insights." },
+  { icon: FileText, label: "Create a document", prompt: "Help me prepare a polished professional document. First clarify any essential details you need." },
+  { icon: Code2, label: "Build or debug code", prompt: "I want to work on a coding task. Help me understand the requirements, plan the implementation and then work through it step by step." },
 ];
 
 export function ChatWindow({ messages, isLoading, ttsLang, onCapabilityClick, onRetry }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isLoading]);
 
   return (
-    <div className="flex-1 overflow-y-auto chat-scroll p-4">
-      {messages.length === 0 && (
-        <div className="flex flex-col items-center justify-center h-full text-center px-4">
-          <div className="w-24 h-24 mb-6 rounded-full bg-background border border-border flex items-center justify-center shadow-lg">
-            <DipaIcon src="/dipa-192.png" size="md" />
-          </div>
-
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-5 h-5 text-foreground" />
-            <h2 className="text-2xl font-bold text-foreground tracking-tight">Dipa</h2>
-          </div>
-
-          <p className="text-sm text-muted-foreground max-w-md mb-8 leading-relaxed">
-            Your intelligent companion for research, writing, data analysis, planning, and everything in between. Ask me anything.
-          </p>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-lg w-full">
-            {capabilities.map(({ icon: Icon, label, desc, prompt }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => prompt && onCapabilityClick?.(prompt)}
-                className="group flex flex-col items-center gap-1.5 p-3 rounded-xl bg-background border border-border text-left transition-all duration-200 hover:border-accent hover:bg-accent hover:text-accent-foreground active:scale-[0.98] cursor-pointer"
-              >
-                <Icon className="w-5 h-5 text-foreground transition-transform duration-200 group-hover:scale-110 group-hover:text-accent-foreground" />
-                <span className="text-xs font-semibold text-foreground group-hover:text-accent-foreground">{label}</span>
-                <span className="text-[10px] text-muted-foreground group-hover:text-accent-foreground/80 leading-tight">{desc}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {messages.map((msg) => (
-        <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} onRetry={onRetry} />
-      ))}
-
-      {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
-        <div className="flex justify-start mb-3 items-end gap-2 animate-fade-in">
-          <div className="shrink-0">
-            <DipaIcon src="/dipa-icon.png" size="sm" className="animate-[bounce_1.4s_ease-in-out_infinite]" />
-          </div>
-          <div className="bg-background border border-border text-foreground px-4 py-3 rounded-2xl rounded-bl-md">
-            <div className="flex items-center gap-2">
-              <div className="flex gap-1">
-                <span className="w-2 h-2 rounded-full bg-foreground animate-[pulse_1s_ease-in-out_infinite]" />
-                <span className="w-2 h-2 rounded-full bg-foreground animate-[pulse_1s_ease-in-out_infinite_0.2s]" />
-                <span className="w-2 h-2 rounded-full bg-foreground animate-[pulse_1s_ease-in-out_infinite_0.4s]" />
-              </div>
-              <span className="text-xs text-muted-foreground italic">Dipa is thinking…</span>
+    <div className="flex-1 overflow-y-auto chat-scroll px-4 py-6 sm:px-6">
+      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center">
+        {messages.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-background"><DipaIcon src="/dipa-192.png" size="md" /></div>
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">What can I help you with?</h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">Research, analyse, create, plan or solve a problem. Start wherever you are — we can work through it together.</p>
+            <div className="mt-9 grid w-full max-w-2xl grid-cols-1 gap-2 sm:grid-cols-2">
+              {starters.map(({ icon: Icon, label, prompt }) => (
+                <button key={label} type="button" onClick={() => onCapabilityClick?.(prompt)} className="group flex items-center gap-3 rounded-2xl border border-border bg-background px-4 py-3.5 text-left text-foreground transition-colors hover:border-accent hover:bg-accent hover:text-accent-foreground">
+                  <Icon className="h-5 w-5 shrink-0 text-foreground group-hover:text-accent-foreground" /><span className="flex-1 text-sm font-medium">{label}</span><ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-accent-foreground" />
+                </button>
+              ))}
             </div>
+            <div className="mt-7 flex items-center gap-2 text-xs text-muted-foreground"><Lightbulb className="h-3.5 w-3.5" />You can change direction at any point in the conversation.</div>
           </div>
-        </div>
-      )}
-
-      <div ref={bottomRef} />
+        )}
+        {messages.map((msg) => <MessageBubble key={msg.id} message={msg} ttsLang={ttsLang} onRetry={onRetry} />)}
+        {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
+          <div className="mb-4 flex items-end gap-2 animate-fade-in"><DipaIcon src="/dipa-icon.png" size="sm" /><div className="rounded-2xl border border-border bg-background px-4 py-3 text-foreground"><div className="flex items-center gap-2"><div className="flex gap-1"><span className="h-2 w-2 animate-pulse rounded-full bg-foreground" /><span className="h-2 w-2 animate-pulse rounded-full bg-foreground [animation-delay:200ms]" /><span className="h-2 w-2 animate-pulse rounded-full bg-foreground [animation-delay:400ms]" /></div><span className="text-xs text-muted-foreground">Dipa is thinking…</span></div></div></div>
+        )}
+        <div ref={bottomRef} />
+      </div>
     </div>
   );
 }
