@@ -217,7 +217,8 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
       <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-background p-2 shadow-sm transition-colors focus-within:border-accent">
         <div className="flex items-center gap-1 px-1 pb-1.5">
           <button type="button" onClick={() => onModeChange?.("chat")} aria-pressed={mode === "chat"} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${mode === "chat" ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent hover:text-accent-foreground"}`}><MessageSquare className="h-3.5 w-3.5" />Chat</button>
-          <button type="button" onClick={() => onModeChange?.("code")} aria-pressed={mode === "code"} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${mode === "code" ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent hover:text-accent-foreground"}`}><Code2 className="h-3.5 w-3.5" />Code</button>\n          {mode === "code" && <span className="ml-2 text-[11px] text-muted-foreground">Coding assistance · step-by-step</span>}
+          <button type="button" onClick={() => onModeChange?.("code")} aria-pressed={mode === "code"} className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${mode === "code" ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent hover:text-accent-foreground"}`}><Code2 className="h-3.5 w-3.5" />Code</button>
+          {mode === "code" && <span className="ml-2 text-[11px] text-muted-foreground">Coding assistance · step-by-step</span>}
         </div>
         <div className="flex items-end gap-2">
         <input
