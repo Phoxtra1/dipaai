@@ -18,6 +18,7 @@ import {
   getSession,
 } from "@/services/chatSessionService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
+import { getCurrentUser } from "@/services/authFrontendService";
 import { toast } from "sonner";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -64,6 +65,7 @@ export default function ChatPage() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [chatMode, setChatMode] = useState<"chat" | "code">("chat");
   const [ttsLang] = useState<"en-US" | "ak-GH">("en-US");
   const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
@@ -242,6 +244,7 @@ export default function ChatPage() {
         messages={messages}
         isLoading={isLoading}
         ttsLang={ttsLang}
+        userName={user?.name}
         onCapabilityClick={(prompt) => setPrefillInput(prompt)}
         onRetry={(content) => handleSend(content)}
       />
@@ -251,6 +254,8 @@ export default function ChatPage() {
         externalInput={prefillInput}
         onExternalInputConsumed={() => setPrefillInput("")}
         showSuggestions={messages.length === 0}
+        mode={chatMode}
+        onModeChange={setChatMode}
       />
       <footer className="text-center py-1.5 text-[11px] text-muted-foreground bg-background">
         Powered by <span className="font-semibold text-foreground">Amineva</span>
