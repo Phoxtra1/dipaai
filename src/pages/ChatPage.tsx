@@ -1,10 +1,10 @@
 import { useState, useCallback, useEffect } from "react";
-import { Moon, Sun, Menu, Home } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatWindow } from "@/components/ChatWindow";
 import { ChatInput } from "@/components/ChatInput";
 import { ChatSidebar } from "@/components/ChatSidebar";
-import { DipaIcon } from "@/components/DipaIcon";
+import { getCurrentUser, logout } from "@/services/authFrontendService";
 import {
   type ChatMessage,
   sendMessage,
@@ -55,6 +55,7 @@ function isImageRequest(text: string): boolean {
 }
 
 export default function ChatPage() {
+  const user = getCurrentUser();
   const [sessions, setSessions] = useState<ChatSession[]>(loadSessions);
   const [activeId, setActiveId] = useState<string | null>(() => {
     const stored = getActiveSessionId();
@@ -131,8 +132,9 @@ export default function ChatPage() {
 
   const navigate = useNavigate();
 
-  const handleGoHome = () => {
-    navigate("/dashboard");
+  const handleSignOut = async () => {
+    await logout();
+    navigate("/auth", { replace: true });
   };
 
   const handleSelectSession = (id: string) => {
@@ -261,12 +263,22 @@ export default function ChatPage() {
         <ChatSidebar
           sessions={sessions}
           activeId={activeId}
+          userName={user?.name || "Dipa account"}
+          userEmail={user?.email}
+          isDark={isDark}
           onSelect={handleSelectSession}
           onNew={handleNewChat}
           onDelete={handleDeleteSession}
           onDeleteAll={handleDeleteAll}
           onRename={handleRename}
           onClose={() => setSidebarOpen(false)}
+          onCompare={() => { navigate("/compare"); setSidebarOpen(false); }}
+          onSavedRuns={() => { navigate("/saved-runs"); setSidebarOpen(false); }}
+          onDeveloper={() => { navigate("/developer"); setSidebarOpen(false); }}
+          onApiKeys={() => { navigate("/api-keys"); setSidebarOpen(false); }}
+          onSettings={() => { navigate("/settings"); setSidebarOpen(false); }}
+          onToggleTheme={toggleTheme}
+          onSignOut={handleSignOut}
         />
       </div>
 
@@ -280,48 +292,27 @@ export default function ChatPage() {
       {/* Main chat area */}
       <div className="flex flex-col flex-1 min-w-0">
         {/* Header */}
-        <header className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
-          <div className="flex items-center gap-3">
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="rounded-xl md:hidden"
-              title="Toggle sidebar"
-            >
-              <Menu className="w-5 h-5" />
-            </Button>
-            <DipaIcon src="/dipa-icon.png" size="sm" />
-            <h1 className="text-base font-bold text-foreground tracking-tight">
-              Dipa
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={handleGoHome}
-              title="Home"
-              className="rounded-xl"
-            >
-              <Home className="w-4 h-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={toggleTheme}
-              title="Toggle theme"
-              className="rounded-xl"
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </Button>
+        <header className="flex h-[60px] items-center gap-3 border-b border-border/70 bg-background/90 px-4">
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="rounded-xl md:hidden"
+            title="Open navigation"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-medium text-foreground">
+              {sessions.find((session) => session.id === activeId)?.title || "New chat"}
+            </div>
+            <div className="text-[10px] text-muted-foreground">Amineva Intelligence</div>
           </div>
         </header>
 
         <SystemStatusBanner config={bootstrapConfig} />
 
-        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
+        <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} userName={user?.name} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
         <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={false} mode={chatMode} onModeChange={setChatMode} />
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
           Powered by <span className="font-semibold text-foreground">Amineva</span>
