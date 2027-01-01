@@ -17,7 +17,7 @@ async function sessionHeaders():Promise<Record<string,string>>{
 /** Customer AI requests are routed through the authenticated hosted service.
  * The browser never selects a provider, underlying model, plan or user identity.
  */
-export async function sendMessage({messages,onDelta,onDone,appVersion,platform}:{
+export async function sendMessage({messages,onDelta,onDone,appVersion,platform,mode}:{
  messages:{role:"user"|"assistant";content:string}[];model?:string;mode?:"chat"|"code";
  onDelta:(text:string)=>void;onDone:(provider?:AIProvider)=>void;
  appVersion?:string;userPlan?:string;platform?:string;userId?:string;
