@@ -70,7 +70,8 @@ export default function ChatPage() {
     return getSession(activeId)?.messages ?? [];
   });
 
-  const [isLoading, setIsLoading] = useState(false);\n  const [chatMode, setChatMode] = useState<"chat" | "code">("chat");
+  const [isLoading, setIsLoading] = useState(false);
+  const [chatMode, setChatMode] = useState<"chat" | "code">("chat");
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved !== null) return saved === "dark";
