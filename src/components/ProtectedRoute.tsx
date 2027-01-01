@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { refreshSession } from "@/services/authFrontendService";
 
-/** Customer workspaces require a validated Appwrite session. */
+/** Customer workspaces require a validated Supabase session. */
 export function ProtectedRoute() {
   const location = useLocation();
   const [checking, setChecking] = useState(true);
