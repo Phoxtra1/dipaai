@@ -12,7 +12,8 @@ import { gatewayFailure } from "../_shared/gatewayFailure.ts";
 const BodySchema = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(32000) })).min(1).max(100),
   appVersion: z.string().max(30).default(APP_VERSION),
-  platform: z.enum(["web", "pwa", "android", "ios"]).default("web"),\n  mode: z.enum(["chat", "code"]).default("chat"),
+  platform: z.enum(["web", "pwa", "android", "ios"]).default("web"),
+  mode: z.enum(["chat", "code"]).default("chat"),
 });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
