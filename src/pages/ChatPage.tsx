@@ -322,7 +322,7 @@ export default function ChatPage() {
         <ChatWindow messages={messages} isLoading={isLoading} ttsLang={ttsLang} onCapabilityClick={(prompt) => setPrefillInput(prompt)} onRetry={(content) => handleSend(content)} />
         <ChatInput onSend={handleSend} disabled={isLoading} externalInput={prefillInput} onExternalInputConsumed={() => setPrefillInput("")} showSuggestions={messages.length === 0} />
         <footer className="text-center py-2 text-[11px] text-muted-foreground border-t border-border bg-card">
-          Powered by <span className="font-semibold text-foreground">Amineva</span>
+          Dipa <span className="mx-1 text-primary">·</span> By Amineva Global
         </footer>
 
       </div>
