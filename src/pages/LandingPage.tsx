@@ -1,30 +1,21 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Moon, Search, Sun } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { DipaIcon } from "@/components/DipaIcon";
 
 const THEME_KEY = "dipa_theme";
 const INTRO_LINES = [
-  "Talk to AI.",
   "Talk to Dipa.",
   "Hello, I'm Dipa. What can I help you with today?",
 ];
 
 export default function LandingPage() {
   const navigate = useNavigate();
-  const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved ? saved === "dark" : true;
-  });
   const [prompt, setPrompt] = useState("");
   const [lineIndex, setLineIndex] = useState(0);
   const [typedLine, setTypedLine] = useState("");
   const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-  }, [isDark]);
 
   useEffect(() => {
     const line = INTRO_LINES[lineIndex];
@@ -50,13 +41,6 @@ export default function LandingPage() {
     return () => window.clearTimeout(timer);
   }, [deleting, lineIndex, typedLine]);
 
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-  };
-
   const startWithPrompt = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const destination = prompt.trim()
@@ -72,23 +56,11 @@ export default function LandingPage() {
           <DipaIcon src="/dipa-icon.png" size="sm" />
           <span className="text-lg font-semibold tracking-tight">Dipa</span>
         </button>
-        <div className="flex items-center gap-2">
-          <Button size="icon" variant="ghost" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} title={isDark ? "Light theme" : "Dark theme"}>
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
-          <Button size="sm" onClick={() => navigate("/auth")}>Get started</Button>
-        </div>
+        <Button size="sm" onClick={() => navigate("/auth?mode=signup")}>Get started</Button>
       </header>
 
-      <main className="flex min-h-0 flex-1 items-center justify-center px-5 py-3 sm:px-8">
-        <section className="relative flex h-full w-full max-w-7xl items-center justify-center overflow-hidden rounded-[1.75rem] border border-border bg-card px-5 py-7 text-center sm:px-10 md:px-14">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -left-24 top-1/4 h-64 w-64 rounded-full bg-foreground/[0.025] blur-3xl" />
-            <div className="absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-foreground/[0.035] blur-3xl" />
-            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-          </div>
-
-          <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-5 py-3 sm:px-8 text-center">
+          <div className="mx-auto flex w-full max-w-4xl flex-col items-center">
             <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-background shadow-sm sm:mb-6 sm:h-14 sm:w-14">
               <DipaIcon src="/dipa-icon.png" size="md" />
             </div>
@@ -136,7 +108,6 @@ export default function LandingPage() {
               <span>Connected intelligence</span>
             </div>
           </div>
-        </section>
       </main>
 
       <footer className="flex h-10 shrink-0 items-center justify-center border-t border-border px-5 text-[11px] text-muted-foreground">
