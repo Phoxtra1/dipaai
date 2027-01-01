@@ -1,6 +1,6 @@
 import { useEffect,useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight,BrainCircuit,Code2,FileText,History,Image as ImageIcon,LogOut,MessageSquarePlus,Search,Settings,Sparkles } from "lucide-react";
+import { ArrowRight,BrainCircuit,Bot,FileText,History,Image as ImageIcon,LogOut,MessageSquarePlus,Search,Settings,Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DipaIcon } from "@/components/DipaIcon";
 import { getCurrentUser,logout } from "@/services/authFrontendService";
@@ -10,7 +10,7 @@ const services=[
  {title:"Research & Intelligence",description:"Research, analyse information and develop structured insights.",icon:Search,action:"Coming soon",path:"",available:false},
  {title:"Writing & Documents",description:"Draft, improve and organise professional documents.",icon:FileText,action:"Coming soon",path:"",available:false},
  {title:"Creative Studio",description:"AI-powered visual creation and creative workflows.",icon:ImageIcon,action:"Coming soon",path:"",available:false},
- {title:"Developer Studio",description:"Explore developer-focused AI tools and API access.",icon:Code2,action:"Open studio",path:"/developer",available:true},
+ {title:"AI Agents",description:"Specialised AI agents for guided, multi-step work.",icon:Bot,action:"Coming soon",path:"",available:false},
 ];
 export default function DashboardPage(){
  const navigate=useNavigate(),user=getCurrentUser();const [recent,setRecent]=useState<ChatSession[]>([]);

@@ -7,7 +7,6 @@ import { ChatSidebar } from "@/components/ChatSidebar";
 import { DipaIcon } from "@/components/DipaIcon";
 import {
   type ChatMessage,
-  type AIProvider,
   sendMessage,
   generateImage,
 } from "@/services/aiService";
@@ -23,7 +22,6 @@ import {
   getSession,
   renameSession,
 } from "@/services/chatSessionService";
-import { getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { toast } from "sonner";
 import { SystemStatusBanner } from "@/components/SystemStatusBanner";
@@ -86,7 +84,7 @@ export default function ChatPage() {
 
   // Fetch bootstrap config at startup
   useEffect(() => {
-    fetchBootstrapConfig("free").then((config) => {
+    fetchBootstrapConfig().then((config) => {
       setBootstrapConfig(config);
       if (!config.systemStatus.operational) {
         toast.error(config.systemStatus.message);
@@ -235,20 +233,10 @@ export default function ChatPage() {
 
         await sendMessage({
           messages: allMessages,
-          model: getSelectedModel(),
           onDelta: upsertAssistant,
-          onDone: (provider?: AIProvider) => {
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, provider } : m
-              )
-            );
-            setIsLoading(false);
-          },
+          onDone: () => setIsLoading(false),
           appVersion: APP_VERSION,
-          userPlan: "free",
           platform: window.matchMedia?.("(display-mode: standalone)")?.matches ? "pwa" : "web",
-          userId: localStorage.getItem("dipa_user_id") ?? undefined,
         });
       } catch (err: any) {
         setIsLoading(false);

@@ -31,7 +31,7 @@ export default function ApiKeysPage() {
   const navigate = useNavigate();
   const [signedIn, setSignedIn] = useState(false);
   const [keys, setKeys] = useState<DipaApiKey[]>([]);
-  const [source, setSource] = useState<KeySource>("appwrite");
+  const [source, setSource] = useState<KeySource>("supabase");
   const [loading, setLoading] = useState(true);
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -142,7 +142,7 @@ export default function ApiKeysPage() {
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             The Developer Playground is available without an account. Issuing and managing personal API keys is temporarily paused while Dipa is operating in public guest mode. API keys must be tied to a verified owner so they can be secured, limited and revoked.
           </p>
-          <Button className="mt-5" onClick={() => navigate("/developer")}>Open Developer Playground</Button>
+          <Button className="mt-5" onClick={() => navigate("/admin/developer")}>Open Developer Playground</Button>
         </div>
       </div>
     );
@@ -156,10 +156,10 @@ export default function ApiKeysPage() {
         </Button>
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-primary" />
-          <h1 className="text-sm font-semibold">Dipa SI API keys</h1>
+          <h1 className="text-sm font-semibold">Dipa API keys</h1>
         </div>
         <span className="text-[11px] text-muted-foreground">
-          {source === "appwrite" ? "secure cloud vault" : "local vault"}
+          {source === "supabase" ? "secure cloud vault" : "local vault"}
         </span>
         <div className="ml-auto flex items-center gap-2">
           <Button size="sm" variant="outline" className="rounded-lg" onClick={load}>

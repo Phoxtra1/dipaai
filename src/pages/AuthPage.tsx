@@ -9,7 +9,7 @@ import { login, register } from "@/services/authFrontendService";
 import { DipaIcon } from "@/components/DipaIcon";
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(() => new URLSearchParams(window.location.search).get("mode") !== "signup");
+  const [isLogin, setIsLogin] = useState(() => window.location.pathname.startsWith("/admin/login") || new URLSearchParams(window.location.search).get("mode") !== "signup");
   const [isLoading, setIsLoading] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,7 +18,8 @@ export default function AuthPage() {
   const location = useLocation();
   const isAdminLogin = location.pathname.startsWith("/admin/login");
   const [searchParams] = useSearchParams();
-  const nextPath = isAdminLogin ? "/admin" : (searchParams.get("next") || "/dashboard");
+  const requestedNext = searchParams.get("next") || "/dashboard";
+  const nextPath = isAdminLogin ? "/admin" : requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.startsWith("/admin") ? requestedNext : "/dashboard";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,6 +33,7 @@ export default function AuthPage() {
       } else {
         const res = await register(name, email, password);
         if (res.error) throw new Error(res.error);
+        if (!res.token) { toast.success("Account created. Check your email to confirm it, then sign in."); setIsLogin(true); navigate("/auth", { replace: true }); return; }
         toast.success("Account created successfully!");
       }
       navigate(nextPath, { replace: true });
@@ -55,7 +57,7 @@ export default function AuthPage() {
             {isAdminLogin ? "Administrator sign in" : isLogin ? "Welcome back" : "Create an account"}
           </h1>
           <p className="text-muted-foreground mt-2 text-center">
-            {isAdminLogin ? "Sign in with an authorised administrator account." : isLogin ? "Enter your credentials to access Dipa." : "Join the next-generation SI ecosystem."}
+            {isAdminLogin ? "Sign in with an authorised administrator account." : isLogin ? "Enter your credentials to access Dipa." : "Create your Dipa AI account."}
           </p>
         </div>
 

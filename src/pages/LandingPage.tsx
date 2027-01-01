@@ -1,4 +1,4 @@
-import { ArrowRight, BrainCircuit, Code2, FileText, Image as ImageIcon, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BrainCircuit, Bot, FileText, Image as ImageIcon, Search, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { DipaIcon } from "@/components/DipaIcon";
@@ -7,7 +7,7 @@ const services = [
  { icon: Search, title: "Research & Intelligence", description: "Research, analysis and structured insights.", status: "Coming soon" },
  { icon: FileText, title: "Writing & Documents", description: "Develop and refine professional written work.", status: "Coming soon" },
  { icon: ImageIcon, title: "Creative Studio", description: "AI-powered visual creation and creative workflows.", status: "Coming soon" },
- { icon: Code2, title: "Developer Studio", description: "AI capabilities and tools for software developers.", status: "Available" },
+ { icon: Bot, title: "AI Agents", description: "Specialised AI agents for guided, multi-step work.", status: "Coming soon" },
 ];
 export default function LandingPage() {
  const navigate=useNavigate();

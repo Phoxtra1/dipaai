@@ -1,7 +1,7 @@
 /**
  * Admin role resolution.
  *
- * Administrative access is derived from the signed-in Appwrite account's
+ * Administrative access is derived from the signed-in Supabase account's
  * persisted user_roles rows. It is never granted by localStorage, query
  * parameters, UI role selectors or client-side defaults.
  */

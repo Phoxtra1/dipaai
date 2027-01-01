@@ -14,6 +14,7 @@ import { AVAILABLE_MODELS } from "@/services/settingsService";
 import { APP_VERSION } from "@/services/bootstrapService";
 import {
   chatCompletion,
+  gatewayApi,
   getGatewayConfig,
   GatewayNotConfiguredError,
   type GwMessage,
@@ -84,8 +85,8 @@ export default function DeveloperPage() {
     let cancelled = false;
     (async () => {
       try {
-        const r = await fetch(`${cfg.url}/admin/health`, { headers: cfg.key ? { Authorization: `Bearer ${cfg.key}` } : {} });
-        if (!cancelled) setGwOnline(r.ok);
+        const health = await gatewayApi.health();
+        if (!cancelled) setGwOnline(Boolean(health && ["ok", "healthy", "up"].includes(String(health.status).toLowerCase())));
       } catch { if (!cancelled) setGwOnline(false); }
     })();
     return () => { cancelled = true; };
@@ -194,7 +195,7 @@ export default function DeveloperPage() {
       if (e?.name === "AbortError") {
         appendDelta("\n\n_[stopped]_");
       } else if (e instanceof GatewayNotConfiguredError) {
-        toast.error("Gateway not configured. Set VITE_DIPA_GATEWAY_URL.");
+        toast.error("The platform gateway is not connected. Contact the platform administrator.");
       } else {
         toast.error(e?.message ?? "Request failed");
       }
@@ -229,7 +230,7 @@ export default function DeveloperPage() {
               </span>
             </div>
             <div className="text-[11px] text-muted-foreground">
-              {cfg.configured ? cfg.url : "Set VITE_DIPA_GATEWAY_URL to route through the Python gateway."}
+              {cfg.configured ? "Managed platform connection" : "The gateway connection is managed securely by the platform."}
             </div>
           </div>
         </div>
