@@ -9,6 +9,7 @@ import ChatPage from "./pages/ChatPage";
 import AuthPage from "./pages/AuthPage";
 import DeveloperPage from "./pages/DeveloperPage";
 import ApiKeysPage from "./pages/ApiKeysPage";
+import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
 import SavedRunsPage from "./pages/SavedRunsPage";
 import NotFound from "./pages/NotFound";
@@ -41,7 +42,17 @@ export default function App() {
   <Route path="/admin" element={<AdminLayout />}><Route index element={<AdminDashboardPage />} /><Route path="dashboard" element={<AdminDashboardPage />} /><Route path="di-ai" element={<DiAiPage />} /><Route path="gateway" element={<GatewayPage />} /><Route path="providers" element={<ProvidersPage />} /><Route path="models" element={<ModelsPage />} /><Route path="orchestration" element={<OrchestrationPage />} /><Route path="prompts" element={<PromptsPage />} /><Route path="tools" element={<ToolsPage />} /><Route path="api" element={<ApiPage />} /><Route path="components" element={<ComponentsPage />} /><Route path="dipa-chat" element={<DipaChatAdminPage />} /><Route path="dipa" element={<DipaAdminPage />} /><Route path="memory" element={<MemoryPage />} /><Route path="analytics" element={<AnalyticsPage />} /><Route path="monitoring" element={<MonitoringPage />} /><Route path="security" element={<SecurityPage />} /><Route path="flags" element={<FlagsPage />} /><Route path="audit" element={<AuditPage />} /><Route path="settings" element={<SystemSettingsPage />} /><Route path="compare" element={<ComparePage />} /><Route path="saved-runs" element={<SavedRunsPage />} />
             <Route path="developer" element={<DeveloperPage />} />
             <Route path="api-keys" element={<ApiKeysPage />} /><Route path="*" element={<Navigate to="/admin" replace />} /></Route>
-  <Route element={<ProtectedRoute />}><Route path="/dashboard" element={<DashboardPage />} /><Route path="/chat" element={<ChatPage />} /><Route path="/operational-truth" element={<Navigate to="/dashboard" replace />} /><Route path="/compare" element={<Navigate to="/dashboard" replace />} /><Route path="/saved-runs" element={<Navigate to="/dashboard" replace />} /><Route path="/developer" element={<Navigate to="/dashboard" replace />} /><Route path="/api-keys" element={<Navigate to="/dashboard" replace />} /><Route path="/dipa" element={<Navigate to="/dashboard" replace />} /><Route path="/settings" element={<Navigate to="/dashboard" replace />} /></Route>
+  <Route element={<ProtectedRoute />}>
+    <Route path="/dashboard" element={<Navigate to="/chat" replace />} />
+    <Route path="/chat" element={<ChatPage />} />
+    <Route path="/settings" element={<SettingsPage />} />
+    <Route path="/developer" element={<DeveloperPage />} />
+    <Route path="/api-keys" element={<ApiKeysPage />} />
+    <Route path="/compare" element={<ComparePage />} />
+    <Route path="/saved-runs" element={<SavedRunsPage />} />
+    <Route path="/operational-truth" element={<Navigate to="/chat" replace />} />
+    <Route path="/dipa" element={<Navigate to="/chat" replace />} />
+  </Route>
   <Route path="*" element={<NotFound />} />
  </Routes></BrowserRouter></TooltipProvider></QueryClientProvider>;
 }
