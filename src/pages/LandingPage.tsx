@@ -68,10 +68,6 @@ export default function LandingPage() {
 
       <main className="flex min-h-0 flex-1 items-center justify-center px-5 py-3 sm:px-8 text-center">
           <div className="mx-auto flex w-full max-w-4xl flex-col items-center">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-background shadow-sm sm:mb-6 sm:h-14 sm:w-14">
-              <DipaIcon src="/dipa-icon.png" size="md" />
-            </div>
-
             <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
               Amineva intelligence
             </p>
@@ -113,7 +109,7 @@ export default function LandingPage() {
           </div>
       </main>
 
-      <footer className="flex h-10 shrink-0 items-center justify-center border-t border-border px-5 text-[11px] text-muted-foreground">
+      <footer className="flex h-10 shrink-0 items-center justify-center px-5 text-[11px] text-muted-foreground">
         © {new Date().getFullYear()} Amineva Global. All rights reserved.
       </footer>
     </div>
