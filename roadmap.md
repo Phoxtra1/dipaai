@@ -1,6 +1,6 @@
 # Current work
-- [x] Restore a welcome-only cover while normal user sign-in is paused; retain administrator protection.
-- [x] Implement Appwrite shared-workspace persistence for investigations, evidence, findings, actions and reviews; retain local drafts and honest save status.
-- [x] Add one compact, contextual Dipa conversation and Appwrite history integration (activation blocked below).
-- [x] Test storage logic, cover and panel flows on desktop and mobile; real backup-model response and local reload recovery passed.
-- [ ] Deploy and verify cross-device Appwrite persistence (blocked while the Appwrite project is paused).
+- [ ] Connect Dipa chat and image creation to the supported Lovable AI SDK, with authenticated server execution and stream failure handling.
+- [ ] Connect administrator health and usage to actual Lovable Cloud request telemetry; retain independent administrator checks.
+- [ ] Deploy and verify chat, image, bootstrap, API-key and administrator functions; test the running interface.
+- [x] Keep investigations and compact conversation history in Appwrite, as confirmed by the user.
+- [ ] Deploy and verify cross-device Appwrite persistence (previous task; blocked while the Appwrite project is paused).

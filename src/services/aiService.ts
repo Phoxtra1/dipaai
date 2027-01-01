@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { consumeCloudStream } from "./cloudStream";
 export type AIProvider="dipa"|undefined;
 export interface ChatMessage{id:string;role:"user"|"assistant";content:string;timestamp:number;provider?:AIProvider;imageUrl?:string}
 const STORAGE_KEY="dipa_chat_history";
@@ -25,9 +26,11 @@ export async function sendMessage({messages,onDelta,onDone,appVersion,platform}:
  const headers=await sessionHeaders();
  const resp=await fetch(`${SUPABASE_URL}/functions/v1/chat`,{method:"POST",headers,body:JSON.stringify({messages,appVersion,platform})});
  if(!resp.ok){const payload=await resp.json().catch(()=>null);if(resp.status===401||resp.status===403)throw new Error("Your session has expired. Please sign in again.");if(resp.status===402)throw new Error("Your current usage allowance has been reached.");if(resp.status===429)throw new Error("Dipa is receiving too many requests. Please try again shortly.");throw new Error(payload?.error||"Dipa is temporarily unavailable. Please try again.")}
- const reader=resp.body?.getReader();if(!reader)throw new Error("Dipa did not return a response stream.");
- const decoder=new TextDecoder();let buffer="";
- while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop()||"";for(const line of lines){const t=line.trim();if(!t.startsWith("data: "))continue;const payload=t.slice(6);if(payload==="[DONE]")continue;try{const json=JSON.parse(payload),delta=json.choices?.[0]?.delta?.content;if(delta)onDelta(delta)}catch{/* malformed stream frame */}}}
+ await consumeCloudStream(resp,(frame)=>{
+  const choices=frame.choices as Array<{delta?:{content?:string};finish_reason?:string}>|undefined;
+  if(choices?.some(choice=>choice.finish_reason==="content_filter"))throw new Error("Dipa cannot provide a response to that request.");
+  const delta=choices?.[0]?.delta?.content;if(delta)onDelta(delta);
+ });
  onDone("dipa");
 }
 export async function generateImage(prompt:string):Promise<string>{

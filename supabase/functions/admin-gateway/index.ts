@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.98.0";
+import { MODEL_PROVIDER_MAP } from "../_shared/systemConfig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -54,14 +55,32 @@ serve(async (req) => {
       });
     }
 
-    if (!gatewayUrl || !gatewayKey) {
-      return new Response(JSON.stringify({ error: "The platform gateway is not configured." }), {
-        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const incoming = new URL(req.url);
     const path = incoming.searchParams.get("path") || "";
+    if (!gatewayUrl || !gatewayKey) {
+      const local = new URL(path, "https://cloud.internal");
+      const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+        status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+      if (local.origin !== "https://cloud.internal" || !ALLOWED.has(local.pathname)) return reply({ error: "Gateway operation is not allowed." }, 400);
+      if (req.method !== "GET") return reply({ error: "The custom Dipa model gateway is not configured. Customer chat uses Lovable Cloud." }, 503);
+      if (local.pathname === "/admin/health") return reply({ status: Deno.env.get("LOVABLE_API_KEY") ? "ok" : "unavailable", service: "Lovable Cloud", workers: null, queueDepth: null, uptimeSeconds: null });
+      if (local.pathname === "/admin/usage") {
+        const { data: metrics, error: metricsError } = await serviceClient.rpc("dipa_operations_metrics");
+        if (metricsError) return reply({ error: "Cloud usage metrics are unavailable." }, 503);
+        return reply(metrics);
+      }
+      if (local.pathname === "/admin/requests") {
+        const limit = Number(local.searchParams.get("limit") || 50);
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100) return reply({ error: "Request limit must be between 1 and 100." }, 400);
+        const { data: requests, error: requestsError } = await serviceClient.from("usage_events")
+          .select("id,model,tier,prompt_tokens,completion_tokens,total_tokens,latency_ms,status_code,streamed,created_at")
+          .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit);
+        return requestsError ? reply({ error: "Cloud request metrics are unavailable." }, 503) : reply(requests);
+      }
+      if (local.pathname === "/v1/models") return reply(Object.entries(MODEL_PROVIDER_MAP).map(([id, config]) => ({ id, provider: config.provider, model: config.model })));
+      return reply({ error: "The custom Dipa model gateway is not configured." }, 503);
+    }
     const target = new URL(path, gatewayUrl.endsWith("/") ? gatewayUrl : gatewayUrl + "/");
     const base = new URL(gatewayUrl);
     if (target.origin !== base.origin || !ALLOWED.has(target.pathname)) {
