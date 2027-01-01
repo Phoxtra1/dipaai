@@ -5,8 +5,75 @@
 .hljs-keyword,.hljs-selector-tag,.hljs-built_in,.hljs-string,.hljs-attr,.hljs-number,.hljs-literal,.hljs-title,.hljs-section,.hljs-type,.hljs-class,.hljs-params,.hljs-meta,.hljs-meta-keyword,.hljs-punctuation{color:inherit}
 .hljs-comment,.hljs-quote{color:hsl(var(--muted-foreground));font-style:italic}
 @layer base{
-:root{--background:216 70% 98%;--foreground:218 55% 12%;--card:216 70% 98%;--card-foreground:218 55% 12%;--popover:216 70% 98%;--popover-foreground:218 55% 12%;--primary:216 79% 20%;--primary-foreground:0 0% 100%;--secondary:216 70% 98%;--secondary-foreground:218 55% 12%;--muted:216 70% 98%;--muted-foreground:218 35% 30%;--accent:29 90% 55%;--accent-foreground:0 0% 100%;--destructive:0 72% 50%;--destructive-foreground:0 0% 100%;--border:216 25% 88%;--input:216 25% 88%;--ring:29 90% 55%;--color-background:hsl(var(--background));--color-muted-foreground:hsl(var(--muted-foreground));--radius:.85rem;--chat-user:216 79% 20%;--chat-user-foreground:0 0% 100%;--chat-ai:216 70% 98%;--chat-ai-foreground:218 55% 12%;--sidebar-background:216 70% 98%;--sidebar-foreground:218 55% 12%;--sidebar-primary:216 79% 20%;--sidebar-primary-foreground:0 0% 100%;--sidebar-accent:29 90% 55%;--sidebar-accent-foreground:0 0% 100%;--sidebar-border:216 25% 88%;--sidebar-ring:29 90% 55%}
-.dark{--background:218 68% 9%;--foreground:0 0% 100%;--card:218 68% 9%;--card-foreground:0 0% 100%;--popover:218 68% 9%;--popover-foreground:0 0% 100%;--primary:218 68% 9%;--primary-foreground:0 0% 100%;--secondary:218 68% 9%;--secondary-foreground:0 0% 100%;--muted:218 68% 9%;--muted-foreground:210 20% 82%;--accent:29 95% 55%;--accent-foreground:0 0% 100%;--destructive:0 62% 42%;--destructive-foreground:0 0% 100%;--border:216 32% 22%;--input:216 32% 22%;--ring:29 95% 55%;--chat-user:218 68% 9%;--chat-user-foreground:0 0% 100%;--chat-ai:218 68% 9%;--chat-ai-foreground:0 0% 100%;--sidebar-background:218 68% 9%;--sidebar-foreground:0 0% 100%;--sidebar-primary:218 68% 9%;--sidebar-primary-foreground:0 0% 100%;--sidebar-accent:29 95% 55%;--sidebar-accent-foreground:0 0% 100%;--sidebar-border:216 32% 22%;--sidebar-ring:29 95% 55%}
+:root{
+  --background:216 70% 98%;
+  --foreground:218 55% 12%;
+  --card:0 0% 100%;
+  --card-foreground:218 55% 12%;
+  --popover:0 0% 100%;
+  --popover-foreground:218 55% 12%;
+  --primary:216 79% 20%;
+  --primary-foreground:0 0% 100%;
+  --secondary:216 40% 92%;
+  --secondary-foreground:218 55% 12%;
+  --muted:216 42% 93%;
+  --muted-foreground:218 30% 36%;
+  --accent:29 90% 55%;
+  --accent-foreground:0 0% 100%;
+  --destructive:0 72% 50%;
+  --destructive-foreground:0 0% 100%;
+  --border:216 28% 85%;
+  --input:216 28% 85%;
+  --ring:29 90% 55%;
+  --color-background:hsl(var(--background));
+  --color-muted-foreground:hsl(var(--muted-foreground));
+  --radius:.85rem;
+  --chat-user:216 79% 20%;
+  --chat-user-foreground:0 0% 100%;
+  --chat-ai:216 45% 94%;
+  --chat-ai-foreground:218 55% 12%;
+  --sidebar-background:216 48% 93%;
+  --sidebar-foreground:218 52% 16%;
+  --sidebar-primary:216 79% 20%;
+  --sidebar-primary-foreground:0 0% 100%;
+  --sidebar-accent:216 38% 86%;
+  --sidebar-accent-foreground:218 55% 12%;
+  --sidebar-border:216 30% 83%;
+  --sidebar-ring:29 90% 55%;
+}
+.dark{
+  --background:218 68% 9%;
+  --foreground:0 0% 100%;
+  --card:218 58% 12%;
+  --card-foreground:0 0% 100%;
+  --popover:218 58% 13%;
+  --popover-foreground:0 0% 100%;
+  --primary:218 68% 9%;
+  --primary-foreground:0 0% 100%;
+  --secondary:218 48% 15%;
+  --secondary-foreground:0 0% 100%;
+  --muted:218 48% 15%;
+  --muted-foreground:210 20% 76%;
+  --accent:29 95% 55%;
+  --accent-foreground:0 0% 100%;
+  --destructive:0 62% 42%;
+  --destructive-foreground:0 0% 100%;
+  --border:216 32% 20%;
+  --input:216 32% 20%;
+  --ring:29 95% 55%;
+  --chat-user:218 52% 17%;
+  --chat-user-foreground:0 0% 100%;
+  --chat-ai:218 58% 12%;
+  --chat-ai-foreground:0 0% 100%;
+  --sidebar-background:218 65% 6.5%;
+  --sidebar-foreground:210 24% 88%;
+  --sidebar-primary:218 68% 9%;
+  --sidebar-primary-foreground:0 0% 100%;
+  --sidebar-accent:218 50% 14%;
+  --sidebar-accent-foreground:0 0% 100%;
+  --sidebar-border:216 38% 17%;
+  --sidebar-ring:29 95% 55%;
+}
 }
 @layer base{*{@apply border-border}body{@apply bg-background text-foreground font-sans;font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}}
 .dark .text-primary{color:hsl(var(--foreground))}

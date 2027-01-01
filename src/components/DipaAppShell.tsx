@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Search,
@@ -23,6 +23,9 @@ import {
   ChevronDown,
   ChevronRight,
   Trash2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Terminal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,9 +42,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { DipaIcon } from "@/components/DipaIcon";
 import { SettingsMenuPopover } from "@/components/SettingsMenuPopover";
 import { SettingsDialogs, type SettingsDialogId } from "@/components/SettingsDialogs";
+import { DipaTerminalPanel } from "@/components/DipaTerminalPanel";
 import { getCurrentUser } from "@/services/authFrontendService";
 import {
   createSession,
@@ -63,6 +72,8 @@ import {
 } from "@/services/workspaceService";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+
+const SIDEBAR_COLLAPSED_KEY = "dipa_sidebar_collapsed";
 
 interface DipaAppShellProps {
   children: React.ReactNode;
@@ -92,6 +103,13 @@ export function DipaAppShell({
   const user = getCurrentUser();
 
   const [prefs, setPrefs] = useState<Preferences>(getPreferences);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -104,8 +122,35 @@ export function DipaAppShell({
   const [newNbDesc, setNewNbDesc] = useState("");
   const [localSessions, setLocalSessions] = useState<ChatSession[]>(loadSessions);
   const [chatsExpanded, setChatsExpanded] = useState(true);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [activityLogs, setActivityLogs] = useState<string[]>(() => [
+    `[${new Date().toLocaleTimeString()}] Dipa workspace ready`,
+  ]);
 
   const sessions = sessionsOverride ?? localSessions;
+
+  const addLog = useCallback((message: string) => {
+    setActivityLogs((prev) =>
+      [...prev, `[${new Date().toLocaleTimeString()}] ${message}`].slice(-120)
+    );
+  }, []);
+
+  const refreshWorkspace = useCallback(() => {
+    setNotebooks(listNotebooks());
+    if (!sessionsOverride) setLocalSessions(loadSessions());
+  }, [sessionsOverride]);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     applyTheme(prefs.theme);
@@ -113,12 +158,12 @@ export function DipaAppShell({
 
   // Refresh notebooks/sessions when route changes
   useEffect(() => {
-    setNotebooks(listNotebooks());
-    if (!sessionsOverride) setLocalSessions(loadSessions());
+    refreshWorkspace();
     setMobileOpen(false);
-  }, [location.pathname, sessionsOverride]);
+    addLog(`route: ${location.pathname}`);
+  }, [location.pathname, refreshWorkspace, addLog]);
 
-  // Global keyboard shortcuts: Ctrl+/ and Ctrl+K
+  // Global keyboard shortcuts: Ctrl+/, Ctrl+K, Ctrl+`
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "/") {
@@ -126,14 +171,16 @@ export function DipaAppShell({
         setOpenDialog("shortcuts");
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setLocalSessions(loadSessions());
-        setNotebooks(listNotebooks());
+        refreshWorkspace();
         setSearchOpen(true);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === "`") {
+        e.preventDefault();
+        setTerminalOpen((v) => !v);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [refreshWorkspace]);
 
   const displayName = prefs.nickname?.trim() || user?.name || "User";
   const initials = displayName.slice(0, 2).toUpperCase();
@@ -142,11 +189,13 @@ export function DipaAppShell({
     setMobileOpen(false);
     if (onNewChat) {
       onNewChat();
+      addLog("chat: started new session");
       return;
     }
     const s = createSession();
     setActiveSessionId(s.id);
     setLocalSessions(loadSessions());
+    addLog("chat: started new session");
     navigate("/chat");
   };
 
@@ -168,6 +217,7 @@ export function DipaAppShell({
     }
     deleteSession(id);
     setLocalSessions(loadSessions());
+    addLog("chat: deleted session");
     toast.success("Chat deleted");
   };
 
@@ -182,6 +232,7 @@ export function DipaAppShell({
     setNewNbTitle("");
     setNewNbDesc("");
     setNewNbOpen(false);
+    addLog(`notebook: created "${nb.title}"`);
     navigate(`/notebooks/${nb.id}`);
   };
 
@@ -225,52 +276,133 @@ export function DipaAppShell({
     },
   ];
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full w-[248px] bg-sidebar-background text-sidebar-foreground select-none">
-      {/* Brand + Search */}
-      <div className="flex items-center justify-between px-4 pt-4 pb-3">
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2.5 hover:opacity-90 transition-opacity"
-        >
-          <DipaIcon src="/dipa-icon.png" size="sm" />
-          <span className="text-[17px] font-semibold tracking-tight text-foreground">
-            Dipa
-          </span>
-        </button>
-        <div className="flex items-center gap-0.5">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => {
-              setLocalSessions(loadSessions());
-              setNotebooks(listNotebooks());
-              setSearchOpen(true);
-            }}
-            title="Search (Ctrl+K)"
-            className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
-          >
-            <Search className="w-4 h-4" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setMobileOpen(false)}
-            className="h-8 w-8 rounded-full md:hidden text-muted-foreground"
-          >
-            <X className="w-4 h-4" />
-          </Button>
-        </div>
+  const renderSidebar = (isCollapsed: boolean, isMobile = false) => (
+    <div
+      className={cn(
+        "flex flex-col h-full bg-sidebar-background text-sidebar-foreground border-r border-sidebar-border select-none transition-[width] duration-200 ease-out",
+        isCollapsed && !isMobile ? "w-[60px]" : "w-[248px]"
+      )}
+    >
+      {/* Brand + Collapse / Search */}
+      <div
+        className={cn(
+          "flex items-center pt-3.5 pb-2.5",
+          isCollapsed && !isMobile
+            ? "flex-col gap-2 px-1.5"
+            : "justify-between px-3.5"
+        )}
+      >
+        {isCollapsed && !isMobile ? (
+          <>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className="hover:opacity-90 transition-opacity"
+                  aria-label="Dipa Home"
+                >
+                  <DipaIcon src="/dipa-icon.png" size="sm" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Dipa</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={toggleCollapsed}
+                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                  aria-label="Expand sidebar"
+                >
+                  <PanelLeftOpen className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Expand sidebar</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => {
+                    refreshWorkspace();
+                    setSearchOpen(true);
+                  }}
+                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                  aria-label="Search"
+                >
+                  <Search className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Search (Ctrl+K)</TooltipContent>
+            </Tooltip>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="flex items-center gap-2.5 hover:opacity-90 transition-opacity min-w-0"
+            >
+              <DipaIcon src="/dipa-icon.png" size="sm" />
+              <span className="text-[17px] font-semibold tracking-tight text-foreground truncate">
+                Dipa
+              </span>
+            </button>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  refreshWorkspace();
+                  setSearchOpen(true);
+                }}
+                title="Search (Ctrl+K)"
+                className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+              >
+                <Search className="w-4 h-4" />
+              </Button>
+              {!isMobile ? (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={toggleCollapsed}
+                  title="Collapse sidebar"
+                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                >
+                  <PanelLeftClose className="w-4 h-4" />
+                </Button>
+              ) : (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setMobileOpen(false)}
+                  className="h-8 w-8 rounded-lg text-muted-foreground"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Scrollable Navigation */}
-      <div className="flex-1 overflow-y-auto chat-scroll px-2.5 pb-3 space-y-5">
+      <div
+        className={cn(
+          "flex-1 overflow-y-auto chat-scroll pb-3",
+          isCollapsed && !isMobile ? "px-1.5 space-y-1.5" : "px-2.5 space-y-5"
+        )}
+      >
         {/* Primary nav */}
         <nav className="space-y-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
-            return (
+            const button = (
               <button
                 key={item.label}
                 type="button"
@@ -279,29 +411,61 @@ export function DipaAppShell({
                   else if (item.path) navigate(item.path);
                 }}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition-colors text-left",
+                  "flex items-center rounded-xl text-[13.5px] font-medium transition-colors",
+                  isCollapsed && !isMobile
+                    ? "w-full h-9 justify-center"
+                    : "w-full gap-3 px-3 py-2 text-left",
                   item.active
                     ? "bg-sidebar-accent text-sidebar-accent-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
                 )}
+                aria-label={item.label}
               >
                 <Icon className="w-[17px] h-[17px] shrink-0 opacity-85" />
-                <span className="truncate">{item.label}</span>
+                {!(isCollapsed && !isMobile) && (
+                  <span className="truncate">{item.label}</span>
+                )}
               </button>
+            );
+
+            return isCollapsed && !isMobile ? (
+              <Tooltip key={item.label}>
+                <TooltipTrigger asChild>{button}</TooltipTrigger>
+                <TooltipContent side="right">{item.label}</TooltipContent>
+              </Tooltip>
+            ) : (
+              button
             );
           })}
 
           {/* More overflow menu */}
           <Popover open={moreOpen} onOpenChange={setMoreOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground transition-colors text-left"
-              >
-                <MoreHorizontal className="w-[17px] h-[17px] shrink-0 opacity-85" />
-                <span>More</span>
-              </button>
-            </PopoverTrigger>
+            {isCollapsed && !isMobile ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="More"
+                      className="w-full h-9 flex items-center justify-center rounded-xl text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground transition-colors"
+                    >
+                      <MoreHorizontal className="w-[17px] h-[17px] shrink-0 opacity-85" />
+                    </button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="right">More</TooltipContent>
+              </Tooltip>
+            ) : (
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground transition-colors text-left"
+                >
+                  <MoreHorizontal className="w-[17px] h-[17px] shrink-0 opacity-85" />
+                  <span>More</span>
+                </button>
+              </PopoverTrigger>
+            )}
             <PopoverContent
               side="right"
               align="start"
@@ -351,48 +515,102 @@ export function DipaAppShell({
               />
             </PopoverContent>
           </Popover>
+
+          {/* Terminal toggle item in sidebar */}
+          {isCollapsed && !isMobile ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => setTerminalOpen((v) => !v)}
+                  aria-label="Terminal"
+                  className={cn(
+                    "w-full h-9 flex items-center justify-center rounded-xl transition-colors",
+                    terminalOpen
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
+                  )}
+                >
+                  <Terminal className="w-[17px] h-[17px] shrink-0 opacity-85" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Terminal (Ctrl+`)</TooltipContent>
+            </Tooltip>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setTerminalOpen((v) => !v)}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition-colors text-left",
+                terminalOpen
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
+              )}
+            >
+              <Terminal className="w-[17px] h-[17px] shrink-0 opacity-85" />
+              <span>Terminal</span>
+            </button>
+          )}
         </nav>
 
         {/* Notebooks section */}
-        <div className="space-y-1">
-          <div className="px-3 text-[11px] font-medium text-muted-foreground">
-            Notebooks
+        {isCollapsed && !isMobile ? (
+          <div className="space-y-0.5 pt-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => setNewNbOpen(true)}
+                  aria-label="New notebook"
+                  className="w-full h-9 flex items-center justify-center rounded-xl text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground transition-colors"
+                >
+                  <Plus className="w-[17px] h-[17px] shrink-0 opacity-85" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">New notebook</TooltipContent>
+            </Tooltip>
           </div>
-          <button
-            type="button"
-            onClick={() => setNewNbOpen(true)}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground transition-colors text-left"
-          >
-            <Plus className="w-[17px] h-[17px] shrink-0 opacity-85" />
-            <span>New notebook</span>
-          </button>
-          {notebooks.length > 0 && (
-            <div className="space-y-0.5 pt-0.5">
-              {notebooks.slice(0, 6).map((nb) => {
-                const isActive = location.pathname === `/notebooks/${nb.id}`;
-                return (
-                  <button
-                    key={nb.id}
-                    type="button"
-                    onClick={() => navigate(`/notebooks/${nb.id}`)}
-                    className={cn(
-                      "w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[13px] transition-colors text-left",
-                      isActive
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                        : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
-                    )}
-                  >
-                    <NotebookPen className="w-3.5 h-3.5 shrink-0 opacity-70" />
-                    <span className="truncate">{nb.title}</span>
-                  </button>
-                );
-              })}
+        ) : (
+          <div className="space-y-1">
+            <div className="px-3 text-[11px] font-medium text-muted-foreground">
+              Notebooks
             </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => setNewNbOpen(true)}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground transition-colors text-left"
+            >
+              <Plus className="w-[17px] h-[17px] shrink-0 opacity-85" />
+              <span>New notebook</span>
+            </button>
+            {notebooks.length > 0 && (
+              <div className="space-y-0.5 pt-0.5">
+                {notebooks.slice(0, 6).map((nb) => {
+                  const isActive = location.pathname === `/notebooks/${nb.id}`;
+                  return (
+                    <button
+                      key={nb.id}
+                      type="button"
+                      onClick={() => navigate(`/notebooks/${nb.id}`)}
+                      className={cn(
+                        "w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[13px] transition-colors text-left",
+                        isActive
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                          : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+                      )}
+                    >
+                      <NotebookPen className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                      <span className="truncate">{nb.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* Recent chats section */}
-        {sessions.length > 0 && (
+        {/* Recent chats section (hidden when collapsed) */}
+        {!(isCollapsed && !isMobile) && sessions.length > 0 && (
           <div className="space-y-1">
             <button
               type="button"
@@ -449,19 +667,25 @@ export function DipaAppShell({
       </div>
 
       {/* Bottom account trigger → Settings dialogue list */}
-      <div className="p-2.5">
+      <div className={cn(isCollapsed && !isMobile ? "p-1.5" : "p-2.5")}>
         <SettingsMenuPopover
           open={settingsMenuOpen}
           onOpenChange={setSettingsMenuOpen}
           onOpenDialog={setOpenDialog}
-          onPrefsChanged={setPrefs}
+          onPrefsChanged={(next) => {
+            setPrefs(next);
+            addLog(`theme: ${next.theme}`);
+          }}
           side="right"
           align="end"
         >
           <button
             type="button"
             className={cn(
-              "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors text-left",
+              "w-full flex items-center rounded-xl transition-colors",
+              isCollapsed && !isMobile
+                ? "h-10 justify-center"
+                : "gap-2.5 px-2.5 py-2 text-left",
               settingsMenuOpen
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
                 : "hover:bg-sidebar-accent/70"
@@ -476,12 +700,16 @@ export function DipaAppShell({
             >
               {initials}
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[13px] font-medium truncate text-foreground">
-                {displayName}
-              </div>
-            </div>
-            <Settings className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            {!(isCollapsed && !isMobile) && (
+              <>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[13px] font-medium truncate text-foreground">
+                    {displayName}
+                  </div>
+                </div>
+                <Settings className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              </>
+            )}
           </button>
         </SettingsMenuPopover>
       </div>
@@ -490,8 +718,10 @@ export function DipaAppShell({
 
   return (
     <div className="h-dvh w-full flex overflow-hidden bg-background text-foreground">
-      {/* Desktop sidebar */}
-      <aside className="hidden md:flex shrink-0 h-full">{sidebarContent}</aside>
+      {/* Desktop sidebar — the ONLY border separating nav panel from main workspace */}
+      <aside className="hidden md:flex shrink-0 h-full">
+        {renderSidebar(collapsed, false)}
+      </aside>
 
       {/* Mobile drawer */}
       {mobileOpen && (
@@ -501,13 +731,18 @@ export function DipaAppShell({
             onClick={() => setMobileOpen(false)}
           />
           <aside className="fixed inset-y-0 left-0 z-50 md:hidden shadow-2xl">
-            {sidebarContent}
+            {renderSidebar(false, true)}
           </aside>
         </>
       )}
 
       {/* Main canvas */}
-      <div className={cn("flex-1 min-w-0 flex flex-col relative h-full overflow-hidden", className)}>
+      <div
+        className={cn(
+          "flex-1 min-w-0 flex flex-col relative h-full overflow-hidden bg-background",
+          className
+        )}
+      >
         {/* Subtle floating header */}
         <header className="h-14 shrink-0 px-4 flex items-center justify-between gap-3 z-20">
           <div className="flex items-center gap-2 min-w-0">
@@ -525,6 +760,15 @@ export function DipaAppShell({
 
           {showTopRightActions && (
             <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant={terminalOpen ? "secondary" : "ghost"}
+                size="icon"
+                onClick={() => setTerminalOpen((v) => !v)}
+                title="Toggle Terminal (Ctrl+`)"
+                className="rounded-full h-9 w-9 text-muted-foreground hover:text-foreground"
+              >
+                <Terminal className="w-4 h-4" />
+              </Button>
               <Button
                 variant="secondary"
                 size="sm"
@@ -555,14 +799,29 @@ export function DipaAppShell({
           )}
         </header>
 
-        <div className="flex-1 min-h-0 flex flex-col">{children}</div>
+        {/* Active page content */}
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          {children}
+        </div>
+
+        {/* Antigravity-style bottom Terminal panel */}
+        <DipaTerminalPanel
+          open={terminalOpen}
+          onClose={() => setTerminalOpen(false)}
+          activityLogs={activityLogs}
+          onLog={addLog}
+          onWorkspaceChange={refreshWorkspace}
+        />
       </div>
 
       {/* Settings Dialogs */}
       <SettingsDialogs
         openDialog={openDialog}
         onClose={() => setOpenDialog(null)}
-        onPrefsChanged={setPrefs}
+        onPrefsChanged={(next) => {
+          setPrefs(next);
+          addLog("preferences updated");
+        }}
       />
 
       {/* Search Dialog (Ctrl+K) */}
@@ -621,7 +880,7 @@ export function DipaAppShell({
                     }}
                     className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-muted transition-colors text-left"
                   >
-                    <NotebookPen className="w-4 h-4 text-primary shrink-0" />
+                    <NotebookPen className="w-4 h-4 text-accent shrink-0" />
                     <span className="truncate flex-1">{n.title}</span>
                   </button>
                 ))}
@@ -644,7 +903,7 @@ export function DipaAppShell({
             <Input
               value={newNbTitle}
               onChange={(e) => setNewNbTitle(e.target.value)}
-              placeholder="Notebook title (e.g. Product Strategy 2027)"
+              placeholder="Notebook title"
               className="rounded-xl bg-muted/60 border-0 focus-visible:ring-1"
               onKeyDown={(e) => e.key === "Enter" && handleCreateNotebook()}
               autoFocus
@@ -657,7 +916,7 @@ export function DipaAppShell({
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" className="rounded-xl" onClick={() => setNewNbOpen(false)}>
+            <Button variant="outline" className="rounded-xl border-0 bg-muted/60" onClick={() => setNewNbOpen(false)}>
               Cancel
             </Button>
             <Button className="rounded-xl" onClick={handleCreateNotebook}>
