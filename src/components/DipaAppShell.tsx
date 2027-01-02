@@ -23,6 +23,8 @@ import {
   Trash2,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Terminal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -707,6 +709,17 @@ export function DipaAppShell({
 
           {showTopRightActions && (
             <div className="flex items-center gap-2 shrink-0">
+              <Button
+                size="icon"
+                variant={terminalOpen ? "secondary" : "ghost"}
+                onClick={() => setTerminalOpen((open) => !open)}
+                title={terminalOpen ? "Collapse right panel" : "Open right panel"}
+                aria-label={terminalOpen ? "Collapse right panel" : "Open right panel"}
+                aria-pressed={terminalOpen}
+                className="rounded-full h-9 w-9 text-muted-foreground hover:text-foreground"
+              >
+                {terminalOpen ? <PanelRightClose className="w-5 h-5" /> : <PanelRightOpen className="w-5 h-5" />}
+              </Button>
               <Popover open={toolsMenuOpen} onOpenChange={setToolsMenuOpen}>
                 <PopoverTrigger asChild>
                   <Button
