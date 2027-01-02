@@ -72,7 +72,7 @@ export function cleanSpeechText(text: string): string {
     .replace(/[#*_~>]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
 }
 let activePlayback: (() => void) | null = null;
-export async function speakText(text: string, lang: "en-US" | "en-GH" | "ak-GH" = "en-GH", onEnd?: () => void): Promise<{ cancel: () => void }> {
+export async function speakText(text: string, lang: "en-GH" | "ak-GH" = "en-GH", onEnd?: () => void): Promise<{ cancel: () => void }> {
   activePlayback?.();
   const cleanText = cleanSpeechText(text);
   if (!cleanText) throw new Error("There is no text to read.");
