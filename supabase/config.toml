@@ -17,4 +17,6 @@ verify_jwt = true
 
 [functions.api-key-manager]
 verify_jwt = true
-\n[functions.twi-speech]\nverify_jwt = true\n
+
+[functions.twi-speech]
+verify_jwt = true
