@@ -201,8 +201,8 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
                   options={[["female","Female"],["male_low","Male (Warm)"],["male_high","Male (Bright)"]]}
                   onChange={(v) => patch({ twiSpeaker: v as any })} />
                 <FieldRow
-                  label="Khaya AI API key (optional)"
-                  description="Stored locally on this device for direct Twi translation and speech. In production, set KHAYA_API_KEY on the twi-speech server function instead."
+                  label="Khaya AI API key (local dev fallback only)"
+                  description="Leave blank on Lovable Cloud / Supabase — requests automatically use the twi-speech Edge Function and KHAYA_API_KEY secret because Khaya AI blocks direct browser CORS requests."
                 >
                   <div className="flex items-center gap-2">
                     <Input
