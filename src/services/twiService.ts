@@ -4,6 +4,7 @@ import {
   type TwiSpeaker,
 } from "@/services/settingsService";
 import { cleanTextForSpeech } from "@/services/speechService";
+import { supabase } from "@/integrations/supabase/client";
 
 const KHAYA_TRANSLATE_URL = "https://api.khaya.ai/translate/v1/translate";
 const KHAYA_TTS_URL = "https://api.khaya.ai/tts/v1/synthesize";
@@ -135,13 +136,17 @@ export function prepareTextForTwi(text: string, maxChars = MAX_TWI_CHARS): strin
   return (lastSpace > 0 ? slice.slice(0, lastSpace) : slice).trim();
 }
 
-function proxyHeaders(config: TwiConfig): Record<string, string> {
+async function proxyHeaders(config: TwiConfig): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
-  if (config.supabaseAnonKey && config.proxyUrl?.includes("/functions/v1/")) {
-    headers.Authorization = `Bearer ${config.supabaseAnonKey}`;
-    headers.apikey = config.supabaseAnonKey;
+  if (config.proxyUrl?.includes("/functions/v1/")) {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session?.access_token) {
+      throw new Error("Please sign in to use Twi voice.");
+    }
+    headers.Authorization = `Bearer ${data.session.access_token}`;
+    if (config.supabaseAnonKey) headers.apikey = config.supabaseAnonKey;
   }
   return headers;
 }
@@ -272,7 +277,7 @@ export async function synthesizeTwiSpeech(
     config.mode === "proxy" && config.proxyUrl
       ? await fetch(config.proxyUrl, {
           method: "POST",
-          headers: proxyHeaders(config),
+          headers: await proxyHeaders(config),
           signal: options?.signal,
           body: JSON.stringify({
             action: "synthesize",
