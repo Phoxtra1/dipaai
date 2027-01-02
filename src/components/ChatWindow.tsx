@@ -90,7 +90,7 @@ export function ChatWindow({
                   <span className="h-2 w-2 rounded-full bg-primary animate-[pulse_1s_ease-in-out_infinite_0.4s]" />
                 </div>
                 <span className="text-xs italic text-muted-foreground">
-                  Dipa is thinking…
+                  Dipa reasoning…
                 </span>
               </div>
             </div>
