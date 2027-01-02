@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
 import { VoiceMenuButton } from "@/components/VoiceMenuButton";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
-import { toast } from "sonner";
 
 
 
@@ -41,15 +39,6 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps) {
-  const [speechState, setSpeechState] = useState<"ready" | "loading" | "playing">("ready");
-  const playback = useRef<{ cancel: () => void } | null>(null);
-  useEffect(() => () => playback.current?.cancel(), []);
-  const readAloud = async () => {
-    if (speechState === "playing") { playback.current?.cancel(); setSpeechState("ready"); return; }
-    setSpeechState("loading");
-    try { playback.current = await speakText(message.content, ttsLang, () => setSpeechState("ready")); setSpeechState("playing"); }
-    catch (error) { toast.error(error instanceof Error ? error.message : "Dipa voice is unavailable."); setSpeechState("ready"); }
-  };
   const isUser = message.role === "user";
   const isBusinessDoc = detectBusinessDocMode(message);
   const isCoding = detectCodingMode(message);
