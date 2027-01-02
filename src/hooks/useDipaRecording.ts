@@ -57,8 +57,11 @@ export function useDipaRecording(onText: (text: string) => void) {
     } catch (caught) {
       stream.current?.getTracks().forEach((track) => track.stop());
       busy.current = false;
-      const name = caught instanceof Error ? caught.name : "";
-      setError(name === "NotAllowedError" ? "Microphone permission denied. Allow microphone access in your browser and try again." : name === "NotFoundError" ? "No microphone found. Connect a microphone and try again." : caught instanceof Error ? caught.message : "Could not start recording.");
+      // DOMException is not guaranteed to extend Error in every browser or test runtime.
+      const details = caught && typeof caught === "object" ? caught as { name?: unknown; message?: unknown } : {};
+      const name = typeof details.name === "string" ? details.name : "";
+      const message = typeof details.message === "string" ? details.message : "Could not start recording.";
+      setError(name === "NotAllowedError" || name === "PermissionDeniedError" ? "Microphone permission denied. Allow microphone access in your browser and try again." : name === "NotFoundError" ? "No microphone found. Connect a microphone and try again." : message);
       setState("error");
     }
   };
