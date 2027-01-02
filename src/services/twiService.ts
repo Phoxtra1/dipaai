@@ -185,7 +185,7 @@ export async function translateEnglishToTwi(
     config.mode === "proxy" && config.proxyUrl
       ? await fetch(config.proxyUrl, {
           method: "POST",
-          headers: proxyHeaders(config),
+          headers: await proxyHeaders(config),
           signal: options?.signal,
           body: JSON.stringify({
             action: "translate",
