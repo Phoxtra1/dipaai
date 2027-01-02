@@ -1,4 +1,6 @@
-// Speech-to-text using Web Speech API
+import { supabase } from "@/integrations/supabase/client";
+
+// Speech-to-text using the browser's Web Speech API (used where supported).
 export function startSpeechRecognition(
   onResult: (text: string) => void,
   onEnd: () => void,
@@ -16,29 +18,56 @@ export function startSpeechRecognition(
   recognition.lang = lang;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
-  recognition.continuous = true; // Keep listening until user stops
-
+  recognition.continuous = true;
   recognition.onresult = (event: any) => {
-    // Get the latest result
     const lastResult = event.results[event.results.length - 1];
-    if (lastResult.isFinal) {
-      const text = lastResult[0].transcript;
-      onResult(text);
-    }
+    if (lastResult.isFinal) onResult(lastResult[0].transcript);
   };
-
   recognition.onend = onEnd;
-  recognition.onerror = (e: any) => {
-    if (e.error !== "no-speech") {
-      onEnd();
-    }
+  recognition.onerror = (event: any) => {
+    if (event.error !== "no-speech") onEnd();
   };
-
   recognition.start();
   return { stop: () => recognition.stop() };
 }
 
-export function cleanTextForSpeech(text: string): string {
+async function callVoice(body: BodyInit, json = true, signal?: AbortSignal): Promise<Response> {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) throw new Error("Please sign in to use Dipa voice.");
+  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dipa-voice`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${data.session.access_token}`,
+      ...(json ? { "Content-Type": "application/json" } : {}),
+    },
+    body,
+    signal,
+  });
+  if (!response.ok) {
+    const details = await response.json().catch(() => ({}));
+    throw new Error(details.error || "Dipa voice is unavailable. Please try again when ready.");
+  }
+  return response;
+}
+
+export async function transcribeRecording(audio: Blob): Promise<string> {
+  if (audio.size < 1024) {
+    throw new Error("That recording was too short. Record your task again before stopping.");
+  }
+  if (audio.size > 20 * 1024 * 1024) {
+    throw new Error("Recording is too large. Please record a shorter task (under 20 MB).");
+  }
+  const form = new FormData();
+  form.set("audio", audio, audio.type.includes("mp4") ? "task.m4a" : "task.webm");
+  const response = await callVoice(form, false);
+  const data = await response.json();
+  if (typeof data.text !== "string" || !data.text.trim()) {
+    throw new Error("No speech was detected. Please record your task again.");
+  }
+  return data.text.trim();
+}
+
+export function cleanSpeechText(text: string): string {
   return text
     .replace(/```[\s\S]*?```/g, " code block ")
     .replace(/`([^`]+)`/g, "$1")
@@ -52,113 +81,75 @@ export function cleanTextForSpeech(text: string): string {
     .trim();
 }
 
-export function pickPreferredVoice(
-  voices: SpeechSynthesisVoice[],
-  lang: string
-): SpeechSynthesisVoice | null {
-  if (!voices.length) return null;
-  const target = lang.toLowerCase();
-  const base = target.split("-")[0];
-
-  // Prefer an exact locale match (e.g. en-US) and favor natural/neural/Google voices
-  const exact = voices.filter((v) => v.lang.toLowerCase() === target);
-  if (exact.length > 0) {
-    return (
-      exact.find((v) => /natural|neural|google|microsoft.*aria|samantha/i.test(v.name)) ||
-      exact.find((v) => v.default) ||
-      exact[0]
-    );
-  }
-
-  const sameLang = voices.filter((v) => v.lang.toLowerCase().startsWith(`${base}-`) || v.lang.toLowerCase() === base);
-  if (sameLang.length > 0) {
-    return sameLang[0];
-  }
-
-  return null;
-}
+// Kept as an alias for the Twi service and existing consumers.
+export const cleanTextForSpeech = cleanSpeechText;
 
 export interface SpeakTextOptions {
   onEnd?: () => void;
   onError?: (error?: string) => void;
   rate?: number;
   pitch?: number;
+  signal?: AbortSignal;
 }
+
+let activePlayback: (() => void) | null = null;
 
 export function stopSpeaking(): void {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
+  activePlayback?.();
+  activePlayback = null;
 }
 
-// Text-to-speech using Web Speech API
-export function speakText(
+export async function speakText(
   text: string,
-  lang: "en-US" | "ak-GH" = "en-US",
+  lang: "en-GH" | "en-US" | "ak-GH" = "en-GH",
   options: SpeakTextOptions = {}
-): { cancel: () => void } {
-  const cleanText = cleanTextForSpeech(text);
-  if (!cleanText || typeof window === "undefined" || !("speechSynthesis" in window)) {
+): Promise<{ cancel: () => void }> {
+  activePlayback?.();
+  const cleanText = cleanSpeechText(text);
+  if (!cleanText) throw new Error("There is no text to read.");
+  if (cleanText.length > 5000) {
+    throw new Error("Choose a shorter passage to read (up to 5,000 characters).");
+  }
+  const language = lang === "ak-GH" ? "ak-GH" : "en-GH";
+  const response = await callVoice(
+    JSON.stringify({ text: cleanText, language }),
+    true,
+    options.signal
+  );
+  const blob = await response.blob();
+  if (!blob.size) throw new Error("Dipa returned no audio.");
+  if (options.signal?.aborted) throw new DOMException("Playback cancelled.", "AbortError");
+
+  const url = URL.createObjectURL(blob);
+  const audio = new Audio(url);
+  let cleanedUp = false;
+  const cleanup = () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    audio.pause();
+    URL.revokeObjectURL(url);
+    if (activePlayback === cancel) activePlayback = null;
+  };
+  const cancel = () => {
+    cleanup();
     options.onEnd?.();
-    return { cancel: () => {} };
-  }
-
-  const synth = window.speechSynthesis;
-  let cancelled = false;
-
-  const runSpeak = () => {
-    if (cancelled) return;
-
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = lang;
-    utterance.rate = options.rate ?? 1;
-    utterance.pitch = options.pitch ?? 1;
-
-    const voices = synth.getVoices();
-    const preferred = pickPreferredVoice(voices, lang);
-    if (preferred) {
-      utterance.voice = preferred;
-      utterance.lang = preferred.lang;
-    }
-
-    utterance.onend = () => {
-      if (!cancelled) options.onEnd?.();
-    };
-    utterance.onerror = (event) => {
-      if (!cancelled && event.error !== "canceled" && event.error !== "interrupted") {
-        options.onError?.(event.error);
-      }
-      if (!cancelled) options.onEnd?.();
-    };
-
-    synth.cancel();
-    synth.speak(utterance);
   };
-
-  // Chrome often returns an empty list on the first call until voiceschanged fires
-  if (synth.getVoices().length > 0) {
-    runSpeak();
-  } else {
-    const handleVoicesChanged = () => {
-      synth.removeEventListener?.("voiceschanged", handleVoicesChanged);
-      runSpeak();
-    };
-    synth.addEventListener?.("voiceschanged", handleVoicesChanged);
-    // Fallback in case the browser never fires voiceschanged
-    setTimeout(() => {
-      synth.removeEventListener?.("voiceschanged", handleVoicesChanged);
-      if (!cancelled && !synth.speaking && !synth.pending) {
-        runSpeak();
-      }
-    }, 250);
-  }
-
-  return {
-    cancel: () => {
-      cancelled = true;
-      synth.cancel();
-    },
+  audio.onended = () => {
+    cleanup();
+    options.onEnd?.();
   };
+  audio.onerror = () => {
+    cleanup();
+    options.onError?.("Unable to play Dipa voice audio.");
+  };
+  activePlayback = cancel;
+  try {
+    await audio.play();
+  } catch {
+    cleanup();
+    throw new Error("Audio is ready, but your browser blocked playback. Try again.");
+  }
+  return { cancel };
 }
 
 export function isSpeechRecognitionSupported(): boolean {
