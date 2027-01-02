@@ -6,7 +6,7 @@ import type { ChatMessage } from "@/services/aiService";
 interface ChatWindowProps {
   messages: ChatMessage[];
   isLoading: boolean;
-  ttsLang: "en-US" | "ak-GH";
+  ttsLang: "en-GH" | "ak-GH";
   userName?: string;
   onCapabilityClick?: (prompt: string) => void;
   onRetry?: (content: string) => void;
