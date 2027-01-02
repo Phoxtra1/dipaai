@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Volume2, Square, Loader2, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
-import { speakText } from "@/services/speechService";
+import { Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
+import { VoiceMenuButton } from "@/components/VoiceMenuButton";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
 import { toast } from "sonner";
@@ -167,15 +167,7 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
           )}
 
           {!isUser && message.content && (
-            <button
-              onClick={readAloud}
-              disabled={speechState === "loading"}
-              aria-label={speechState === "playing" ? "Stop reading" : "Read aloud"}
-              className="inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity"
-              title={speechState === "playing" ? "Stop reading" : "Read aloud"}
-            >
-              {speechState === "loading" ? <Loader2 className="w-3 h-3 animate-spin" /> : speechState === "playing" ? <Square className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
-            </button>
+            <VoiceMenuButton text={message.content} preferredLang={ttsLang} />
           )}
         </div>
       </div>

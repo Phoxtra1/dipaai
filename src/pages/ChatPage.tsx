@@ -17,6 +17,7 @@ import {
   setActiveSessionId,
   getSession,
 } from "@/services/chatSessionService";
+import { getPreferences, getSelectedModel } from "@/services/settingsService";
 import { fetchBootstrapConfig, APP_VERSION, type BootstrapConfig } from "@/services/bootstrapService";
 import { getCurrentUser } from "@/services/authFrontendService";
 import { toast } from "sonner";
@@ -65,8 +66,9 @@ export default function ChatPage() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [chatMode, setChatMode] = useState<"chat" | "code">("chat");
-  const [ttsLang] = useState<"en-GH" | "ak-GH">("en-GH");
+  const [ttsLang] = useState<"en-US" | "ak-GH">(() =>
+    getPreferences().language === "ak-GH" ? "ak-GH" : "en-US"
+  );
   const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
   const location = useLocation();

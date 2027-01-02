@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Check, Sparkles, Zap, Feather, Brain, Code, KeyRound,
   Sliders, Palette, Mic, Globe, Database, Bell, ShieldCheck, User, Info, Trash2,
+  Eye, EyeOff, Volume2, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import {
   AVAILABLE_MODELS, getSelectedModel, setSelectedModel, type DipaModel,
   getPreferences, updatePreferences, type Preferences,
 } from "@/services/settingsService";
+import { synthesizeTwiSpeech, TwiNotConfiguredError } from "@/services/twiService";
 import { toast } from "sonner";
 
 interface SettingsPageProps { onBack?: () => void }
@@ -41,8 +43,30 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
   const [cat, setCat] = useState<Category>("general");
   const [selected, setSelected] = useState(getSelectedModel);
   const [prefs, setPrefs] = useState<Preferences>(getPreferences);
+  const [showKhayaKey, setShowKhayaKey] = useState(false);
+  const [testingTwi, setTestingTwi] = useState(false);
 
   const patch = (p: Partial<Preferences>) => setPrefs(updatePreferences(p));
+
+  const handleTestTwiVoice = async () => {
+    setTestingTwi(true);
+    try {
+      await synthesizeTwiSpeech("Akwaaba! Me din ne Dipa.", {
+        onEnded: () => setTestingTwi(false),
+        onError: (err) => {
+          setTestingTwi(false);
+          toast.error(err.message);
+        },
+      });
+    } catch (err: any) {
+      setTestingTwi(false);
+      if (err instanceof TwiNotConfiguredError) {
+        toast.info(err.message);
+      } else {
+        toast.error(err?.message || "Failed to test Twi voice.");
+      }
+    }
+  };
 
   const handleSelectModel = (m: DipaModel) => {
     setSelected(m.id); setSelectedModel(m.id); toast.success(`Switched to ${m.label}`);
@@ -86,7 +110,7 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
                 options={[["comfortable","Comfortable"],["compact","Compact"]]}
                 onChange={(v) => patch({ density: v as any })} />
               <SelectRow label="Language" value={prefs.language}
-                options={[["en","English"],["ak-GH","Twi (Akan)"]]}
+                options={[["en","English"],["ak-GH","Twi"]]}
                 onChange={(v) => patch({ language: v as any })} />
               <ToggleRow label="Streaming responses" description="Stream tokens as the model generates."
                 checked={prefs.streaming} onChange={(v) => patch({ streaming: v })} />
@@ -159,10 +183,78 @@ export default function SettingsPage({ onBack }: SettingsPageProps) {
                 options={[["sage","Sage"],["alloy","Alloy"],["echo","Echo"],["onyx","Onyx"],["nova","Nova"]]}
                 onChange={(v) => patch({ voice: v as any })} />
               <SelectRow label="Speech language" value={prefs.language}
-                options={[["en","English"],["ak-GH","Twi (Akan)"]]}
+                options={[["en","English"],["ak-GH","Twi"]]}
                 onChange={(v) => patch({ language: v as any })} />
               <ToggleRow label="Auto-speak replies" description="Read Dipa's responses aloud automatically."
                 checked={prefs.autoSpeak} onChange={(v) => patch({ autoSpeak: v })} />
+              <div className="pt-4 space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold">Twi Voice Interpretation (Khaya AI)</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Keeps written responses in English while explaining and reading them aloud in Twi.
+                  </p>
+                </div>
+                <SelectRow label="Twi dialect" value={prefs.twiDialect}
+                  options={[["twi","Twi (General)"],["atw","Akuapem Twi"]]}
+                  onChange={(v) => patch({ twiDialect: v as any })} />
+                <SelectRow label="Twi voice" value={prefs.twiSpeaker}
+                  options={[["female","Female"],["male_low","Male (Warm)"],["male_high","Male (Bright)"]]}
+                  onChange={(v) => patch({ twiSpeaker: v as any })} />
+                <FieldRow
+                  label="Khaya AI API key (optional)"
+                  description="Stored locally on this device for direct Twi translation and speech. In production, set KHAYA_API_KEY on the twi-speech server function instead."
+                >
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type={showKhayaKey ? "text" : "password"}
+                      value={prefs.khayaApiKey}
+                      onChange={(e) => patch({ khayaApiKey: e.target.value })}
+                      placeholder="Paste your Khaya AI API key"
+                      className="bg-background font-mono text-xs"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="shrink-0 rounded-lg"
+                      onClick={() => setShowKhayaKey((s) => !s)}
+                      title={showKhayaKey ? "Hide API key" : "Show API key"}
+                    >
+                      {showKhayaKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </Button>
+                  </div>
+                </FieldRow>
+                <FieldRow
+                  label="Custom Twi proxy URL (advanced)"
+                  description="Leave blank to use the built-in Supabase twi-speech function or your local Khaya AI key."
+                >
+                  <Input
+                    value={prefs.twiApiUrl}
+                    onChange={(e) => patch({ twiApiUrl: e.target.value })}
+                    placeholder="https://your-server.example.com/twi-speech"
+                    className="bg-background text-xs"
+                  />
+                </FieldRow>
+                <Row
+                  label="Test Twi voice"
+                  description='Plays: "Akwaaba! Me din ne Dipa."'
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-lg"
+                    disabled={testingTwi}
+                    onClick={handleTestTwiVoice}
+                  >
+                    {testingTwi ? (
+                      <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Playing…</>
+                    ) : (
+                      <><Volume2 className="w-3.5 h-3.5 mr-1.5" /> Test Twi</>
+                    )}
+                  </Button>
+                </Row>
+              </div>
             </Section>
           )}
 
