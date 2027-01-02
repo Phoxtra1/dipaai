@@ -32,6 +32,7 @@ import {
   listScheduledTasks,
 } from "@/services/workspaceService";
 import { getCurrentUser } from "@/services/authFrontendService";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -110,6 +111,8 @@ const LOCAL_TOOL_HINTS = new Set([
   "powershell",
   "bash",
   "zsh",
+  "ubuntu",
+  "wsl",
 ]);
 
 const ROUTE_MAP: Record<string, string> = {
@@ -134,14 +137,14 @@ function makeLine(kind: TerminalLine["kind"], text: string): TerminalLine {
 function createTerminalSession(index: number): TerminalSession {
   return {
     id: crypto.randomUUID(),
-    name: `term-${index}`,
+    name: `amineva-${index}`,
     cwd: "~/workspace",
     history: [],
     lines: [
-      makeLine("accent", "Dipa Terminal · Right-Side Panel"),
+      makeLine("accent", "Amineva · Command terminal"),
       makeLine(
         "muted",
-        "Workspace shell active. Connect a local bridge (plug icon) for live git, gh, code & npm execution."
+        "Connect your local machine for real PowerShell, Bash, Ubuntu and Git commands. Disconnected mode only runs workspace shortcuts."
       ),
       makeLine("muted", "Type `help` or `bridge` to get started."),
     ],
@@ -175,6 +178,7 @@ export function DipaTerminalPanel({
       return "ws://127.0.0.1:7681";
     }
   });
+  const [shell, setShell] = useState("default");
   const [bridgeStatus, setBridgeStatus] = useState<BridgeStatus>("disconnected");
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -258,6 +262,7 @@ export function DipaTerminalPanel({
   };
 
   const addSession = () => {
+    if (wsRef.current) disconnectBridge();
     const next = createTerminalSession(sessions.length + 1);
     setSessions((prev) => [...prev, next]);
     setActiveId(next.id);
@@ -266,6 +271,7 @@ export function DipaTerminalPanel({
   };
 
   const closeSession = (id: string) => {
+    if (id === activeSession.id && wsRef.current) disconnectBridge();
     if (sessions.length === 1) {
       onClose();
       return;
@@ -288,11 +294,21 @@ export function DipaTerminalPanel({
   };
 
   const connectBridge = (targetUrl?: string) => {
-    const url = (targetUrl ?? bridgeUrl).trim();
+    let url = (targetUrl ?? bridgeUrl).trim();
     if (!url || !/^wss?:\/\//i.test(url)) {
       toast.error("Enter a valid ws:// or wss:// bridge URL");
       return;
     }
+
+    let target: URL;
+    try { target = new URL(url); } catch { toast.error("Enter a valid bridge URL."); return; }
+    if (!["127.0.0.1", "localhost", "[::1]"].includes(target.hostname)) {
+      toast.error("Amineva connects only to your local machine. Use a localhost bridge URL.");
+      return;
+    }
+    if (!target.searchParams.get("token")) { toast.error("Paste the private connection URL printed by the Amineva bridge."); return; }
+    target.searchParams.set("shell", shell);
+    url = target.toString();
 
     if (wsRef.current) {
       wsRef.current.close();
@@ -319,6 +335,7 @@ export function DipaTerminalPanel({
       wsRef.current = ws;
 
       ws.onopen = () => {
+        if (wsRef.current !== ws) return;
         setBridgeStatus("connected");
         setShowBridgePanel(false);
         appendLines(activeSession.id, [
@@ -329,6 +346,7 @@ export function DipaTerminalPanel({
       };
 
       ws.onmessage = (event) => {
+        if (wsRef.current !== ws) return;
         const text = typeof event.data === "string" ? event.data : "";
         if (!text) return;
         const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
@@ -343,6 +361,7 @@ export function DipaTerminalPanel({
       };
 
       ws.onerror = () => {
+        if (wsRef.current !== ws) return;
         setBridgeStatus("error");
         appendLines(activeSession.id, [
           makeLine(
@@ -354,6 +373,7 @@ export function DipaTerminalPanel({
       };
 
       ws.onclose = () => {
+        if (wsRef.current !== ws) return;
         wsRef.current = null;
         setBridgeStatus((cur) => (cur === "error" ? "error" : "disconnected"));
       };
@@ -390,9 +410,10 @@ export function DipaTerminalPanel({
       return;
     }
 
+    const safeCommand = trimmed.toLowerCase().startsWith("connect ") ? "connect [private connection]" : raw;
     const promptLine = makeLine(
       "input",
-      `${userLabel}@amineva:${activeSession.cwd}$ ${raw}`
+      `${userLabel}@amineva:${activeSession.cwd}$ ${safeCommand}`
     );
 
     if (!trimmed) {
@@ -434,7 +455,7 @@ export function DipaTerminalPanel({
           setShowBridgePanel(true);
           out.push(makeLine("muted", "Opened Bridge connection panel."));
         } else {
-          appendLines(activeSession.id, [promptLine], trimmed);
+          appendLines(activeSession.id, [promptLine], "connect");
           connectBridge(arg);
           return;
         }
@@ -491,7 +512,7 @@ export function DipaTerminalPanel({
         break;
 
       case "ver":
-        out.push(makeLine("output", "Dipa Terminal v2.0 · Right-Side Vertical Panel"));
+        out.push(makeLine("output", "Amineva · PowerShell / Bash / Ubuntu command shell"));
         break;
 
       case "echo":
@@ -762,7 +783,7 @@ export function DipaTerminalPanel({
         <div className="flex items-center gap-2 min-w-0">
           <TerminalIcon className="w-4 h-4 text-accent shrink-0" />
           <span className="text-[13px] font-semibold tracking-tight text-foreground truncate">
-            Terminal
+            Amineva
           </span>
           <span
             className={cn(
@@ -802,7 +823,7 @@ export function DipaTerminalPanel({
           <button
             type="button"
             onClick={() => setShowBridgePanel((v) => !v)}
-            title="Connect local machine bridge"
+            title="Connect local machine bridge" aria-label="Connect Amineva bridge"
             className={cn(
               "h-7 w-7 rounded-lg flex items-center justify-center transition-colors",
               showBridgePanel || bridgeStatus === "connected"
@@ -863,6 +884,7 @@ export function DipaTerminalPanel({
             <div
               key={s.id}
               onClick={() => {
+                if (s.id !== activeSession.id && wsRef.current) disconnectBridge();
                 setTab("terminal");
                 setActiveId(s.id);
               }}
@@ -908,10 +930,10 @@ export function DipaTerminalPanel({
       {showBridgePanel && (
         <div className="mx-2.5 mb-2 p-3 rounded-xl bg-card/80 shadow-sm space-y-2.5 text-xs shrink-0">
           <div className="font-semibold text-foreground">
-            Local Machine Bridge (VS Code / GitHub / Shell)
+            Connect Amineva to your machine
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Run this localhost bridge in your project folder to execute real{" "}
+            Run this private localhost bridge in your project folder to execute real{" "}
             <code className="font-mono text-foreground">git</code>,{" "}
             <code className="font-mono text-foreground">gh</code>,{" "}
             <code className="font-mono text-foreground">code</code>, and{" "}
@@ -931,8 +953,15 @@ export function DipaTerminalPanel({
               <Copy className="w-3.5 h-3.5" />
             </button>
           </div>
+          <p className="text-[11px] text-muted-foreground">PowerShell requires PowerShell installed; Ubuntu uses WSL on Windows. Interactive editors and password prompts need your system terminal.</p>
+          <Select value={shell} onValueChange={setShell} disabled={bridgeStatus === "connected" || bridgeStatus === "connecting"}>
+            <SelectTrigger aria-label="Amineva shell"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="default">System shell</SelectItem><SelectItem value="powershell">PowerShell</SelectItem><SelectItem value="bash">Bash</SelectItem><SelectItem value="ubuntu">Ubuntu / WSL</SelectItem></SelectContent>
+          </Select>
           <div className="flex items-center gap-1.5">
             <input
+              aria-label="Amineva bridge URL"
+              type="password"
               value={bridgeUrl}
               onChange={(e) => setBridgeUrl(e.target.value)}
               placeholder="ws://127.0.0.1:7681?token=..."
@@ -1000,6 +1029,7 @@ export function DipaTerminalPanel({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
+              aria-label="Amineva command"
               spellCheck={false}
               autoComplete="off"
               placeholder={

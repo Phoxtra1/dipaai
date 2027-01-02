@@ -14,9 +14,7 @@ import {
   Menu,
   X,
   Bot,
-  Columns3,
   Key,
-  BookMarked,
   Settings,
   NotebookPen,
   MessageSquare,
@@ -481,22 +479,6 @@ export function DipaAppShell({
                 }}
               />
               <MoreItem
-                icon={Columns3}
-                label="Compare Models"
-                onClick={() => {
-                  setMoreOpen(false);
-                  navigate("/compare");
-                }}
-              />
-              <MoreItem
-                icon={BookMarked}
-                label="Saved Runs"
-                onClick={() => {
-                  setMoreOpen(false);
-                  navigate("/saved-runs");
-                }}
-              />
-              <MoreItem
                 icon={Key}
                 label="Dipa AI API"
                 onClick={() => {
@@ -728,7 +710,7 @@ export function DipaAppShell({
                 variant={terminalOpen ? "secondary" : "ghost"}
                 size="icon"
                 onClick={() => setTerminalOpen((v) => !v)}
-                title="Toggle Terminal (Ctrl+`)"
+                title="Toggle Amineva (Ctrl+`)" aria-label="Toggle Amineva"
                 className="rounded-full h-9 w-9 text-muted-foreground hover:text-foreground"
               >
                 <Terminal className="w-4 h-4" />

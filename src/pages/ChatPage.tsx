@@ -253,7 +253,6 @@ export default function ChatPage() {
         disabled={isLoading}
         externalInput={prefillInput}
         onExternalInputConsumed={() => setPrefillInput("")}
-        showSuggestions={messages.length === 0}
         mode={chatMode}
         onModeChange={setChatMode}
       />

@@ -1,10 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, MicOff, Paperclip, ChevronLeft, ChevronRight, Code2, MessageSquare } from "lucide-react";
+import { Send, Mic, MicOff, Paperclip, Code2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  startSpeechRecognition,
-  isSpeechRecognitionSupported,
-} from "@/services/speechService";
+import { useDipaRecording } from "@/hooks/useDipaRecording";
 import { toast } from "sonner";
 
 interface ChatInputProps {
@@ -12,57 +9,18 @@ interface ChatInputProps {
   disabled?: boolean;
   externalInput?: string;
   onExternalInputConsumed?: () => void;
-  showSuggestions?: boolean;
   mode?: "chat" | "code";
   onModeChange?: (mode: "chat" | "code") => void;
 }
 
 const ACCEPTED_TYPES = "image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ts,.tsx,.js,.jsx,.py,";
 
-interface PromptItem {
-  label: string;
-  category: "business" | "tech" | "writing" | "planning" | "image";
-}
-
-const CATEGORY_STYLES: Record<string, { bg: string; text: string; border: string; dot: string }> = {
-  business: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
-  tech: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
-  writing: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
-  planning: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
-  image: { bg: "bg-background", text: "text-foreground", border: "border-border", dot: "bg-foreground" },
-};
-
-const SUGGESTED_PROMPTS: PromptItem[] = [
-  { label: "Draft a business plan outline", category: "business" },
-  { label: "Write an investor pitch summary", category: "business" },
-  { label: "Create a SWOT analysis template", category: "business" },
-  { label: "Help me write a grant proposal", category: "business" },
-  { label: "Explain microservices architecture", category: "tech" },
-  { label: "Help me debug my code", category: "tech" },
-  { label: "Compare React vs Vue for my project", category: "tech" },
-  { label: "Write a REST API design guide", category: "tech" },
-  { label: "Write a professional email", category: "writing" },
-  { label: "Draft a cover letter for a tech role", category: "writing" },
-  { label: "Create a blog post outline", category: "writing" },
-  { label: "Proofread and improve my essay", category: "writing" },
-  { label: "Create a weekly study plan", category: "planning" },
-  { label: "Build a product launch timeline", category: "planning" },
-  { label: "Organize a team meeting agenda", category: "planning" },
-  { label: "Plan a 30-day fitness routine", category: "planning" },
-  { label: "Generate an image of a tropical beach at sunset", category: "image" },
-  { label: "Generate an image of a futuristic city skyline", category: "image" },
-  { label: "Generate an image of a cozy mountain cabin in winter", category: "image" },
-  { label: "Generate an image of an enchanted forest with glowing fireflies", category: "image" },
-];
-
-export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, showSuggestions = false, mode = "chat", onModeChange }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, externalInput, onExternalInputConsumed, mode = "chat", onModeChange }: ChatInputProps) {
   const [input, setInput] = useState("");
-  const [isListening, setIsListening] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const recording = useDipaRecording((text) => setInput((prev) => prev ? `${prev} ${text}` : text));
 
   useEffect(() => {
     if (externalInput) {
@@ -99,26 +57,6 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
     }
   };
 
-  const toggleVoice = () => {
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-
-    const rec = startSpeechRecognition(
-      (text) => {
-        setInput((prev) => (prev ? prev + " " + text : text));
-      },
-      () => setIsListening(false)
-    );
-
-    if (rec) {
-      recognitionRef.current = rec;
-      setIsListening(true);
-    }
-  };
-
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
@@ -137,62 +75,9 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
     setAttachedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const scrollCarousel = (direction: "left" | "right") => {
-    if (!carouselRef.current) return;
-    const scrollAmount = 200;
-    carouselRef.current.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  };
-
   return (
     <div className="bg-background">
-      {/* Suggested prompts carousel */}
-      {showSuggestions && !input.trim() && (
-        <div className="relative px-2 pt-2 animate-fade-in">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => scrollCarousel("left")}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/90 backdrop-blur-sm shadow-sm"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </Button>
-          <div
-            ref={carouselRef}
-            className="flex gap-2 overflow-x-auto scrollbar-hide px-8 py-1"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {SUGGESTED_PROMPTS.map(({ label, category }) => {
-              const style = CATEGORY_STYLES[category];
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => {
-                    setInput(label);
-                    textareaRef.current?.focus();
-                  }}
-                  className={`shrink-0 px-3 py-1.5 rounded-full ${style.bg} text-xs ${style.text} hover:brightness-110 hover:shadow-sm transition-all duration-200 active:scale-95 flex items-center gap-1.5`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${style.dot} shrink-0`} />
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => scrollCarousel("right")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 h-7 w-7 rounded-full bg-card/90 backdrop-blur-sm shadow-sm"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Button>
-        </div>
-      )}
-
+      <p role="status" className="px-4 pt-1 text-xs text-muted-foreground">{recording.status}</p>
       {/* Attached files preview */}
       {attachedFiles.length > 0 && (
         <div className="flex gap-2 px-3 pt-2 flex-wrap">
@@ -246,22 +131,23 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
           style={{ fieldSizing: "content" } as any}
         />
 
-        {isSpeechRecognitionSupported() && (
-          <Button
-            size="icon"
-            variant={isListening ? "destructive" : "secondary"}
-            onClick={toggleVoice}
-            disabled={disabled}
-            className="rounded-xl shrink-0"
-            title={isListening ? "Stop listening" : "Voice input"}
-          >
-            {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-          </Button>
-        )}
+        <Button
+          size="icon"
+          variant={recording.isRecording ? "destructive" : "secondary"}
+          onClick={recording.toggle}
+          disabled={disabled || recording.isBusy}
+          className="rounded-xl shrink-0"
+          aria-label={recording.isRecording ? "Stop recording" : "Record a task"}
+          aria-pressed={recording.isRecording}
+          title={recording.isRecording ? "Stop recording" : "Record a task"}
+        >
+          {recording.isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+        </Button>
 
         <Button
           size="icon"
           onClick={handleSend}
+          aria-label="Send message"
           disabled={disabled || !input.trim()}
           className="rounded-xl shrink-0"
         >

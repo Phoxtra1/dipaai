@@ -34,10 +34,7 @@ import {
   createSession,
   setActiveSessionId,
 } from "@/services/chatSessionService";
-import {
-  startSpeechRecognition,
-  isSpeechRecognitionSupported,
-} from "@/services/speechService";
+import { useDipaRecording } from "@/hooks/useDipaRecording";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -84,11 +81,10 @@ export default function HomePage() {
   const [modelOpen, setModelOpen] = useState(false);
   const [attachOpen, setAttachOpen] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-  const [isListening, setIsListening] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const recording = useDipaRecording((text) => setPrompt((prev) => prev ? `${prev} ${text}` : text));
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -121,26 +117,6 @@ export default function HomePage() {
     setPrompt("");
     setAttachedFiles([]);
     navigate("/chat", { state: { initialPrompt: finalText } });
-  };
-
-  const toggleVoice = () => {
-    if (!isSpeechRecognitionSupported()) {
-      toast.info("Voice input is not supported in this browser.");
-      return;
-    }
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-    const rec = startSpeechRecognition(
-      (text) => setPrompt((prev) => (prev ? `${prev} ${text}` : text)),
-      () => setIsListening(false)
-    );
-    if (rec) {
-      recognitionRef.current = rec;
-      setIsListening(true);
-    }
   };
 
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -196,6 +172,7 @@ export default function HomePage() {
             </div>
           )}
 
+          <p role="status" className="mb-2 text-xs text-muted-foreground">{recording.status}</p>
           {/* Floating rounded prompt composer */}
           <form
             onSubmit={(e) => {
@@ -342,16 +319,19 @@ export default function HomePage() {
             {/* Mic button */}
             <button
               type="button"
-              onClick={toggleVoice}
-              title={isListening ? "Stop listening" : "Voice input"}
+              onClick={recording.toggle}
+              disabled={recording.isBusy}
+              aria-label={recording.isRecording ? "Stop recording" : "Record a task"}
+              aria-pressed={recording.isRecording}
+              title={recording.isRecording ? "Stop listening" : "Voice input"}
               className={cn(
                 "h-10 w-10 rounded-full flex items-center justify-center transition-colors shrink-0",
-                isListening
+                recording.isRecording
                   ? "bg-destructive/15 text-destructive"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
-              {isListening ? (
+              {recording.isRecording ? (
                 <MicOff className="w-4 h-4" />
               ) : (
                 <Mic className="w-4 h-4" />

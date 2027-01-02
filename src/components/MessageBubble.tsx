@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Volume2, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
+import { Volume2, Square, Loader2, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
 import { speakText } from "@/services/speechService";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
@@ -40,6 +41,15 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps) {
+  const [speechState, setSpeechState] = useState<"ready" | "loading" | "playing">("ready");
+  const playback = useRef<{ cancel: () => void } | null>(null);
+  useEffect(() => () => playback.current?.cancel(), []);
+  const readAloud = async () => {
+    if (speechState === "playing") { playback.current?.cancel(); setSpeechState("ready"); return; }
+    setSpeechState("loading");
+    try { playback.current = await speakText(message.content, ttsLang, () => setSpeechState("ready")); setSpeechState("playing"); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Dipa voice is unavailable."); setSpeechState("ready"); }
+  };
   const isUser = message.role === "user";
   const isBusinessDoc = detectBusinessDocMode(message);
   const isCoding = detectCodingMode(message);
@@ -158,11 +168,13 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
 
           {!isUser && message.content && (
             <button
-              onClick={() => speakText(message.content, ttsLang)}
+              onClick={readAloud}
+              disabled={speechState === "loading"}
+              aria-label={speechState === "playing" ? "Stop Dipa voice" : "Read aloud in Ghanaian voice"}
               className="inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity"
-              title={`Speak in ${ttsLang === "en-US" ? "English" : "Twi"}`}
+              title={speechState === "playing" ? "Stop Dipa voice" : "Read aloud · masculine Ghanaian voice"}
             >
-              <Volume2 className="w-3 h-3" />
+              {speechState === "loading" ? <Loader2 className="w-3 h-3 animate-spin" /> : speechState === "playing" ? <Square className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
             </button>
           )}
         </div>

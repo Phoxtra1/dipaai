@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatStatus, UIMessage } from "ai";
-import { ArrowUp, MessageSquare, RefreshCw, X } from "lucide-react";
+import { ArrowUp, Mic, MicOff, Volume2, MessageSquare, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
@@ -10,6 +10,8 @@ import { loadOperationalConversation, saveOperationalConversation, type Investig
 import { sendMessage } from "@/services/aiService";
 import { getSelectedModel } from "@/services/settingsService";
 import { isGatewayConfigured } from "@/services/gatewayClient";
+import { useDipaRecording } from "@/hooks/useDipaRecording";
+import { speakText } from "@/services/speechService";
 import dipaIcon from "@/assets/dipa-icon.png";
 
 const CACHE = "dipa_ot_conversation_drafts_v1";
@@ -26,6 +28,7 @@ export function DipaContextPanel({ workspace, investigation, blocked }: { worksp
   const [error, setError] = useState("");
   const [historyState, setHistoryState] = useState("Connecting history…");
   const [draft, setDraft] = useState("");
+  const recording = useDipaRecording((text) => setDraft((prev) => prev ? `${prev} ${text}` : text));
   const mounted = useRef(true);
   const sending = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -131,7 +134,7 @@ export function DipaContextPanel({ workspace, investigation, blocked }: { worksp
       <Conversation className="min-h-0">
         <ConversationContent className="gap-5 p-4">
           {!messages.length && <div className="py-4"><img src={dipaIcon} alt="" className="mb-4 size-10 object-contain" /><h3 className="text-sm font-semibold">What would you like to establish?</h3><p className="mt-2 text-xs leading-6 text-muted-foreground">{investigation ? "Ask about the evidence, contradictions or next checks in this investigation." : "Ask about an investigation, evidence gaps or what should be checked next."}</p></div>}
-          {messages.map((message) => <Message from={message.role} key={message.id} className="max-w-full"><MessageContent className={message.role === "user" ? "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground" : "w-full"}>{message.parts.map((part, index) => part.type === "text" ? <MessageResponse key={index} className="break-words text-[13px] leading-6" isAnimating={status === "streaming" && message.id === messages.at(-1)?.id}>{part.text}</MessageResponse> : null)}</MessageContent></Message>)}
+          {messages.map((message) => <Message from={message.role} key={message.id} className="max-w-full"><MessageContent className={message.role === "user" ? "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground" : "w-full"}>{message.parts.map((part, index) => part.type === "text" ? <MessageResponse key={index} className="break-words text-[13px] leading-6" isAnimating={status === "streaming" && message.id === messages.at(-1)?.id}>{part.text}</MessageResponse> : null)}</MessageContent>{message.role === "assistant" && status !== "streaming" && <Button variant="ghost" size="icon-sm" aria-label="Read Dipa insight aloud" onClick={() => { void speakText(textOf(message)).catch((error) => setError(error instanceof Error ? error.message : "Dipa voice is unavailable.")); }}><Volume2 className="size-3" /></Button>}</Message>)}
           {status === "submitted" && <Shimmer className="text-xs motion-reduce:animate-none">Reviewing the records…</Shimmer>}
         </ConversationContent>
         <ConversationScrollButton />
@@ -140,9 +143,10 @@ export function DipaContextPanel({ workspace, investigation, blocked }: { worksp
       <footer className="shrink-0 border-t border-border p-3">
         <PromptInput onSubmit={submit}>
           <PromptInputTextarea aria-label="Ask Dipa about the records" placeholder="Ask about the records…" value={draft} onChange={(event) => setDraft(event.target.value)} className="min-h-[72px] max-h-32 text-sm" />
-          <PromptInputFooter className="justify-end"><PromptInputSubmit status={status} disabled={sending.current || !draft.trim()} aria-label="Send to Dipa" className="size-8 shrink-0">{status === "ready" || status === "error" ? <ArrowUp className="size-4" /> : undefined}</PromptInputSubmit></PromptInputFooter>
+          <PromptInputFooter className="justify-between"><Button type="button" variant="ghost" size="icon-sm" disabled={recording.isBusy || sending.current} onClick={recording.toggle} aria-label={recording.isRecording ? "Stop recording" : "Record a task"} aria-pressed={recording.isRecording}>{recording.isRecording ? <MicOff className="size-4" /> : <Mic className="size-4" />}</Button><PromptInputSubmit status={status} disabled={sending.current || !draft.trim()} aria-label="Send to Dipa" className="size-8 shrink-0">{status === "ready" || status === "error" ? <ArrowUp className="size-4" /> : undefined}</PromptInputSubmit></PromptInputFooter>
         </PromptInput>
         <div className="mt-2 flex items-center justify-between gap-2"><span className="text-[10px] text-muted-foreground">{historyState}</span><Button variant="ghost" size="icon-sm" className="size-6 shrink-0" onClick={() => { void saveHistory(latest.current); }} aria-label="Retry saving Dipa history" title="Retry saving history"><RefreshCw className="size-3" /></Button></div>
+        <p role="status" className="mt-1 text-[10px] text-muted-foreground">{recording.status}</p>
         <p className="mt-1 text-[10px] text-muted-foreground">Advisory analysis, not a verified finding.</p>
       </footer>
     </div>}
