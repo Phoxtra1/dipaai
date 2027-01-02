@@ -36,7 +36,7 @@ function detectCodingMode(msg: ChatMessage): boolean {
 
 interface MessageBubbleProps {
   message: ChatMessage;
-  ttsLang: "en-US" | "ak-GH";
+  ttsLang: "en-GH" | "ak-GH";
   onRetry?: (content: string) => void;
 }
 
@@ -170,9 +170,9 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
             <button
               onClick={readAloud}
               disabled={speechState === "loading"}
-              aria-label={speechState === "playing" ? "Stop Dipa voice" : "Read aloud in Ghanaian voice"}
+              aria-label={speechState === "playing" ? "Stop reading" : "Read aloud"}
               className="inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity"
-              title={speechState === "playing" ? "Stop Dipa voice" : "Read aloud · masculine Ghanaian voice"}
+              title={speechState === "playing" ? "Stop reading" : "Read aloud"}
             >
               {speechState === "loading" ? <Loader2 className="w-3 h-3 animate-spin" /> : speechState === "playing" ? <Square className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
             </button>
