@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Square, Volume2, X, Check } from "lucide-react";
+import { Loader2, Square, Volume2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { speakText, stopSpeaking } from "@/services/speechService";
@@ -26,7 +26,6 @@ export function VoiceMenuButton({
   const [state, setState] = useState<PlaybackState>("idle");
   const [activeMode, setActiveMode] = useState<VoiceMode | null>(null);
   const [twiText, setTwiText] = useState<string | null>(null);
-  const [showTwiText, setShowTwiText] = useState(false);
 
   const speechRef = useRef<{ cancel: () => void } | null>(null);
   const twiRef = useRef<TwiPlaybackController | null>(null);
@@ -115,7 +114,6 @@ export function VoiceMenuButton({
         signal: abort.signal,
         onTranslated: (translated) => {
           setTwiText(translated);
-          setShowTwiText(true);
         },
         onEnded: () => {
           twiRef.current = null;
@@ -221,26 +219,7 @@ export function VoiceMenuButton({
         </button>
       )}
 
-      {twiText && showTwiText && (
-        <div className="w-full mt-2 rounded-xl bg-background/70 border border-border/70 px-3 py-2 text-xs leading-relaxed text-foreground">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
-              <Volume2 className="w-3 h-3" />
-              Twi Interpretation
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowTwiText(false)}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-              title="Hide Twi interpretation"
-              aria-label="Hide Twi interpretation"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </div>
-          <p className="text-xs text-foreground/90 whitespace-pre-wrap">{twiText}</p>
-        </div>
-      )}
+}
     </>
   );
 }
