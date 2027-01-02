@@ -82,22 +82,24 @@ export function getTwiConfig(): TwiConfig {
     };
   }
 
-  if (directKey) {
+  // Always prefer the Supabase Edge Function proxy over direct browser calls,
+  // because api.khaya.ai rejects browser CORS preflights with "Disallowed CORS origin".
+  if (supabaseUrl) {
     return {
-      mode: "direct",
-      proxyUrl: null,
-      apiKey: directKey,
+      mode: "proxy",
+      proxyUrl: `${supabaseUrl}/functions/v1/twi-speech`,
+      apiKey: null,
       supabaseAnonKey,
       dialect,
       speaker,
     };
   }
 
-  if (supabaseUrl) {
+  if (directKey) {
     return {
-      mode: "proxy",
-      proxyUrl: `${supabaseUrl}/functions/v1/twi-speech`,
-      apiKey: null,
+      mode: "direct",
+      proxyUrl: null,
+      apiKey: directKey,
       supabaseAnonKey,
       dialect,
       speaker,
@@ -169,6 +171,24 @@ async function readErrorMessage(resp: Response, fallback: string): Promise<strin
   return `${fallback} (${resp.status})`;
 }
 
+function formatFetchError(err: unknown, config: TwiConfig): Error {
+  if (err instanceof Error && err.name === "AbortError") {
+    return err;
+  }
+  const msg = err instanceof Error ? err.message : String(err);
+  if (msg.toLowerCase().includes("failed to fetch")) {
+    if (config.mode === "direct") {
+      return new Error(
+        "Khaya AI blocks direct browser requests (CORS). Clear the browser API key field and route Twi voice through the twi-speech Supabase Edge Function with KHAYA_API_KEY set as a server secret."
+      );
+    }
+    return new Error(
+      "Could not reach the twi-speech server function. Confirm it is deployed on Supabase / Lovable Cloud and KHAYA_API_KEY is set in Edge Function secrets."
+    );
+  }
+  return err instanceof Error ? err : new Error(msg);
+}
+
 /**
  * Translates English text to Twi via Khaya AI (either through server proxy or direct BYOK key).
  */
@@ -186,32 +206,37 @@ export async function translateEnglishToTwi(
     throw new Error("There is no spoken text to interpret in Twi.");
   }
 
-  const resp =
-    config.mode === "proxy" && config.proxyUrl
-      ? await fetch(config.proxyUrl, {
-          method: "POST",
-          headers: await proxyHeaders(config),
-          signal: options?.signal,
-          body: JSON.stringify({
-            action: "translate",
-            text: originalText,
-            source_language: "eng",
-            target_language: "twi",
-          }),
-        })
-      : await fetch(KHAYA_TRANSLATE_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${config.apiKey}`,
-          },
-          signal: options?.signal,
-          body: JSON.stringify({
-            text: originalText,
-            source_language: "eng",
-            target_language: "twi",
-          }),
-        });
+  let resp: Response;
+  try {
+    resp =
+      config.mode === "proxy" && config.proxyUrl
+        ? await fetch(config.proxyUrl, {
+            method: "POST",
+            headers: await proxyHeaders(config),
+            signal: options?.signal,
+            body: JSON.stringify({
+              action: "translate",
+              text: originalText,
+              source_language: "eng",
+              target_language: "twi",
+            }),
+          })
+        : await fetch(KHAYA_TRANSLATE_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${config.apiKey}`,
+            },
+            signal: options?.signal,
+            body: JSON.stringify({
+              text: originalText,
+              source_language: "eng",
+              target_language: "twi",
+            }),
+          });
+  } catch (err) {
+    throw formatFetchError(err, config);
+  }
 
   if (!resp.ok) {
     throw new Error(await readErrorMessage(resp, "Twi translation failed"));
@@ -273,36 +298,41 @@ export async function synthesizeTwiSpeech(
   const language = options?.dialect ?? config.dialect;
   const speaker_id = options?.speaker ?? config.speaker;
 
-  const resp =
-    config.mode === "proxy" && config.proxyUrl
-      ? await fetch(config.proxyUrl, {
-          method: "POST",
-          headers: await proxyHeaders(config),
-          signal: options?.signal,
-          body: JSON.stringify({
-            action: "synthesize",
-            text: cleanTwi,
-            language,
-            speaker_id,
-            format: "mp3",
-            stream: false,
-          }),
-        })
-      : await fetch(KHAYA_TTS_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${config.apiKey}`,
-          },
-          signal: options?.signal,
-          body: JSON.stringify({
-            text: cleanTwi,
-            language,
-            speaker_id,
-            format: "mp3",
-            stream: false,
-          }),
-        });
+  let resp: Response;
+  try {
+    resp =
+      config.mode === "proxy" && config.proxyUrl
+        ? await fetch(config.proxyUrl, {
+            method: "POST",
+            headers: await proxyHeaders(config),
+            signal: options?.signal,
+            body: JSON.stringify({
+              action: "synthesize",
+              text: cleanTwi,
+              language,
+              speaker_id,
+              format: "mp3",
+              stream: false,
+            }),
+          })
+        : await fetch(KHAYA_TTS_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${config.apiKey}`,
+            },
+            signal: options?.signal,
+            body: JSON.stringify({
+              text: cleanTwi,
+              language,
+              speaker_id,
+              format: "mp3",
+              stream: false,
+            }),
+          });
+  } catch (err) {
+    throw formatFetchError(err, config);
+  }
 
   if (!resp.ok) {
     throw new Error(await readErrorMessage(resp, "Twi speech synthesis failed"));
