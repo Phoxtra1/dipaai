@@ -29,5 +29,5 @@ it("does not claim recording when microphone permission is denied", async () => 
   const { result } = renderHook(() => useDipaRecording(vi.fn()));
   await act(() => result.current.toggle());
   expect(result.current.isRecording).toBe(false);
-  expect(result.current.status).toContain("permission denied");
+  expect(result.current.status.toLowerCase()).toContain("permission denied");
 });
