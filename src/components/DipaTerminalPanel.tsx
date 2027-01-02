@@ -764,7 +764,7 @@ export function DipaTerminalPanel({
   return (
     <aside
       className="relative shrink-0 h-full bg-sidebar-background text-sidebar-foreground flex flex-col shadow-[-10px_0_28px_-14px_rgba(0,0,0,0.35)] z-30 max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:!w-[92vw]"
-      style={{ width: maximized ? "68vw" : `${width}px` }}
+      style={{ width: maximized ? "68vw" : `${width}px`, fontFamily: "Calibri, Arial, sans-serif" }}
     >
       {/* Left-edge vertical drag resize handle */}
       <div
@@ -889,7 +889,7 @@ export function DipaTerminalPanel({
                 setActiveId(s.id);
               }}
               className={cn(
-                "group flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono cursor-pointer transition-colors shrink-0",
+                "group flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-[Calibri] cursor-pointer transition-colors shrink-0",
                 active
                   ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -916,7 +916,7 @@ export function DipaTerminalPanel({
           type="button"
           onClick={() => setTab("output")}
           className={cn(
-            "px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors shrink-0",
+            "px-2.5 py-1 rounded-lg text-[11px] font-[Calibri] transition-colors shrink-0",
             tab === "output"
               ? "bg-muted text-foreground"
               : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -934,12 +934,12 @@ export function DipaTerminalPanel({
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             Run this private localhost bridge in your project folder to execute real{" "}
-            <code className="font-mono text-foreground">git</code>,{" "}
-            <code className="font-mono text-foreground">gh</code>,{" "}
-            <code className="font-mono text-foreground">code</code>, and{" "}
-            <code className="font-mono text-foreground">npm</code> commands here:
+            <code className="font-[Calibri] text-foreground">git</code>,{" "}
+            <code className="font-[Calibri] text-foreground">gh</code>,{" "}
+            <code className="font-[Calibri] text-foreground">code</code>, and{" "}
+            <code className="font-[Calibri] text-foreground">npm</code> commands here:
           </p>
-          <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/70 px-2.5 py-1.5 font-mono text-[11px]">
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/70 px-2.5 py-1.5 font-[Calibri] text-[11px]">
             <span className="truncate">node scripts/dipa-terminal-bridge.mjs</span>
             <button
               type="button"
@@ -965,7 +965,7 @@ export function DipaTerminalPanel({
               value={bridgeUrl}
               onChange={(e) => setBridgeUrl(e.target.value)}
               placeholder="ws://127.0.0.1:7681?token=..."
-              className="flex-1 min-w-0 rounded-lg bg-muted/70 px-2.5 py-1.5 text-[11px] font-mono outline-none text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-accent"
+              className="flex-1 min-w-0 rounded-lg bg-muted/70 px-2.5 py-1.5 text-[11px] font-[Calibri] outline-none text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-accent"
             />
             {bridgeStatus === "connected" ? (
               <button
@@ -993,7 +993,7 @@ export function DipaTerminalPanel({
         <div
           ref={scrollRef}
           onClick={() => inputRef.current?.focus()}
-          className="flex-1 overflow-y-auto chat-scroll px-3.5 py-2 font-mono text-[12.5px] leading-[1.6] cursor-text"
+          className="flex-1 overflow-y-auto chat-scroll px-3.5 py-2 font-[Calibri] text-[12.5px] leading-[1.6] cursor-text"
         >
           {activeSession.lines.map((line) => (
             <div
@@ -1037,12 +1037,12 @@ export function DipaTerminalPanel({
                   ? "Type a local shell command…"
                   : "Type a command (`help`)"
               }
-              className="flex-1 min-w-0 bg-transparent outline-none text-foreground font-mono text-[12.5px] placeholder:text-muted-foreground/60 caret-accent"
+              className="flex-1 min-w-0 bg-transparent outline-none text-foreground font-[Calibri] text-[12.5px] placeholder:text-muted-foreground/60 caret-accent"
             />
           </div>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto chat-scroll px-3.5 py-2 font-mono text-[11.5px] leading-relaxed space-y-1">
+        <div className="flex-1 overflow-y-auto chat-scroll px-3.5 py-2 font-[Calibri] text-[11.5px] leading-relaxed space-y-1">
           {activityLogs.length === 0 ? (
             <div className="text-muted-foreground">No workspace output yet.</div>
           ) : (
@@ -1056,7 +1056,7 @@ export function DipaTerminalPanel({
       )}
 
       {/* Subtle bottom status bar */}
-      <div className="h-7 shrink-0 px-3 flex items-center justify-between text-[10.5px] font-mono text-muted-foreground select-none bg-background/40">
+      <div className="h-7 shrink-0 px-3 flex items-center justify-between text-[10.5px] font-[Calibri] text-muted-foreground select-none bg-background/40">
         <span className="truncate">
           {bridgeStatus === "connected" ? "shell: local bridge" : `model: ${getSelectedModel()}`}
         </span>
