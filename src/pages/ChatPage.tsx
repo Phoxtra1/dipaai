@@ -66,8 +66,9 @@ export default function ChatPage() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [ttsLang] = useState<"en-US" | "ak-GH">(() =>
-    getPreferences().language === "ak-GH" ? "ak-GH" : "en-US"
+  const [chatMode, setChatMode] = useState<"chat" | "code">("chat");
+  const [ttsLang] = useState<"en-GH" | "ak-GH">(() =>
+    getPreferences().language === "ak-GH" ? "ak-GH" : "en-GH"
   );
   const [prefillInput, setPrefillInput] = useState("");
   const [bootstrapConfig, setBootstrapConfig] = useState<BootstrapConfig | null>(null);
