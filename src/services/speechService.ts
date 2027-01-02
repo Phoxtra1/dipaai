@@ -84,6 +84,28 @@ export function cleanSpeechText(text: string): string {
 // Kept as an alias for the Twi service and existing consumers.
 export const cleanTextForSpeech = cleanSpeechText;
 
+export function pickPreferredVoice(
+  voices: SpeechSynthesisVoice[],
+  lang: string
+): SpeechSynthesisVoice | null {
+  if (!voices.length) return null;
+  const target = lang.toLowerCase();
+  const base = target.split("-")[0];
+  const exact = voices.filter((voice) => voice.lang.toLowerCase() === target);
+  if (exact.length) {
+    return (
+      exact.find((voice) => /natural|neural|google|microsoft.*aria|samantha/i.test(voice.name)) ||
+      exact.find((voice) => voice.default) ||
+      exact[0]
+    );
+  }
+  return voices.find((voice) => {
+    const locale = voice.lang.toLowerCase();
+    return locale === base || locale.startsWith(`${base}-`);
+  }) ?? null;
+}
+
+
 export interface SpeakTextOptions {
   onEnd?: () => void;
   onError?: (error?: string) => void;
