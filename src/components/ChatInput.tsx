@@ -78,7 +78,7 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
 
   return (
     <div className="bg-background">
-      <p role="status" className="px-4 pt-1 text-xs text-muted-foreground">{recording.status}</p>
+      {recording.status && <p role="status" className="px-4 pt-1 text-xs text-muted-foreground">{recording.status}</p>}
       {/* Attached files preview */}
       {attachedFiles.length > 0 && (
         <div className="flex gap-2 px-3 pt-2 flex-wrap">
