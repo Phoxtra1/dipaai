@@ -21,7 +21,7 @@ describe("Dipa task dictation", () => {
     const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("audio"));
     vi.stubGlobal("Audio", class { play = vi.fn().mockResolvedValue(undefined); pause = vi.fn(); });
     URL.createObjectURL = vi.fn(() => "blob:test"); URL.revokeObjectURL = vi.fn();
-    const playback = await speakText("Welcome to Dipa", "en-US");
+    const playback = await speakText("Welcome to Dipa", "en-GH");
     expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual({ text: "Welcome to Dipa", language: "en-GH" });
     playback.cancel();
   });
