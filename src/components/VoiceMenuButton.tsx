@@ -20,7 +20,7 @@ type PlaybackState = "idle" | "loading" | "playing";
 
 export function VoiceMenuButton({
   text,
-  preferredLang = "en-US",
+  preferredLang = "en-GH",
 }: VoiceMenuButtonProps) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<PlaybackState>("idle");
@@ -62,7 +62,7 @@ export function VoiceMenuButton({
     };
   }, []);
 
-  const handleSelectEnglish = () => {
+  const handleSelectEnglish = async () => {
     setOpen(false);
     stopAll();
     setActiveMode("en");
