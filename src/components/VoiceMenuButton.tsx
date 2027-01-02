@@ -12,7 +12,7 @@ import {
 
 interface VoiceMenuButtonProps {
   text: string;
-  preferredLang?: "en-US" | "ak-GH";
+  preferredLang?: "en-GH" | "ak-GH";
 }
 
 type VoiceMode = "en" | "twi";
@@ -66,20 +66,38 @@ export function VoiceMenuButton({
     setOpen(false);
     stopAll();
     setActiveMode("en");
-    setState("playing");
-
-    speechRef.current = speakText(text, "en-US", {
-      onEnd: () => {
-        speechRef.current = null;
-        setState("idle");
-        setActiveMode(null);
-      },
-      onError: () => {
-        speechRef.current = null;
-        setState("idle");
-        setActiveMode(null);
-      },
-    });
+    const abort = new AbortController();
+    abortRef.current = abort;
+    setState("loading");
+    try {
+      const controller = await speakText(text, "en-GH", {
+        signal: abort.signal,
+        onEnd: () => {
+          speechRef.current = null;
+          setState("idle");
+          setActiveMode(null);
+        },
+        onError: (message) => {
+          speechRef.current = null;
+          setState("idle");
+          setActiveMode(null);
+          if (message) toast.error(message);
+        },
+      });
+      if (abort.signal.aborted) {
+        controller.cancel();
+        return;
+      }
+      speechRef.current = controller;
+      setState("playing");
+    } catch (error) {
+      if (abort.signal.aborted) return;
+      setState("idle");
+      setActiveMode(null);
+      toast.error(error instanceof Error ? error.message : "Dipa voice is unavailable.");
+    } finally {
+      if (abortRef.current === abort) abortRef.current = null;
+    }
   };
 
   const handleSelectTwi = async () => {
