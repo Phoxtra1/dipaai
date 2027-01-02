@@ -734,7 +734,7 @@ export function DipaAppShell({
                 </PopoverContent>
               </Popover>
             </div>
-          )}}
+          )}
         </header>
 
         {/* Active page content */}
