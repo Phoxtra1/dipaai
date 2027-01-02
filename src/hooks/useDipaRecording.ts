@@ -69,6 +69,6 @@ export function useDipaRecording(onText: (text: string) => void) {
     toggle,
     isRecording: state === "recording",
     isBusy: state === "starting" || state === "transcribing",
-    status: state === "error" ? error : state === "recording" ? "Recording… Stop when you finish; review the text before sending." : state === "starting" ? "Waiting for microphone permission…" : state === "transcribing" ? "Transcribing your task…" : "Microphone ready · record a task, then review and send.",
+    status: state === "error" ? error : state === "recording" ? "Recording… Stop when you finish; review the text before sending." : state === "starting" ? "Waiting for microphone permission…" : state === "transcribing" ? "Transcribing your task…" : "",
   };
 }
