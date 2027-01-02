@@ -1,5 +1,7 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";\nconst getSession = vi.hoisted(() => vi.fn());\nvi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession } } }));
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+const getSession = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession } } }));
 import { cleanTextForSpeech, pickPreferredVoice } from "@/services/speechService";
 import {
   prepareTextForTwi,
@@ -57,6 +59,7 @@ describe("speechService helpers", () => {
 describe("twiService helpers", () => {
   beforeEach(() => {
     localStorage.clear();
+    getSession.mockResolvedValue({ data: { session: { access_token: "test-user-token" } }, error: null });
   });
 
   afterEach(() => {
@@ -143,6 +146,7 @@ describe("twiService helpers", () => {
       "https://example.supabase.co/functions/v1/twi-speech",
       expect.objectContaining({
         method: "POST",
+        headers: expect.objectContaining({ Authorization: "Bearer test-user-token", apikey: "anon-key" }),
         body: JSON.stringify({
           action: "translate",
           text: "Welcome",
