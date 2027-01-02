@@ -1,6 +1,6 @@
 import ReactMarkdown from "react-markdown";
-import { Volume2, Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
-import { speakText } from "@/services/speechService";
+import { Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
+import { VoiceMenuButton } from "@/components/VoiceMenuButton";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
 import { toast } from "sonner";
@@ -157,13 +157,7 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
           )}
 
           {!isUser && message.content && (
-            <button
-              onClick={() => speakText(message.content, ttsLang)}
-              className="inline-flex items-center gap-1 text-xs opacity-50 hover:opacity-100 transition-opacity"
-              title={`Speak in ${ttsLang === "en-US" ? "English" : "Twi"}`}
-            >
-              <Volume2 className="w-3 h-3" />
-            </button>
+            <VoiceMenuButton text={message.content} preferredLang={ttsLang} />
           )}
 
 

@@ -48,6 +48,8 @@ export type Theme = "system" | "light" | "dark";
 export type Density = "comfortable" | "compact";
 export type Language = "en" | "ak-GH";
 export type Voice = "alloy" | "echo" | "onyx" | "sage" | "nova";
+export type TwiDialect = "twi" | "atw";
+export type TwiSpeaker = "female" | "male_low" | "male_high";
 export type MediaWatermark = "visible" | "subtle" | "off";
 
 export interface Preferences {
@@ -55,6 +57,10 @@ export interface Preferences {
   density: Density;
   language: Language;
   voice: Voice;
+  twiDialect: TwiDialect;
+  twiSpeaker: TwiSpeaker;
+  khayaApiKey: string;
+  twiApiUrl: string;
   autoSpeak: boolean;
   memoryEnabled: boolean;
   streaming: boolean;
@@ -80,6 +86,10 @@ const DEFAULTS: Preferences = {
   density: "comfortable",
   language: "en",
   voice: "sage",
+  twiDialect: "twi",
+  twiSpeaker: "female",
+  khayaApiKey: "",
+  twiApiUrl: "",
   autoSpeak: false,
   memoryEnabled: true,
   streaming: true,

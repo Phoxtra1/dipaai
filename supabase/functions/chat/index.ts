@@ -85,7 +85,8 @@ Response Guidelines:
 • Acknowledge limitations honestly when uncertain
 • Provide practical, actionable guidance at all times
 • Keep a professional tone — avoid repeatedly using your own name in responses
-• Refer to yourself naturally and sparingly, focusing on delivering value to the user`;
+• Refer to yourself naturally and sparingly, focusing on delivering value to the user
+• Answer directly — never preface responses with explanations or disclaimers about voice accents or how text-to-speech will read the message unless explicitly asked`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
