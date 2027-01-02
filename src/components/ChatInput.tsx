@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, MicOff, Paperclip, Code2, MessageSquare } from "lucide-react";
+import { Send, Mic, MicOff, Paperclip, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDipaRecording } from "@/hooks/useDipaRecording";
 import { toast } from "sonner";
 
@@ -108,16 +109,30 @@ export function ChatInput({ onSend, disabled, externalInput, onExternalInputCons
           onChange={handleFileSelect}
           className="hidden"
         />
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={disabled}
-          title="Attach file"
-          className="rounded-xl shrink-0 text-muted-foreground hover:text-foreground"
-        >
-          <Paperclip className="w-4 h-4" />
-        </Button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+              disabled={disabled}
+              title="Add to message"
+              aria-label="Add to message"
+              className="rounded-xl shrink-0 text-muted-foreground hover:text-foreground"
+            >
+              <Plus className="w-5 h-5" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="top" align="start" className="w-48 p-1.5 rounded-xl">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-muted transition-colors text-left"
+            >
+              <Paperclip className="w-4 h-4 text-muted-foreground" />
+              Upload file
+            </button>
+          </PopoverContent>
+        </Popover>
 
         <textarea
           ref={textareaRef}
