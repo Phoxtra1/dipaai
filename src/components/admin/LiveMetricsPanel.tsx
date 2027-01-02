@@ -5,7 +5,7 @@ import { Wifi, WifiOff } from "lucide-react";
 /**
  * Live metrics panel.
  *
- * Connects to the Dipa AI Gateway metrics WebSocket when
+ * Connects to the Dipa SI Gateway metrics WebSocket when
  * `VITE_DIPA_METRICS_WS` is set (e.g. wss://gateway.amineva.com/admin/metrics).
  * Falls back to a client-side simulator so the UI stays live during preview.
  *
@@ -23,19 +23,27 @@ type Tick = {
   rps: number;
 };
 
-const WS_URL = (import.meta as any).env?.VITE_DIPA_METRICS_WS as string | undefined;
+import { openMetricsSocket } from "@/services/gatewayClient";
+
 const MAX_POINTS = 40;
 
-export function LiveMetricsPanel() {
+export function LiveMetricsPanel({ onSample }: { onSample?: (t: Tick) => void } = {}) {
   const [connected, setConnected] = useState(false);
   const [source, setSource] = useState<"websocket" | "simulated">("simulated");
   const [ticks, setTicks] = useState<Tick[]>([]);
-  const wsRef = useRef<WebSocket | null>(null);
+  const onSampleRef = useRef(onSample);
+  onSampleRef.current = onSample;
 
   useEffect(() => {
     let sim: number | undefined;
 
-    const push = (t: Tick) => setTicks((prev) => [...prev.slice(-(MAX_POINTS - 1)), t]);
+    const push = (t: Tick) => {
+      setTicks((prev) => [...prev.slice(-(MAX_POINTS - 1)), t]);
+      onSampleRef.current?.({
+        ...t,
+        gatewayStatus: t.gatewayHealth === "critical" ? "down" : t.gatewayHealth,
+      } as Tick);
+    };
 
     const startSimulator = () => {
       setSource("simulated");
@@ -52,26 +60,22 @@ export function LiveMetricsPanel() {
       }, 1500);
     };
 
-    if (WS_URL) {
-      try {
-        const ws = new WebSocket(WS_URL);
-        wsRef.current = ws;
-        ws.onopen = () => { setSource("websocket"); setConnected(true); };
-        ws.onmessage = (ev) => {
-          try { push(JSON.parse(ev.data) as Tick); } catch { /* ignore */ }
-        };
-        ws.onerror = () => { setConnected(false); startSimulator(); };
-        ws.onclose = () => { setConnected(false); if (!sim) startSimulator(); };
-      } catch {
-        startSimulator();
-      }
-    } else {
-      startSimulator();
-    }
+    const close = openMetricsSocket(
+      (tick) => push(tick as Tick),
+      (status) => {
+        if (status === "open") { setSource("websocket"); setConnected(true); }
+        if (status === "closed" || status === "error") {
+          setConnected(false);
+          if (!sim) startSimulator();
+        }
+      },
+    );
+
+    if (!close) startSimulator();
 
     return () => {
       if (sim) clearInterval(sim);
-      wsRef.current?.close();
+      close?.();
     };
   }, []);
 
@@ -80,7 +84,7 @@ export function LiveMetricsPanel() {
 
   return (
     <Section
-      title="Live Metrics (WebSocket)"
+      title="Gateway Metrics Preview"
       right={
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
           {connected ? <Wifi className="w-3.5 h-3.5 text-emerald-500" /> : <WifiOff className="w-3.5 h-3.5 text-red-500" />}
@@ -117,7 +121,7 @@ export function LiveMetricsPanel() {
         ))}
       </div>
       <div className="text-[10px] text-muted-foreground mt-2">
-        Streaming live · updates every ~1.5s · set <code>VITE_DIPA_METRICS_WS</code> to point at the Python gateway.
+        Preview telemetry is simulated until the administrator enables the secure metrics feed.
       </div>
     </Section>
   );

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as ImageIcon } from "lucide-react";
 import { VoiceMenuButton } from "@/components/VoiceMenuButton";
@@ -14,7 +15,7 @@ const BUSINESS_DOC_KEYWORDS = [
   "business overview", "funding requirements", "financial projections",
 ];
 
-const CODE_KEYWORDS = [
+const CDI_KEYWORDS = [
   "```", "function ", "const ", "import ", "export ", "class ",
   "def ", "return ", "console.log", "print(", "async ", "await ",
   "<div", "</div>", "interface ", "type ",
@@ -29,17 +30,26 @@ function detectBusinessDocMode(msg: ChatMessage): boolean {
 function detectCodingMode(msg: ChatMessage): boolean {
   if (msg.role !== "assistant") return false;
   const content = msg.content;
-  const matchCount = CODE_KEYWORDS.filter((kw) => content.includes(kw)).length;
+  const matchCount = CDI_KEYWORDS.filter((kw) => content.includes(kw)).length;
   return matchCount >= 2;
 }
 
 interface MessageBubbleProps {
   message: ChatMessage;
-  ttsLang: "en-US" | "ak-GH";
+  ttsLang: "en-GH" | "ak-GH";
   onRetry?: (content: string) => void;
 }
 
 export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps) {
+  const [speechState, setSpeechState] = useState<"ready" | "loading" | "playing">("ready");
+  const playback = useRef<{ cancel: () => void } | null>(null);
+  useEffect(() => () => playback.current?.cancel(), []);
+  const readAloud = async () => {
+    if (speechState === "playing") { playback.current?.cancel(); setSpeechState("ready"); return; }
+    setSpeechState("loading");
+    try { playback.current = await speakText(message.content, ttsLang, () => setSpeechState("ready")); setSpeechState("playing"); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Dipa voice is unavailable."); setSpeechState("ready"); }
+  };
   const isUser = message.role === "user";
   const isBusinessDoc = detectBusinessDocMode(message);
   const isCoding = detectCodingMode(message);
@@ -78,9 +88,9 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
               </div>
             )}
             {isCoding && (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-accent border border-border w-fit">
-                <Code2 className="w-3.5 h-3.5 text-accent-foreground" />
-                <span className="text-[10px] font-semibold text-accent-foreground tracking-wide uppercase">Coding Mode</span>
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-background border border-border w-fit">
+                <Code2 className="w-3.5 h-3.5 text-foreground" />
+                <span className="text-[10px] font-semibold text-foreground tracking-wide uppercase">Coding Mode</span>
               </div>
             )}
           </div>
@@ -158,18 +168,6 @@ export function MessageBubble({ message, ttsLang, onRetry }: MessageBubbleProps)
 
           {!isUser && message.content && (
             <VoiceMenuButton text={message.content} preferredLang={ttsLang} />
-          )}
-
-
-
-          {!isUser && message.provider && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] opacity-40 select-none" title={message.provider === "pro" ? "OpenAI Pro" : "Fallback model"}>
-              {message.provider === "pro" ? (
-                <><Zap className="w-2.5 h-2.5" /> Pro</>
-              ) : (
-                <><Sparkles className="w-2.5 h-2.5" /> Lite</>
-              )}
-            </span>
           )}
         </div>
       </div>

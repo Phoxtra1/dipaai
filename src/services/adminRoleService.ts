@@ -1,6 +1,10 @@
-// Frontend-only RBAC scaffold. When real Supabase auth is wired,
-// swap `getCurrentAdminRole` to read from `public.user_roles` via has_role().
-// The `admin` value already exists in the `app_role` enum in the database.
+/**
+ * Admin role resolution.
+ *
+ * Administrative access is derived from the signed-in Supabase account's
+ * persisted user_roles rows. It is never granted by localStorage, query
+ * parameters, UI role selectors or client-side defaults.
+ */
 
 export type AdminRole =
   | "super_admin"
@@ -10,43 +14,15 @@ export type AdminRole =
   | "security_auditor"
   | "readonly_auditor";
 
-export const ADMIN_ROLES: { id: AdminRole; label: string; description: string }[] = [
-  { id: "super_admin", label: "Super Admin", description: "Full unrestricted control across every module." },
-  { id: "administrator", label: "Administrator", description: "Manage providers, models, prompts, tools, components." },
-  { id: "ai_engineer", label: "AI Engineer", description: "Model orchestration, prompts, tools, playground." },
-  { id: "operations", label: "Operations", description: "Monitoring, gateway ops, feature flags." },
-  { id: "security_auditor", label: "Security Auditor", description: "Security center, audit logs, RBAC review." },
-  { id: "readonly_auditor", label: "Read-only Auditor", description: "View-only access to every module." },
-];
+export const ADMIN_ROLE_LABELS: Record<AdminRole, string> = {
+  super_admin: "Super Admin",
+  administrator: "Administrator",
+  ai_engineer: "AI Engineer",
+  operations: "Operations",
+  security_auditor: "Security Auditor",
+  readonly_auditor: "Read-only Auditor",
+};
 
-const ROLE_KEY = "dipa_admin_role";
-const ENABLED_KEY = "dipa_admin_enabled";
-
-export function getCurrentAdminRole(): AdminRole | null {
-  if (localStorage.getItem(ENABLED_KEY) !== "1") return null;
-  const stored = localStorage.getItem(ROLE_KEY) as AdminRole | null;
-  return stored ?? "super_admin";
-}
-
-export function setCurrentAdminRole(role: AdminRole) {
-  localStorage.setItem(ENABLED_KEY, "1");
-  localStorage.setItem(ROLE_KEY, role);
-}
-
-export function grantAdminAccess() {
-  localStorage.setItem(ENABLED_KEY, "1");
-  if (!localStorage.getItem(ROLE_KEY)) localStorage.setItem(ROLE_KEY, "super_admin");
-}
-
-export function revokeAdminAccess() {
-  localStorage.removeItem(ENABLED_KEY);
-}
-
-export function hasAdminAccess(): boolean {
-  return getCurrentAdminRole() !== null;
-}
-
-// Permission matrix: which sections a role may READ.
 export type AdminSection =
   | "dashboard"
   | "di_ai"
@@ -68,6 +44,16 @@ export type AdminSection =
   | "audit"
   | "settings";
 
+const ROLE_ALIASES: Record<string, AdminRole> = {
+  admin: "super_admin",
+  super_admin: "super_admin",
+  administrator: "administrator",
+  ai_engineer: "ai_engineer",
+  operations: "operations",
+  security_auditor: "security_auditor",
+  readonly_auditor: "readonly_auditor",
+};
+
 const PERMISSIONS: Record<AdminRole, AdminSection[] | "*"> = {
   super_admin: "*",
   administrator: "*",
@@ -87,14 +73,30 @@ const PERMISSIONS: Record<AdminRole, AdminSection[] | "*"> = {
   ],
 };
 
-export function canAccess(section: AdminSection): boolean {
-  const role = getCurrentAdminRole();
-  if (!role) return false;
-  const perms = PERMISSIONS[role];
-  return perms === "*" || perms.includes(section);
+export function resolveAdminRole(userRoles: string[]): AdminRole | null {
+  const normalized = userRoles
+    .map((role) => role.trim().toLowerCase().replace(/[ -]+/g, "_"))
+    .map((role) => ROLE_ALIASES[role])
+    .filter((role): role is AdminRole => Boolean(role));
+
+  const priority: AdminRole[] = [
+    "super_admin",
+    "administrator",
+    "ai_engineer",
+    "operations",
+    "security_auditor",
+    "readonly_auditor",
+  ];
+
+  return priority.find((role) => normalized.includes(role)) ?? null;
 }
 
-export function canMutate(): boolean {
-  const role = getCurrentAdminRole();
+export function canAccess(section: AdminSection, role: AdminRole | null = null): boolean {
+  if (!role) return false;
+  const permissions = PERMISSIONS[role];
+  return permissions === "*" || permissions.includes(section);
+}
+
+export function canMutate(role: AdminRole | null = null): boolean {
   return role !== null && role !== "readonly_auditor" && role !== "security_auditor";
 }

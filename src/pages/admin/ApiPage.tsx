@@ -8,7 +8,7 @@ export default function ApiPage() {
 
   return (
     <>
-      <PageHeader title="API Management" description="Endpoints exposed by the ODE AI Gateway — health, auth, and traffic at a glance." />
+      <PageHeader title="API Management" description="Endpoints exposed by the Dipa SI Gateway — health, auth, and traffic at a glance." />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <StatTile label="Endpoints" value={rows.length} />
         <StatTile label="Requests (24h)" value={rows.reduce((a, b) => a + b.requests24h, 0).toLocaleString()} />

@@ -34,10 +34,7 @@ import {
   createSession,
   setActiveSessionId,
 } from "@/services/chatSessionService";
-import {
-  startSpeechRecognition,
-  isSpeechRecognitionSupported,
-} from "@/services/speechService";
+import { useDipaRecording } from "@/hooks/useDipaRecording";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -84,11 +81,10 @@ export default function HomePage() {
   const [modelOpen, setModelOpen] = useState(false);
   const [attachOpen, setAttachOpen] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-  const [isListening, setIsListening] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const recording = useDipaRecording((text) => setPrompt((prev) => prev ? `${prev} ${text}` : text));
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -123,26 +119,6 @@ export default function HomePage() {
     navigate("/chat", { state: { initialPrompt: finalText } });
   };
 
-  const toggleVoice = () => {
-    if (!isSpeechRecognitionSupported()) {
-      toast.info("Voice input is not supported in this browser.");
-      return;
-    }
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-    const rec = startSpeechRecognition(
-      (text) => setPrompt((prev) => (prev ? `${prev} ${text}` : text)),
-      () => setIsListening(false)
-    );
-    if (rec) {
-      recognitionRef.current = rec;
-      setIsListening(true);
-    }
-  };
-
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
@@ -158,10 +134,10 @@ export default function HomePage() {
     <DipaAppShell>
       {/* Subtle theme-native ambient glow */}
       <div
-        className="pointer-events-none fixed inset-0 md:left-[248px] opacity-80 dark:opacity-100"
+        className="pointer-events-none absolute inset-0 opacity-80 dark:opacity-100"
         style={{
           background:
-            "radial-gradient(62% 48% at 52% 46%, hsl(var(--primary) / 0.14) 0%, hsl(var(--primary) / 0.04) 45%, transparent 78%)",
+            "radial-gradient(62% 48% at 50% 46%, hsl(var(--accent) / 0.08) 0%, hsl(var(--primary) / 0.04) 45%, transparent 78%)",
         }}
       />
 
@@ -196,6 +172,7 @@ export default function HomePage() {
             </div>
           )}
 
+          <p role="status" className="mb-2 text-xs text-muted-foreground">{recording.status}</p>
           {/* Floating rounded prompt composer */}
           <form
             onSubmit={(e) => {
@@ -342,16 +319,19 @@ export default function HomePage() {
             {/* Mic button */}
             <button
               type="button"
-              onClick={toggleVoice}
-              title={isListening ? "Stop listening" : "Voice input"}
+              onClick={recording.toggle}
+              disabled={recording.isBusy}
+              aria-label={recording.isRecording ? "Stop recording" : "Record a task"}
+              aria-pressed={recording.isRecording}
+              title={recording.isRecording ? "Stop listening" : "Voice input"}
               className={cn(
                 "h-10 w-10 rounded-full flex items-center justify-center transition-colors shrink-0",
-                isListening
+                recording.isRecording
                   ? "bg-destructive/15 text-destructive"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
-              {isListening ? (
+              {recording.isRecording ? (
                 <MicOff className="w-4 h-4" />
               ) : (
                 <Mic className="w-4 h-4" />

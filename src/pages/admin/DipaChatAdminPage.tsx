@@ -8,7 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export default function DipaChatAdminPage() {
-  const [prompt, setPrompt] = useState("You are Dipa, a distinguished AI assistant built by Amineva…");
+  const [prompt, setPrompt] = useState("You are Dipa, a distinguished SI assistant built by Amineva…");
   const [memory, setMemory] = useState(true);
   const [safety, setSafety] = useState(true);
   const [sessionCap, setSessionCap] = useState(50);
@@ -17,7 +17,7 @@ export default function DipaChatAdminPage() {
     <>
       <PageHeader
         title="Dipa"
-        description="Administer the Dipa chat interface — the flagship consumer surface of DI AI."
+        description="Administer the Dipa chat interface — the flagship consumer surface of DI SI."
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
@@ -42,7 +42,7 @@ export default function DipaChatAdminPage() {
               <Switch checked={memory} onCheckedChange={setMemory} />
             </div>
             <div className="flex items-center justify-between">
-              <div><Label>Safety policies</Label><div className="text-xs text-muted-foreground">Enable moderate-content check on all inputs.</div></div>
+              <div><Label>Safety policies</Label><div className="text-xs text-muted-foreground">Apply safety filtering on all inputs.</div></div>
               <Switch checked={safety} onCheckedChange={setSafety} />
             </div>
             <div>

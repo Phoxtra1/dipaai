@@ -13,7 +13,7 @@ export default function SystemSettingsPage() {
 
   return (
     <>
-      <PageHeader title="System Settings" description="Global configuration for the ODE AI platform." />
+      <PageHeader title="System Settings" description="Global configuration for the Dipa SI platform." />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Section title="Dipa Defaults">
           <div className="space-y-3 text-sm">

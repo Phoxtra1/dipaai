@@ -14,6 +14,7 @@ import { AVAILABLE_MODELS } from "@/services/settingsService";
 import { APP_VERSION } from "@/services/bootstrapService";
 import {
   chatCompletion,
+  gatewayApi,
   getGatewayConfig,
   GatewayNotConfiguredError,
   type GwMessage,
@@ -28,7 +29,7 @@ type TurnMeta = {
   provider?: string | null;
   model?: string | null;
   transport: "gateway" | "edge";
-  requestPayload?: any;
+  requestPayload?: unknown;
   responseSnippet?: string;
 };
 
@@ -37,7 +38,7 @@ type Msg = { role: "user" | "assistant"; content: string; meta?: TurnMeta };
 const DEFAULT_SYSTEM =
   "You are Dipa, Amineva's flagship reasoning model. Be concise, accurate, and helpful.";
 
-// Rough per-1k token pricing (Ode branded tiers). Update once billing is live.
+// Rough per-1k token pricing (Di branded tiers). Update once billing is live.
 const PRICING: Record<string, { in: number; out: number }> = {
   "di-v3.0-agent": { in: 0.01, out: 0.03 },
   "di-v2.0":      { in: 0.003, out: 0.009 },
@@ -84,8 +85,8 @@ export default function DeveloperPage() {
     let cancelled = false;
     (async () => {
       try {
-        const r = await fetch(`${cfg.url}/admin/health`, { headers: cfg.key ? { Authorization: `Bearer ${cfg.key}` } : {} });
-        if (!cancelled) setGwOnline(r.ok);
+        const health = await gatewayApi.health();
+        if (!cancelled) setGwOnline(Boolean(health && ["ok", "healthy", "up"].includes(String(health.status).toLowerCase())));
       } catch { if (!cancelled) setGwOnline(false); }
     })();
     return () => { cancelled = true; };
@@ -190,13 +191,14 @@ export default function DeveloperPage() {
           },
         });
       }
-    } catch (e: any) {
-      if (e?.name === "AbortError") {
+    } catch (e: unknown) {
+      const error = e instanceof Error ? e : new Error("Request failed");
+      if (error.name === "AbortError") {
         appendDelta("\n\n_[stopped]_");
       } else if (e instanceof GatewayNotConfiguredError) {
-        toast.error("Gateway not configured. Set VITE_DIPA_GATEWAY_URL.");
+        toast.error("The platform gateway is not connected. Contact the platform administrator.");
       } else {
-        toast.error(e?.message ?? "Request failed");
+        toast.error(error.message);
       }
       setStreaming(false);
     } finally {
@@ -210,12 +212,12 @@ export default function DeveloperPage() {
     <div className="min-h-dvh flex flex-col bg-background">
       <header className="h-14 border-b border-border bg-card/60 backdrop-blur flex items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/")}>
+          <Button size="sm" variant="ghost" className="rounded-lg" onClick={() => navigate("/chat")}>
             <ArrowLeft className="w-4 h-4 mr-1" /> Back
           </Button>
           <div>
             <div className="text-sm font-semibold flex items-center gap-2">
-              Dipa AI API — Playground
+              Dipa SI API — Playground
               <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-2 py-0.5 ${
                 cfg.configured
                   ? gwOnline ? "bg-emerald-500/10 text-emerald-500" : gwOnline === false ? "bg-red-500/10 text-red-500" : "bg-muted text-muted-foreground"
@@ -229,7 +231,7 @@ export default function DeveloperPage() {
               </span>
             </div>
             <div className="text-[11px] text-muted-foreground">
-              {cfg.configured ? cfg.url : "Set VITE_DIPA_GATEWAY_URL to route through the Python gateway."}
+              {cfg.configured ? "Managed platform connection" : "The gateway connection is managed securely by the platform."}
             </div>
           </div>
         </div>
@@ -284,8 +286,8 @@ export default function DeveloperPage() {
           <Button size="sm" variant="ghost" className="rounded-lg" onClick={reset} disabled={streaming || !messages.length}>
             <RotateCcw className="w-4 h-4" />
           </Button>
-          <Button size="sm" variant="outline" className="rounded-lg" onClick={() => navigate("/compare")}>
-            <Sparkles className="w-4 h-4 mr-1" /> Compare tiers
+          <Button size="sm" variant="outline" className="rounded-lg" onClick={() => navigate("/api-keys")}>
+            API Keys
           </Button>
         </div>
       </header>

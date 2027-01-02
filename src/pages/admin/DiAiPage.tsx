@@ -4,8 +4,8 @@ export default function DiAiPage() {
   return (
     <>
       <PageHeader
-        title="ODE AI"
-        description="The brain behind Amineva — a unified AI platform routing every product through the ODE AI Gateway."
+        title="Dipa SI"
+        description="The brain behind Amineva — a unified SI platform routing every product through the Dipa SI Gateway."
       />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <StatTile label="Platform status" value={<StatusPill status="healthy" />} />
@@ -14,9 +14,9 @@ export default function DiAiPage() {
         <StatTile label="Applications" value={5} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Section title="What is ODE AI?">
+        <Section title="What is Dipa SI?">
           <p className="text-sm text-muted-foreground leading-relaxed">
-            ODE AI is Amineva's proprietary AI platform. It exposes a single, versioned Gateway that unifies
+            Dipa SI is Amineva's proprietary SI platform. It exposes a single, versioned Gateway that unifies
             multiple providers (OpenAI, Anthropic, Google) and internal Dipa models behind a consistent
             interface — giving every Amineva product (Dipa, Docs, Sheets, Slides, AGCollect) a common
             substrate for reasoning, streaming, tools, and memory.

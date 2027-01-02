@@ -26,10 +26,10 @@ export const MODEL_PROVIDER_MAP: Record<
   string,
   { provider: "lovable" | "openai"; model: string }
 > = {
-  "di-v1.1":       { provider: "lovable", model: "google/gemini-2.5-flash-lite" },
-  "di-v1.2":       { provider: "lovable", model: "google/gemini-2.5-flash" },
+  "di-v1.1":       { provider: "lovable", model: "google/gemini-3.1-flash-lite" },
+  "di-v1.2":       { provider: "lovable", model: "google/gemini-3.8-flash" },
   "di-v2.0":       { provider: "lovable", model: "google/gemini-3-flash-preview" },
-  "di-v3.0-agent": { provider: "lovable", model: "google/gemini-2.5-pro" },
+  "di-v3.0-agent": { provider: "lovable", model: "google/gemini-3.8-flash" },
 };
 
 // Tiered feature flags. Frontend MUST respect these.

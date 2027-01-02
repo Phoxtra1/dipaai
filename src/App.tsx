@@ -7,9 +7,11 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { applyTheme, getPreferences } from "./services/settingsService";
 
 import HomePage from "./pages/HomePage";
+import LandingPage from "./pages/LandingPage";
 import AuthPage from "./pages/AuthPage";
 import ChatPage from "./pages/ChatPage";
 import DeveloperPage from "./pages/DeveloperPage";
+import ApiKeysPage from "./pages/ApiKeysPage";
 import DipaPage from "./pages/DipaPage";
 import SettingsPage from "./pages/SettingsPage";
 import ComparePage from "./pages/ComparePage";
@@ -21,7 +23,6 @@ import CustomizePage from "./pages/CustomizePage";
 import NotebookPage from "./pages/NotebookPage";
 import NotFound from "./pages/NotFound";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-
 import { AdminLayout } from "./components/admin/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import DiAiPage from "./pages/admin/DiAiPage";
@@ -43,7 +44,6 @@ import AuditPage from "./pages/admin/AuditPage";
 import SystemSettingsPage from "./pages/admin/SystemSettingsPage";
 import AccessDeniedPage from "./pages/admin/AccessDeniedPage";
 import DipaAdminPage from "./pages/admin/DipaAdminPage";
-
 const queryClient = new QueryClient();
 
 const App = () => {
@@ -58,7 +58,9 @@ const App = () => {
       <Sonner />
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/admin/login" element={<AuthPage />} />
           <Route path="/admin/access-denied" element={<AccessDeniedPage />} />
 
           {/* Admin console — gated by hasAdminAccess() inside AdminLayout, not by user auth */}
@@ -84,12 +86,14 @@ const App = () => {
             <Route path="flags" element={<FlagsPage />} />
             <Route path="audit" element={<AuditPage />} />
             <Route path="settings" element={<SystemSettingsPage />} />
+            <Route path="api-keys" element={<ApiKeysPage />} />
             {/* unknown admin child → back to admin dashboard rather than global 404 */}
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/dashboard" element={<Navigate to="/home" replace />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/images" element={<ImagesPage />} />
@@ -99,6 +103,7 @@ const App = () => {
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/saved-runs" element={<SavedRunsPage />} />
             <Route path="/developer" element={<DeveloperPage />} />
+            <Route path="/api-keys" element={<ApiKeysPage />} />
             <Route path="/dipa" element={<DipaPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>

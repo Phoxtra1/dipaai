@@ -1,70 +1,41 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.98.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3.25.76";
+import { generateImage, GatewayError } from "npm:@lovable.dev/ai-gateway@0.4.1";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+import { gatewayFailure } from "../_shared/gatewayFailure.ts";
+import { KILL_SWITCH } from "../_shared/systemConfig.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+const BodySchema = z.object({ prompt: z.string().trim().min(1).max(8000) });
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
-
+  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("Image generation is not configured.");
-    }
-
-    const { prompt } = await req.json();
-    if (!prompt || typeof prompt !== "string") {
-      throw new Error("A text prompt is required.");
-    }
-
-    console.log(`Generating image for prompt: "${prompt.slice(0, 80)}..."`);
-
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3.1-flash-image-preview",
-        messages: [
-          {
-            role: "user",
-            content: prompt,
-          },
-        ],
-        modalities: ["image", "text"],
-      }),
+    const authorization = req.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ")) return json({ error: "Please sign in to create images." }, 401);
+    const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false },
     });
-
-    if (!response.ok) {
-      const err = await response.text().catch(() => "Unknown error");
-      console.error("Image generation API error:", response.status, err);
-      throw new Error(`Image generation service returned ${response.status}`);
-    }
-
-    const data = await response.json();
-    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    const textContent = data.choices?.[0]?.message?.content || "";
-
-    if (!imageUrl) {
-      throw new Error("No image was generated. The model may not have produced visual output for this prompt.");
-    }
-
-    return new Response(
-      JSON.stringify({ imageUrl, description: textContent }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    const { data: auth, error } = await client.auth.getUser();
+    if (error || !auth.user) return json({ error: "Your session is invalid or has expired." }, 401);
+    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: "Enter a prompt between 1 and 8,000 characters." }, 400);
+    if (KILL_SWITCH.aiSystemDisabled || KILL_SWITCH.disabledFeatures.includes("imageGeneration")) return json({ error: "Image creation is temporarily unavailable." }, 503);
+    const data = await generateImage({ model: "google/gemini-3.1-flash-image", prompt: parsed.data.prompt });
+    const image = data.data[0];
+    const imageUrl = image?.url || (image?.b64_json ? `data:image/png;base64,${image.b64_json}` : undefined);
+    if (!imageUrl) return json({ error: "Dipa did not return an image." }, 502);
+    return json({ imageUrl });
   } catch (e) {
-    console.error("generate-image error:", e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    if (e instanceof GatewayError) console.error("Image gateway failure", e.toJSON());
+    const failure = gatewayFailure(e);
+    return json({ error: failure.message }, failure.status);
   }
 });

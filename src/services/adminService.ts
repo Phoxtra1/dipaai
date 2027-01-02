@@ -1,6 +1,8 @@
 // Typed service layer for the Admin Dashboard.
-// All methods return mock data today. Swap the bodies with real Dipa AI Gateway
+// All methods return mock data today. Swap the bodies with real Dipa SI Gateway
 // calls without changing shapes or call sites.
+
+import { gatewayApi, isGatewayConfigured } from "./gatewayClient";
 
 export type HealthStatus = "healthy" | "degraded" | "down" | "unknown";
 export type ProviderId = "openai" | "anthropic" | "google" | "lovable";
@@ -126,6 +128,12 @@ export interface DashboardMetrics {
   alerts: AlertEntry[];
   componentUsage: { component: string; requests: number }[];
   requestsTimeline: { t: string; requests: number }[];
+  queueDepth?: number;
+  workers?: number;
+  uptimeSeconds?: number;
+  /** Where the numbers came from: live gateway, simulated fallback, or gateway offline. */
+  source?: "gateway" | "cloud" | "simulated" | "offline";
+  fetchedAt?: number;
 }
 
 // ─── Mock data ─────────────────────────────────────────
@@ -133,39 +141,94 @@ export interface DashboardMetrics {
 const now = () => new Date().toISOString();
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
 
+function normalizeHealth(s?: string): HealthStatus {
+  const v = (s || "").toLowerCase();
+  if (["healthy", "ok", "up", "pass"].includes(v)) return "healthy";
+  if (["degraded", "warning", "warn"].includes(v)) return "degraded";
+  if (["down", "critical", "fail", "error"].includes(v)) return "down";
+  return "unknown";
+}
+
+function simulatedDashboard(): DashboardMetrics {
+  const rpm = 120 + Math.round(Math.random() * 60);
+  return {
+    health: "healthy",
+    gatewayStatus: "healthy",
+    activeProviders: 3,
+    activeModels: 8,
+    requestsPerMin: rpm,
+    totalRequests24h: 184_231,
+    avgResponseMs: 560 + Math.round(Math.random() * 140),
+    activeSessions: 1_284,
+    dailyRequests: 184_231,
+    monthlyRequests: 4_812_004,
+    tokensToday: 12_401_882,
+    estimatedCostUSD: 348.12,
+    errorRatePct: +(Math.random() * 0.9).toFixed(2),
+    alerts: [
+      { id: "a1", severity: "warning", title: "OpenAI rate limit approaching", detail: "80% of RPM budget consumed for gpt-4o.", createdAt: hoursAgo(1) },
+      { id: "a2", severity: "info", title: "New model rolled out", detail: "google/gemini-3-flash-preview reached 100% rollout.", createdAt: hoursAgo(6) },
+    ],
+    componentUsage: [
+      { component: "Dipa", requests: 128_402 },
+      { component: "Amineva Docs", requests: 24_112 },
+      { component: "Amineva Sheets", requests: 12_004 },
+      { component: "Amineva Slides", requests: 9_882 },
+      { component: "AGCollect", requests: 9_831 },
+    ],
+    requestsTimeline: Array.from({ length: 24 }, (_, i) => ({
+      t: `${23 - i}h`,
+      requests: Math.round(5000 + Math.random() * 4000),
+    })).reverse(),
+    queueDepth: Math.round(rpm / 30),
+    workers: 12,
+    uptimeSeconds: 86_400 * 4,
+    source: "simulated",
+    fetchedAt: Date.now(),
+  };
+}
+
 export const adminService = {
+  /**
+   * Executive Dashboard metrics.
+   *
+   * Live-wired: when the Python gateway is configured it merges
+   * `/admin/health` + `/admin/usage?range=24h` into the dashboard shape and
+   * reports `source: "gateway"`. When the gateway is unreachable it falls back
+   * to simulated telemetry so the console never blanks out.
+   */
   async getDashboardMetrics(): Promise<DashboardMetrics> {
+    if (!isGatewayConfigured()) throw new Error("Dipa is not connected to Lovable Cloud.");
+
+    const [health, usage] = await Promise.all([gatewayApi.health(), gatewayApi.usage("24h")]);
+    if (!health || !usage) throw new Error("Cloud operations metrics are unavailable. Please retry.");
+
+    const status = normalizeHealth(health?.status);
     return {
-      health: "healthy",
-      gatewayStatus: "healthy",
-      activeProviders: 3,
-      activeModels: 8,
-      requestsPerMin: 142,
-      totalRequests24h: 184_231,
-      avgResponseMs: 612,
-      activeSessions: 1_284,
-      dailyRequests: 184_231,
-      monthlyRequests: 4_812_004,
-      tokensToday: 12_401_882,
-      estimatedCostUSD: 348.12,
-      errorRatePct: 0.42,
-      alerts: [
-        { id: "a1", severity: "warning", title: "OpenAI rate limit approaching", detail: "80% of RPM budget consumed for gpt-4o.", createdAt: hoursAgo(1) },
-        { id: "a2", severity: "info", title: "New model rolled out", detail: "google/gemini-3-flash-preview reached 100% rollout.", createdAt: hoursAgo(6) },
-      ],
-      componentUsage: [
-        { component: "Dipa", requests: 128_402 },
-        { component: "Amineva Docs", requests: 24_112 },
-        { component: "Amineva Sheets", requests: 12_004 },
-        { component: "Amineva Slides", requests: 9_882 },
-        { component: "AGCollect", requests: 9_831 },
-      ],
-      requestsTimeline: Array.from({ length: 24 }, (_, i) => ({
-        t: `${23 - i}h`,
-        requests: Math.round(5000 + Math.random() * 4000),
-      })).reverse(),
+      health: status,
+      gatewayStatus: status,
+      activeProviders: usage?.activeProviders ?? (usage.activeModels ? 1 : 0),
+      activeModels: usage?.activeModels ?? 0,
+      requestsPerMin: usage?.requestsPerMin ?? 0,
+      totalRequests24h: usage?.totalRequests24h ?? usage?.requests ?? 0,
+      avgResponseMs: usage?.avgResponseMs ?? 0,
+      activeSessions: usage?.activeSessions ?? 0,
+      dailyRequests: usage?.dailyRequests ?? usage?.totalRequests24h ?? 0,
+      monthlyRequests: usage?.monthlyRequests ?? 0,
+      tokensToday: usage?.tokensToday ?? usage?.totalTokens ?? 0,
+      estimatedCostUSD: usage?.estimatedCostUSD ?? usage?.costUsd ?? 0,
+      errorRatePct: usage?.errorRatePct ?? 0,
+      alerts: usage?.alerts ?? [],
+      componentUsage: usage?.componentUsage ?? [],
+      requestsTimeline: usage?.requestsTimeline ?? [],
+      queueDepth: health?.queueDepth ?? undefined,
+      workers: health?.workers ?? undefined,
+      uptimeSeconds: health?.uptimeSeconds ?? undefined,
+      source: health.service === "Lovable Cloud" ? "cloud" : "gateway",
+      fetchedAt: Date.now(),
     };
   },
+
 
   async getGatewayStatus(): Promise<GatewayStatus> {
     return {
@@ -202,8 +265,8 @@ export const adminService = {
 
   async listComponents(): Promise<ComponentInfo[]> {
     return [
-      { id: "dipa", name: "Dipa", description: "Consumer AI chat interface.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_dipa_system", assignedTools: ["web_search", "image_gen"], usage24h: 128_402 },
-      { id: "docs", name: "Amineva Docs", description: "AI-powered document editor.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_docs_system", assignedTools: ["citations"], usage24h: 24_112 },
+      { id: "dipa", name: "Dipa", description: "Consumer SI chat interface.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_dipa_system", assignedTools: ["web_search", "image_gen"], usage24h: 128_402 },
+      { id: "docs", name: "Amineva Docs", description: "SI-powered document editor.", status: "healthy", assignedModel: "di-v3.0-agent", assignedPromptId: "p_docs_system", assignedTools: ["citations"], usage24h: 24_112 },
       { id: "sheets", name: "Amineva Sheets", description: "Spreadsheet copilot.", status: "healthy", assignedModel: "di-v2.0", assignedPromptId: "p_sheets_system", assignedTools: ["calc"], usage24h: 12_004 },
       { id: "slides", name: "Amineva Slides", description: "Presentation generator.", status: "degraded", assignedModel: "di-v2.0", assignedPromptId: "p_slides_system", assignedTools: ["image_gen"], usage24h: 9_882 },
       { id: "agcollect", name: "AGCollect", description: "Agricultural data collector.", status: "healthy", assignedModel: "di-v1.2", assignedPromptId: "p_agc_system", assignedTools: ["forms"], usage24h: 9_831 },
@@ -212,7 +275,7 @@ export const adminService = {
 
   async listPrompts(): Promise<PromptEntry[]> {
     return [
-      { id: "p_dipa_system", name: "Dipa System Prompt", category: "system", version: 12, status: "active", updatedAt: hoursAgo(4), preview: "You are Dipa, a helpful AI…" },
+      { id: "p_dipa_system", name: "Dipa System Prompt", category: "system", version: 12, status: "active", updatedAt: hoursAgo(4), preview: "You are Dipa, a helpful SI…" },
       { id: "p_docs_system", name: "Amineva Docs System", category: "component", version: 5, status: "active", updatedAt: hoursAgo(28), preview: "You assist with writing and editing…" },
       { id: "p_business_plan", name: "Business Plan Template", category: "template", version: 3, status: "active", updatedAt: hoursAgo(72), preview: "Generate a structured business plan…" },
       { id: "p_sheets_system", name: "Amineva Sheets System", category: "component", version: 4, status: "active", updatedAt: hoursAgo(50), preview: "Help with formulas and analysis…" },

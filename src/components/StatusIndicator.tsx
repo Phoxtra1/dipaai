@@ -21,7 +21,7 @@ export function StatusIndicator() {
         if (resp.ok) {
           const data = await resp.json();
           setStatus(data.status === "ok" ? "ok" : "error");
-          setProvider(data.provider === "openai" ? "OpenAI" : "Lovable AI");
+          setProvider(data.provider === "openai" ? "OpenAI" : "Lovable SI");
         } else {
           setStatus("error");
         }
