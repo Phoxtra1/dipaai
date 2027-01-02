@@ -3,6 +3,7 @@ import { Zap, Sparkles, Briefcase, Download, Copy, RefreshCw, Code2, Image as Im
 import { VoiceMenuButton } from "@/components/VoiceMenuButton";
 import { CodeBlock } from "@/components/CodeBlock";
 import type { ChatMessage } from "@/services/aiService";
+import { toast } from "sonner";
 
 
 
