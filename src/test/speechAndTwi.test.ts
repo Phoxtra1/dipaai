@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";\nconst getSession = vi.hoisted(() => vi.fn());\nvi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession } } }));
 import { cleanTextForSpeech, pickPreferredVoice } from "@/services/speechService";
 import {
   prepareTextForTwi,
