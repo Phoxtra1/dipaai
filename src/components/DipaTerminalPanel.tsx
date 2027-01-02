@@ -389,7 +389,7 @@ export function DipaTerminalPanel({
     const trimmed = raw.trim();
     const user = getCurrentUser();
     const prefs = getPreferences();
-    const userLabel = (prefs.nickname || user?.name || "dipa")
+    const userLabel = (prefs.nickname || user?.name || "amineva")
       .toLowerCase()
       .replace(/\s+/g, "");
 
